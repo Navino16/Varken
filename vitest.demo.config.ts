@@ -5,7 +5,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['tests/demo/seed.demo.ts'],
+    include: ['tests/demo/*.demo.ts'],
     testTimeout: 0,
     silent: false,
     hookTimeout: 60_000,

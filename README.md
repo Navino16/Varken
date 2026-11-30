@@ -747,6 +747,8 @@ Tests skip themselves automatically when a service isn't reachable, so the comma
 
 The command stops before writing anything if one of the selected databases is down. Every seed, and every `npm run test:integration` run, adds points on top of what the databases already hold (the window always ends now, so runs overlap). For a clean demo, reset first with `docker compose -f docker-compose.test.yaml --profile databases down -v`, which deletes the database and Grafana volumes and keeps those of the test media services. On an empty volume InfluxDB 2.x can fail its first setup and restart; if `up --wait` reports it unhealthy, run it again.
 
+`npm run demo:dashboards` then imports the generated Overview and Detailed dashboards of every reachable output into the test Grafana (http://localhost:3000, admin/admin), with a datasource per output and the demo inputs collecting once per `DEMO_STEP_SECONDS`, so set it to the value used for the seed. `DEMO_OUTPUTS` selects the outputs, an output that is down is skipped, and `GRAFANA_URL` points the script, like the integration tests, at another Grafana.
+
 ### Contract tests
 
 Input plugins migrated to contract tests (Radarr, Bazarr, Sonarr, Lidarr, Readarr, Prowlarr, Ombi, Overseerr, Plex, Jellyfin, Emby and Tautulli) never hand-write API responses in their tests. Each endpoint such a plugin calls is registered in `tests/contracts/registry.ts` with a JSON fixture (`tests/fixtures/api/<service>/`), and `npm test` checks that:

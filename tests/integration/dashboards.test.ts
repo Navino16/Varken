@@ -5,7 +5,7 @@ import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../
 import { CATALOG } from '../../src/dashboards/catalog';
 import { columnLabel } from '../../src/dashboards/detailed';
 import type { GrafanaTarget } from '../../src/dashboards/translators';
-import { demoInputs } from '../demo/config';
+import { demoInputsAtStep } from '../demo/config';
 import { seedDemo } from '../demo/seed';
 import { ensureDatasource, runTarget } from './grafana';
 import { createOutputs, isServiceReachable, reachableOutputs, testOutputConfigs, type OutputType } from './setup';
@@ -61,23 +61,6 @@ function referencedNames(transformations: Transformation[] = []): string[] {
     ...(options.binary ? [options.binary.left, options.binary.right] : []),
   ]);
   return [...new Set(names)].filter((name) => !PRODUCED.test(name) && !OPTIONAL.has(columnLabel(name)));
-}
-
-/** Every collector at the seeded step: one collection per step, as the seeder writes them. */
-function seededIntervals(inputs: InputsConfig): InputsConfig {
-  const visit = (value: unknown): void => {
-    if (Array.isArray(value)) {
-      value.forEach(visit);
-    } else if (value !== null && typeof value === 'object') {
-      const record = value as Record<string, unknown>;
-      if (typeof record.intervalSeconds === 'number') {
-        record.intervalSeconds = SEEDED_STEP_SECONDS;
-      }
-      Object.values(record).forEach(visit);
-    }
-  };
-  visit(inputs);
-  return inputs;
 }
 
 /** A second instance (id 2) of every service, never seeded: its queries match nothing. */
@@ -141,7 +124,7 @@ describe.skipIf(outputs.length === 0)('Dashboards through Grafana', () => {
   describe.each<Kind>(['overview', 'detailed'])('%s', (kind) => {
     it.each(outputs)('returns data for every generated query on %s', async (output) => {
       const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: true, intervalSeconds: SEEDED_STEP_SECONDS } });
-      const config = { inputs: seededIntervals(demoInputs()), global };
+      const config = { inputs: demoInputsAtStep(SEEDED_STEP_SECONDS), global };
       const dashboard = generateDashboard({ kind, output, config, pairedPlex: new Map(), version: 'test', timezone: 'Europe/Paris' });
       const uid = await ensureDatasource(output);
 
@@ -171,7 +154,7 @@ describe.skipIf(outputs.length === 0)('Dashboards through Grafana', () => {
 
     it.each(outputs)('returns no error for an instance without data on %s', async (output) => {
       const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: true, intervalSeconds: SEEDED_STEP_SECONDS } });
-      const config = { inputs: withIdleInstances(seededIntervals(demoInputs())), global };
+      const config = { inputs: withIdleInstances(demoInputsAtStep(SEEDED_STEP_SECONDS)), global };
       const dashboard = generateDashboard({ kind, output, config, pairedPlex: new Map(), version: 'test', timezone: 'Europe/Paris' });
       const uid = await ensureDatasource(output);
 
