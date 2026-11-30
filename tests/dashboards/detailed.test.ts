@@ -177,7 +177,7 @@ describe('DETAILED', () => {
   it('shows a configured instance with the panels of its enabled collectors', () => {
     const dashboard = generateDashboard({ kind: 'detailed', output: 'influxdb1', config: { inputs: ombi, global }, pairedPlex: new Map(), version: '9.9.9' });
 
-    expect(dashboard).toMatchObject({ uid: 'varken-detailed-influxdb1', title: 'Varken Detailed' });
+    expect(dashboard).toMatchObject({ uid: 'varken-detailed-influxdb1', title: 'Varken Detailed (InfluxDB 1)' });
     expect(dashboard.panels.map((p) => p.title)).toEqual(['Ombi 3']);
     expect(nested(dashboard.panels[0]).map((p) => p.title)).toEqual(['Request counts', 'Request totals', 'Requests']);
   });

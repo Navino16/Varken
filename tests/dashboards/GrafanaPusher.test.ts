@@ -58,6 +58,7 @@ class FakeGrafana {
   folders = [{ uid: 'other', title: 'Other' }];
   calls: string[] = [];
   getConfigs: (AxiosRequestConfig | undefined)[] = [];
+  foreign: { uid: string; title: string; folderUid?: string }[] = [];
   posts: { url: string; body: Record<string, unknown> }[] = [];
   fail: Partial<Record<'get' | 'post' | 'folders' | 'createFolder', (url: string) => Error | undefined>> = {};
   postGate?: Promise<void>;
@@ -66,6 +67,9 @@ class FakeGrafana {
     get: async <T,>(url: string, config?: AxiosRequestConfig): Promise<{ status: number; data: T }> => {
       this.calls.push(`GET ${url}`);
       this.getConfigs.push(config);
+      if (url === '/api/search') {
+        return { status: 200, data: this.foreign as T };
+      }
       if (url === '/api/folders') {
         const error = this.fail.folders?.(url);
         if (error) {
@@ -173,6 +177,33 @@ describe('GrafanaPusher', () => {
     await pusher().sync(config({ folder: undefined }));
     expect(grafana.calls.some((call) => call.endsWith('/api/folders'))).toBe(false);
     expect(dashboardPosts().every(({ body }) => !('folderUid' in body))).toBe(true);
+  });
+
+  it('never overwrites a dashboard of the same title that Varken does not own', async () => {
+    grafana.folders.push({ uid: 'mine', title: 'Varken' });
+    grafana.foreign = [
+      { uid: 'users-own', title: 'Varken overview', folderUid: 'mine' },
+      { uid: 'elsewhere', title: 'Varken detailed', folderUid: 'other' },
+    ];
+    await pusher().sync(config());
+    expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
+    expect(log.warn).toHaveBeenCalledWith(
+      'Grafana push of varken-overview-influxdb1 skipped: dashboard users-own in the same folder is already titled "Varken overview"'
+    );
+    const search = grafana.getConfigs.find((cfg) => cfg?.params?.type === 'dash-db');
+    expect(search?.params).toMatchObject({ query: 'Varken overview', type: 'dash-db' });
+  });
+
+  it('checks titles in General without a folder', async () => {
+    grafana.foreign = [{ uid: 'users-own', title: 'Varken overview' }, { uid: 'in-folder', title: 'Varken detailed', folderUid: 'x' }];
+    await pusher().sync(config({ folder: undefined }));
+    expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
+  });
+
+  it('may overwrite its own dashboard of the same title', async () => {
+    grafana.foreign = [{ uid: 'varken-overview-influxdb1', title: 'Varken overview' }];
+    await pusher().sync(config({ folder: undefined }));
+    expect(dashboardPosts()).toHaveLength(2);
   });
 
   it('pushes only the kinds asked for', async () => {

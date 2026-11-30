@@ -127,3 +127,10 @@ export async function deleteFolder(title: string): Promise<void> {
     await api.delete(`/api/folders/${folder.uid}`);
   }
 }
+
+/** A dashboard Varken does not own, in the folder of that title. */
+export async function createForeignDashboard(uid: string, title: string, folderTitle: string): Promise<void> {
+  const folders = await api.get<{ uid: string; title: string }[]>('/api/folders');
+  const folderUid = folders.data.find((folder) => folder.title === folderTitle)?.uid;
+  await api.post('/api/dashboards/db', { dashboard: { uid, title, panels: [] }, folderUid, overwrite: true });
+}
