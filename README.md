@@ -574,7 +574,7 @@ The generated dashboards need **Grafana 11.0.0 or later** (checked on 11.0.0 and
 
 ### Importing Dashboards
 
-Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance).
+Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance), titled with their output in Grafana, e.g. `Varken Overview (InfluxDB 2)`.
 
 <p align="center">
   <img src="assets/screenshots/overview-period.png" alt="Varken Overview dashboard, over the period" width="800">

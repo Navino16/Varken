@@ -60,7 +60,7 @@ class FakeGrafana {
   getConfigs: (AxiosRequestConfig | undefined)[] = [];
   foreign: { uid: string; title: string; folderUid?: string }[] = [];
   posts: { url: string; body: Record<string, unknown> }[] = [];
-  fail: Partial<Record<'get' | 'post' | 'folders' | 'createFolder', (url: string) => Error | undefined>> = {};
+  fail: Partial<Record<'get' | 'post' | 'folders' | 'createFolder' | 'search', (url: string) => Error | undefined>> = {};
   postGate?: Promise<void>;
 
   client: GrafanaClient = {
@@ -68,6 +68,10 @@ class FakeGrafana {
       this.calls.push(`GET ${url}`);
       this.getConfigs.push(config);
       if (url === '/api/search') {
+        const error = this.fail.search?.(url);
+        if (error) {
+          throw error;
+        }
         return { status: 200, data: this.foreign as T };
       }
       if (url === '/api/folders') {
@@ -198,6 +202,23 @@ describe('GrafanaPusher', () => {
     grafana.foreign = [{ uid: 'users-own', title: 'Varken overview' }, { uid: 'in-folder', title: 'Varken detailed', folderUid: 'x' }];
     await pusher().sync(config({ folder: undefined }));
     expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
+  });
+
+  it('treats a title differing only by case as a namesake', async () => {
+    grafana.foreign = [{ uid: 'users-own', title: 'VARKEN OVERVIEW' }];
+    await pusher().sync(config({ folder: undefined }));
+    expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
+  });
+
+  it('skips a dashboard whose title check fails and keeps no state for it', async () => {
+    let calls = 0;
+    grafana.fail.search = () => (calls++ === 0 ? new Error('HTTP 500') : undefined);
+    const instance = pusher();
+    await instance.sync(config({ folder: undefined }));
+    expect(log.warn).toHaveBeenCalledWith('Grafana push of varken-overview-influxdb1 failed: HTTP 500');
+    expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
+    const state = JSON.parse(await fs.readFile(path.join(stateFolder, 'grafana-dashboards.json'), 'utf8'));
+    expect(Object.keys(state)).toEqual(['varken-detailed-influxdb1']);
   });
 
   it('may overwrite its own dashboard of the same title', async () => {

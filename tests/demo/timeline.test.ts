@@ -94,4 +94,11 @@ describe('cumulative', () => {
   it('is deterministic per key', () => {
     expect(cumulative('a', start, 6)).toBe(cumulative('a', start, 6));
   });
+
+  it('stays at zero before its start, then grows without a jump', () => {
+    const since = Date.parse('2026-11-10T00:00:00Z');
+    expect(cumulative('k', since - 5 * 24 * HOUR, 6, since)).toBe(0);
+    expect(cumulative('k', since, 6, since)).toBe(0);
+    expect(cumulative('k', since + 24 * HOUR, 6, since)).toBeLessThanOrEqual(12);
+  });
 });

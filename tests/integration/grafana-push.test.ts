@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema';
 import { GrafanaPusher } from '../../src/dashboards/GrafanaPusher';
-import { createForeignDashboard, createServiceAccountToken, deleteDashboard, deleteFolder, ensureDatasource, GRAFANA, getDashboard } from './grafana';
+import { createForeignDashboard, createServiceAccountToken, deleteDashboard, deleteFolder, ensureDatasource, GRAFANA, getDashboard, grafanaAddress } from './grafana';
 import { isServiceReachable, testOutputConfigs } from './setup';
 
 vi.mock('../../src/core/Logger', async () => {
@@ -16,8 +16,7 @@ const FOLDER = 'Varken IT';
 const UIDS = ['varken-overview-influxdb1', 'varken-detailed-influxdb1'];
 const FOREIGN = 'varken-it-foreign';
 
-const grafanaUrl = new URL(GRAFANA.url);
-const reachable = (await isServiceReachable(grafanaUrl.hostname, Number(grafanaUrl.port || 80))) && (await isServiceReachable('localhost', 8086));
+const reachable = (await isServiceReachable(grafanaAddress().host, grafanaAddress().port)) && (await isServiceReachable('localhost', 8086));
 
 describe.skipIf(!reachable)('Grafana push', () => {
   let token: string;

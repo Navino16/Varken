@@ -66,12 +66,16 @@ export function utcMonths(now: number, count: number): string[] {
 const DAY = 24 * HOUR;
 const CUMULATIVE_EPOCH = Date.UTC(2026, 0, 1);
 
-/** A running total growing by a random 0 to 2 × `perDay` each UTC day since 2026-01-01, spread over the day. */
-export function cumulative(key: string, ms: number, perDay: number): number {
+/** A running total growing by a random 0 to 2 × `perDay` each UTC day from `since` (zero before), spread over the day. */
+export function cumulative(key: string, ms: number, perDay: number, since: number = CUMULATIVE_EPOCH): number {
+  const first = Math.floor(since / DAY);
   const today = Math.floor(ms / DAY);
+  if (today < first) {
+    return 0;
+  }
   const daily = (day: number): number => Math.floor(random(`${key}|${day}`) * 2 * perDay);
   let total = 0;
-  for (let day = Math.floor(CUMULATIVE_EPOCH / DAY); day < today; day++) {
+  for (let day = first; day < today; day++) {
     total += daily(day);
   }
   return total + Math.floor(daily(today) * ((ms - today * DAY) / DAY));

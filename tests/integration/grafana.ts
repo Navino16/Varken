@@ -4,6 +4,12 @@ import type { OutputType } from './setup';
 
 export const GRAFANA = { url: process.env.GRAFANA_URL || 'http://localhost:3000', user: 'admin', password: 'admin' };
 
+/** Host and port of GRAFANA.url, for reachability probes. */
+export function grafanaAddress(): { host: string; port: number } {
+  const url = new URL(GRAFANA.url);
+  return { host: url.hostname, port: Number(url.port || (url.protocol === 'https:' ? 443 : 80)) };
+}
+
 const api = axios.create({ baseURL: GRAFANA.url, auth: { username: GRAFANA.user, password: GRAFANA.password } });
 
 const DATASOURCES: Record<OutputType, object> = {

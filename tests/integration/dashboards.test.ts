@@ -7,7 +7,7 @@ import { columnLabel } from '../../src/dashboards/detailed';
 import type { GrafanaTarget } from '../../src/dashboards/translators';
 import { demoInputsAtStep } from '../demo/config';
 import { seedDemo } from '../demo/seed';
-import { ensureDatasource, GRAFANA, runTarget } from './grafana';
+import { ensureDatasource, grafanaAddress, runTarget } from './grafana';
 import { createOutputs, isServiceReachable, reachableOutputs, testOutputConfigs, type OutputType } from './setup';
 
 vi.mock('../../src/core/Logger', async () => {
@@ -107,8 +107,7 @@ function panelsOf(dashboard: GrafanaDashboard): { name: string; panel: GrafanaPa
   );
 }
 
-const grafanaUrl = new URL(GRAFANA.url);
-const outputs = (await isServiceReachable(grafanaUrl.hostname, Number(grafanaUrl.port || 80))) ? await reachableOutputs() : [];
+const outputs = (await isServiceReachable(grafanaAddress().host, grafanaAddress().port)) ? await reachableOutputs() : [];
 
 describe.skipIf(outputs.length === 0)('Dashboards through Grafana', () => {
   it('seeds the demo data into every reachable output', async () => {
