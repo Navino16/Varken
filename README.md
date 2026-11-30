@@ -562,14 +562,52 @@ scrape_configs:
    - **Token**: Your InfluxDB token (InfluxDB 2.x only)
    - **Default Bucket**: `varken`
 
-### Importing Dashboard
+### Importing Dashboards
 
-1. Go to **Dashboards > Import**
-2. Upload `assets/grafana-dashboard.json` from this repository
-3. Select your InfluxDB data source
-4. Click **Import**
+Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance).
 
-Or find community dashboards on [Grafana.com](https://grafana.com/grafana/dashboards/).
+```bash
+# Docker: one dashboard on stdout
+docker exec varken varken dashboard --output influxdb2 --kind overview > varken-overview.json
+
+# Every configured output and both dashboards, one file each in /data/dashboards
+docker exec varken varken dashboard
+
+# From source
+npm run -s dashboard -- --output influxdb2 --kind detailed > varken-detailed.json
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--output <type>` | every configured output | `influxdb1`, `influxdb2`, `victoriametrics`, `questdb` or `timescaledb`; repeatable |
+| `--kind <kind>` | `all` | `overview`, `detailed` or `all` |
+| `--out-dir <dir>` | `$DATA_FOLDER/dashboards` | Where files go when there are several dashboards (or always, when given) |
+
+One dashboard is printed on stdout; several are written as `varken-<kind>-<output>.json`. Then in Grafana: **Dashboards > New > Import**, upload the file and pick the datasource of that output (see [Grafana datasource per output](#grafana-datasource-per-output)).
+
+The hour-of-day and weekday panels use the time zone of the machine running Varken. The Docker image runs in UTC: set `TZ` (e.g. `TZ=Europe/Paris`) on the container.
+
+### Automatic Push
+
+Varken can keep its dashboards up to date in Grafana by itself. Create a service account in Grafana (**Administration > Users and access > Service accounts**, role **Editor**), add a token, then:
+
+```yaml
+grafana:
+  url: "http://grafana:3000"
+  token: "glsa_..."            # or VARKEN_GRAFANA_TOKEN
+  folder: "Varken"             # optional, created if missing; General otherwise
+  verifySsl: false
+  dashboards:
+    - output: influxdb2        # key under outputs:
+      datasource: influx-v2    # uid of the Grafana datasource reading that output
+      kinds: [overview, detailed]   # default: both
+```
+
+The datasource uid is the last part of the datasource's URL in Grafana (**Connections > Data sources**, then `…/datasources/edit/<uid>`).
+
+Varken pushes on start and on every config reload (`CONFIG_WATCH=true`), only the dashboards whose generated JSON changed (a new Varken version, other services, another datasource or folder) or that are missing in Grafana. What it pushed is remembered in `DATA_FOLDER/grafana-dashboards.json`. A failed push is logged and never stops collection; when Grafana does not answer at all, the remaining dashboards wait for the next start or reload.
+
+The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards, and removing an entry from `dashboards` does not delete what was already pushed.
 
 ### Data Reference
 

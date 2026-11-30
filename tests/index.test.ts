@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { main, VERSION, DEFAULT_HEALTH_PORT, MainDependencies, isDryRun } from '../src/index';
 import { getEventStateStore, useEventStateFolder } from '../src/utils/EventStateStore';
+import { GrafanaPusher } from '../src/dashboards/GrafanaPusher';
 
 describe('index.ts (Entry Point)', () => {
   const originalEnv = { ...process.env };
@@ -20,6 +21,7 @@ describe('index.ts (Entry Point)', () => {
   };
   let MockConfigLoader: new (folder: string) => typeof mockConfigLoaderInstance;
   let MockOrchestrator: new (...args: unknown[]) => typeof mockOrchestratorInstance;
+  let orchestratorArgs: unknown[][];
   let mockDeps: MainDependencies;
 
   const validConfig = {
@@ -77,7 +79,11 @@ describe('index.ts (Entry Point)', () => {
       load = mockConfigLoaderInstance.load;
     } as unknown as typeof MockConfigLoader;
 
+    orchestratorArgs = [];
     MockOrchestrator = class {
+      constructor(...args: unknown[]) {
+        orchestratorArgs.push(args);
+      }
       registerPlugins = mockOrchestratorInstance.registerPlugins;
       start = mockOrchestratorInstance.start;
       dryRun = mockOrchestratorInstance.dryRun;
@@ -108,6 +114,17 @@ describe('index.ts (Entry Point)', () => {
 
     it('should export DEFAULT_HEALTH_PORT', () => {
       expect(DEFAULT_HEALTH_PORT).toBe(9090);
+    });
+  });
+
+  describe('Grafana push', () => {
+    it('gives the orchestrator a pusher keeping its state in DATA_FOLDER', async () => {
+      process.env.DATA_FOLDER = '/custom/data';
+      await main(mockDeps);
+
+      const pusher = orchestratorArgs[0][3];
+      expect(pusher).toBeInstanceOf(GrafanaPusher);
+      expect((pusher as unknown as { options: { stateFolder: string | null; version: string } }).options).toMatchObject({ stateFolder: '/custom/data', version: VERSION });
     });
   });
 

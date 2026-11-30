@@ -1,4 +1,6 @@
-import { createLogger } from './core/Logger';
+import { createLogger, logToStderr } from './core/Logger';
+import { runDashboardCommand } from './cli/dashboard';
+import { GrafanaPusher } from './dashboards/GrafanaPusher';
 import { ConfigLoader, ConfigurationMissingError } from './config';
 import { Orchestrator } from './core/Orchestrator';
 import { ConfigWatcher } from './core/ConfigWatcher';
@@ -95,7 +97,7 @@ export async function main(deps: MainDependencies = defaultDependencies): Promis
 
   // Create and configure orchestrator
   // Note: GeoIP is now handled directly by TautulliPlugin via Tautulli API
-  const orchestrator = new deps.Orchestrator(config, healthConfig, metricsEnabled);
+  const orchestrator = new deps.Orchestrator(config, healthConfig, metricsEnabled, new GrafanaPusher({ version: VERSION, stateFolder: dryRun ? null : dataFolder }));
 
   // Register plugins automatically from registries
   const inputPlugins = deps.getInputPluginRegistry();
@@ -143,9 +145,22 @@ export async function main(deps: MainDependencies = defaultDependencies): Promis
 /* c8 ignore start */
 if (process.env.NODE_ENV !== 'test') {
   const logger = createLogger('Main');
-  main().catch((error) => {
-    logger.error('Fatal error:', error);
-    process.exit(1);
-  });
+  if (process.argv[2] === 'dashboard') {
+    logToStderr();
+    runDashboardCommand(process.argv.slice(3)).then(
+      (code) => {
+        process.exitCode = code;
+      },
+      (error) => {
+        logger.error('Fatal error:', error);
+        process.exitCode = 1;
+      }
+    );
+  } else {
+    main().catch((error) => {
+      logger.error('Fatal error:', error);
+      process.exit(1);
+    });
+  }
 }
 /* c8 ignore stop */

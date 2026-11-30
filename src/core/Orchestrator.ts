@@ -7,6 +7,11 @@ import type { VarkenConfig } from '../config/schemas/config.schema';
 
 const logger = createLogger('Orchestrator');
 
+/** Publishes the generated dashboards for a config; must never reject. */
+export interface DashboardPublisher {
+  sync(config: VarkenConfig): Promise<void>;
+}
+
 /**
  * Plugin registration entry
  */
@@ -30,7 +35,12 @@ export class Orchestrator {
   // biome-ignore lint/suspicious/noExplicitAny: process.on listeners have heterogeneous signatures
   private signalHandlers: Array<{ event: string; handler: (...args: any[]) => void }> = [];
 
-  constructor(config: VarkenConfig, healthConfig?: HealthServerConfig, metricsEnabled = true) {
+  constructor(
+    config: VarkenConfig,
+    healthConfig?: HealthServerConfig,
+    metricsEnabled = true,
+    private readonly dashboards?: DashboardPublisher
+  ) {
     this.config = config;
     this.healthConfig = healthConfig;
     this.pluginManager = new PluginManager();
@@ -99,6 +109,7 @@ export class Orchestrator {
       logger.info(
         `Varken started successfully with ${stats.activeInputPlugins} input(s) and ${stats.activeOutputPlugins} output(s)`
       );
+      void this.dashboards?.sync(this.config);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       logger.error(`Failed to start Varken: ${message}`);
@@ -122,6 +133,7 @@ export class Orchestrator {
     this.config = newConfig;
     await this.pluginManager.reload(newConfig);
     logger.info('Varken configuration reloaded');
+    void this.dashboards?.sync(newConfig);
   }
 
   /**

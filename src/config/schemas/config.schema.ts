@@ -312,6 +312,27 @@ export const OutputsConfigSchema = z.object({
   { message: 'At least one output must be configured' }
 );
 
+export const OUTPUT_KEYS = ['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'] as const;
+
+/** Automatic push of the generated dashboards (spec §Delivery). */
+export const GrafanaConfigSchema = z.object({
+  url: z.url({ protocol: /^https?$/ }),
+  /** Service account token; env override VARKEN_GRAFANA_TOKEN */
+  token: z.string().min(1),
+  folder: z.string().min(1).optional(),
+  verifySsl: z.boolean().default(false),
+  dashboards: z
+    .array(
+      z.object({
+        output: z.enum(OUTPUT_KEYS),
+        /** Grafana datasource uid */
+        datasource: z.string().min(1),
+        kinds: z.array(z.enum(['overview', 'detailed'])).min(1).default(['overview', 'detailed']),
+      })
+    )
+    .min(1),
+});
+
 export const InputsConfigSchema = z.object({
   sonarr: z.array(SonarrConfigSchema).optional(),
   radarr: z.array(RadarrConfigSchema).optional(),
@@ -342,6 +363,18 @@ export const VarkenConfigSchema = z.object({
   outputs: OutputsConfigSchema,
   inputs: InputsConfigSchema,
   circuitBreaker: CircuitBreakerConfigSchema.optional(),
+  grafana: GrafanaConfigSchema.optional(),
+}).superRefine((config, ctx) => {
+  const seen = new Set<string>();
+  config.grafana?.dashboards.forEach(({ output }, index) => {
+    const path = ['grafana', 'dashboards', index, 'output'];
+    if (config.outputs[output] === undefined) {
+      ctx.addIssue({ code: 'custom', path, message: `output ${output} is not configured` });
+    } else if (seen.has(output)) {
+      ctx.addIssue({ code: 'custom', path, message: `output ${output} is listed twice` });
+    }
+    seen.add(output);
+  });
 });
 
 // Type exports
@@ -349,3 +382,4 @@ export type VarkenConfig = z.infer<typeof VarkenConfigSchema>;
 export type GlobalConfig = z.infer<typeof GlobalConfigSchema>;
 export type OutputsConfig = z.infer<typeof OutputsConfigSchema>;
 export type InputsConfig = z.infer<typeof InputsConfigSchema>;
+export type GrafanaConfig = z.infer<typeof GrafanaConfigSchema>;

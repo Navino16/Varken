@@ -95,3 +95,35 @@ export async function importDashboard(dashboard: object, uid: string): Promise<s
   const response = await api.post<{ url: string }>('/api/dashboards/db', { dashboard: bound, overwrite: true });
   return response.data.url;
 }
+
+/** A Grafana service account with the Admin role and one token; `cleanup` deletes the account. */
+export async function createServiceAccountToken(name: string): Promise<{ token: string; cleanup: () => Promise<void> }> {
+  const search = await api.get<{ serviceAccounts: { id: number; name: string }[] }>('/api/serviceaccounts/search', { params: { query: name } });
+  for (const account of search.data.serviceAccounts.filter((existing) => existing.name === name)) {
+    await api.delete(`/api/serviceaccounts/${account.id}`);
+  }
+  const account = await api.post<{ id: number }>('/api/serviceaccounts', { name, role: 'Admin' });
+  const token = await api.post<{ key: string }>(`/api/serviceaccounts/${account.data.id}/tokens`, { name });
+  return {
+    token: token.data.key,
+    cleanup: async (): Promise<void> => {
+      await api.delete(`/api/serviceaccounts/${account.data.id}`);
+    },
+  };
+}
+
+export async function getDashboard(uid: string): Promise<{ dashboard: Record<string, unknown>; meta: { folderTitle: string } } | undefined> {
+  const response = await api.get(`/api/dashboards/uid/${uid}`, { validateStatus: () => true });
+  return response.status === 200 ? response.data : undefined;
+}
+
+export async function deleteDashboard(uid: string): Promise<void> {
+  await api.delete(`/api/dashboards/uid/${uid}`, { validateStatus: () => true });
+}
+
+export async function deleteFolder(title: string): Promise<void> {
+  const folders = await api.get<{ uid: string; title: string }[]>('/api/folders');
+  for (const folder of folders.data.filter((existing) => existing.title === title)) {
+    await api.delete(`/api/folders/${folder.uid}`);
+  }
+}
