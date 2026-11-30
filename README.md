@@ -33,7 +33,7 @@
 Built with TypeScript, Node.js, and a plugin-based architecture with scheduled data collection.
 
 <p align="center">
-  <img src="https://i.imgur.com/3hNZTkC.png" alt="Example Dashboard" width="800">
+  <img src="assets/screenshots/overview.png" alt="Varken Overview dashboard" width="800">
 </p>
 
 ## Features
@@ -49,6 +49,14 @@ Built with TypeScript, Node.js, and a plugin-based architecture with scheduled d
 - **Multiple outputs** — InfluxDB 1.x, InfluxDB 2.x, VictoriaMetrics, QuestDB, TimescaleDB
 - **Multi-instance support** — connect multiple instances of each service
 - **GeoIP mapping** — automatic geolocation of streaming sessions via Tautulli API (no external license required)
+
+### Dashboards
+
+- **Generated from your config** — Grafana dashboards with exactly the panels your services feed, nothing to edit by hand
+- **Two dashboards** — **Overview** (what is happening now, then plays, users and requests over the period) and **Detailed** (one row per service instance, every data point Varken writes)
+- **Every output** — InfluxQL, Flux, MetricsQL or SQL, whichever database Varken writes to
+- **Two ways in** — `varken dashboard` prints importable JSON, or Varken pushes them to Grafana itself and keeps them current
+- **No Prometheus needed** — Varken's own health shows on the dashboards from the data it writes
 
 ### Reliability
 
@@ -568,6 +576,13 @@ The generated dashboards need **Grafana 11.0.0 or later** (checked on 11.0.0 and
 
 Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance).
 
+<p align="center">
+  <img src="assets/screenshots/overview-period.png" alt="Varken Overview dashboard, over the period" width="800">
+</p>
+<p align="center">
+  <img src="assets/screenshots/detailed.png" alt="Varken Detailed dashboard, Tautulli row" width="800">
+</p>
+
 ```bash
 # Docker: one dashboard on stdout
 docker exec varken varken dashboard --output influxdb2 --kind overview > varken-overview.json
@@ -750,6 +765,8 @@ Tests skip themselves automatically when a service isn't reachable, so the comma
 The command stops before writing anything if one of the selected databases is down. Every seed, and every `npm run test:integration` run, adds points on top of what the databases already hold (the window always ends now, so runs overlap). For a clean demo, reset first with `docker compose -f docker-compose.test.yaml --profile databases down -v`, which deletes the database and Grafana volumes and keeps those of the test media services. On an empty volume InfluxDB 2.x can fail its first setup and restart; if `up --wait` reports it unhealthy, run it again.
 
 `npm run demo:dashboards` then imports the generated Overview and Detailed dashboards of every reachable output into the test Grafana (http://localhost:3000, admin/admin), with a datasource per output and the demo inputs collecting once per `DEMO_STEP_SECONDS`, so set it to the value used for the seed. `DEMO_OUTPUTS` selects the outputs, an output that is down is skipped, and `GRAFANA_URL` points the script, like the integration tests, at another Grafana.
+
+The README screenshots (`assets/screenshots/`) come from that setup: a fresh 30-day seed of InfluxDB 2 (`DEMO_OUTPUTS=influxdb2`), its dashboards imported, captured in Chrome at 1600 px wide over the last 7 days.
 
 ### Contract tests
 
