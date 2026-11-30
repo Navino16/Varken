@@ -371,4 +371,13 @@ describe('Logger', () => {
       expect(() => l2.debug('stacked context')).not.toThrow();
     });
   });
+
+  describe('logToStderr', () => {
+    it('sends every level of the console transport to stderr', async () => {
+      const { default: logger, logToStderr } = await import('../../src/core/Logger');
+      logToStderr();
+      const transport = logger.transports.find((t) => t instanceof winston.transports.Console) as winston.transports.ConsoleTransportInstance;
+      expect(Object.keys(logger.levels).every((level) => (transport.stderrLevels as unknown as Record<string, boolean>)[level])).toBe(true);
+    });
+  });
 });

@@ -138,4 +138,13 @@ export function withContext(
   return parent.child(context);
 }
 
+/** Command mode: stdout carries the command's output only, so every log goes to stderr. */
+export function logToStderr(): void {
+  for (const transport of logger.transports) {
+    if (transport instanceof winston.transports.Console) {
+      transport.stderrLevels = Object.fromEntries(Object.keys(logger.levels).map((level) => [level, true])) as unknown as typeof transport.stderrLevels;
+    }
+  }
+}
+
 export default logger;

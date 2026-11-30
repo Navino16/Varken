@@ -562,14 +562,30 @@ scrape_configs:
    - **Token**: Your InfluxDB token (InfluxDB 2.x only)
    - **Default Bucket**: `varken`
 
-### Importing Dashboard
+### Importing Dashboards
 
-1. Go to **Dashboards > Import**
-2. Upload `assets/grafana-dashboard.json` from this repository
-3. Select your InfluxDB data source
-4. Click **Import**
+Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance).
 
-Or find community dashboards on [Grafana.com](https://grafana.com/grafana/dashboards/).
+```bash
+# Docker: one dashboard on stdout
+docker exec varken varken dashboard --output influxdb2 --kind overview > varken-overview.json
+
+# Every configured output and both dashboards, one file each in /data/dashboards
+docker exec varken varken dashboard
+
+# From source
+npm run dashboard -- --output influxdb2 --kind detailed > varken-detailed.json
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--output <type>` | every configured output | `influxdb1`, `influxdb2`, `victoriametrics`, `questdb` or `timescaledb`; repeatable |
+| `--kind <kind>` | `all` | `overview`, `detailed` or `all` |
+| `--out-dir <dir>` | `$DATA_FOLDER/dashboards` | Where files go when there are several dashboards (or always, when given) |
+
+One dashboard is printed on stdout; several are written as `varken-<kind>-<output>.json`. Then in Grafana: **Dashboards > New > Import**, upload the file and pick the datasource of that output (see [Grafana datasource per output](#grafana-datasource-per-output)).
+
+The hour-of-day and weekday panels use the time zone of the machine running Varken. The Docker image runs in UTC: set `TZ` (e.g. `TZ=Europe/Paris`) on the container.
 
 ### Data Reference
 
