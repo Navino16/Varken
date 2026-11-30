@@ -7,7 +7,7 @@ import { columnLabel } from '../../src/dashboards/detailed';
 import type { GrafanaTarget } from '../../src/dashboards/translators';
 import { demoInputsAtStep } from '../demo/config';
 import { seedDemo } from '../demo/seed';
-import { ensureDatasource, runTarget } from './grafana';
+import { ensureDatasource, GRAFANA, runTarget } from './grafana';
 import { createOutputs, isServiceReachable, reachableOutputs, testOutputConfigs, type OutputType } from './setup';
 
 vi.mock('../../src/core/Logger', async () => {
@@ -29,6 +29,7 @@ const EMPTY_ON_DEMO: Record<Kind, Record<OutputType, Record<string, string>>> = 
 };
 
 const SEEDED_STEP_SECONDS = 3600;
+const DAY_MS = 24 * 3_600_000;
 
 /** Columns of fields a server setup may never write (a library type, a quota): the demo need not return them. */
 const OPTIONAL = new Set(
@@ -106,12 +107,17 @@ function panelsOf(dashboard: GrafanaDashboard): { name: string; panel: GrafanaPa
   );
 }
 
-const outputs = (await isServiceReachable('localhost', 3000)) ? await reachableOutputs() : [];
+const grafanaUrl = new URL(GRAFANA.url);
+const outputs = (await isServiceReachable(grafanaUrl.hostname, Number(grafanaUrl.port || 80))) ? await reachableOutputs() : [];
 
 describe.skipIf(outputs.length === 0)('Dashboards through Grafana', () => {
   it('seeds the demo data into every reachable output', async () => {
     const plugins = await createOutputs(outputs);
     try {
+      // Tautulli writes a month once it ends during collection: a short seed across the last month end feeds "Plays per month".
+      const now = Date.now();
+      const monthStart = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1);
+      await seedDemo({ outputs: plugins, end: new Date(Math.min(monthStart + DAY_MS, now)), days: 2, stepSeconds: SEEDED_STEP_SECONDS });
       await seedDemo({ outputs: plugins, days: 3, stepSeconds: SEEDED_STEP_SECONDS });
     } finally {
       await Promise.all([...plugins.values()].map((output) => output.shutdown()));
