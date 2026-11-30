@@ -59,7 +59,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "@openapi-contrib/openapi-schema-to-json-schema": "^5.1.1",
     "@scalar/openapi-upgrader": "^0.5.1",
     "@types/node": "^26.6.6",
