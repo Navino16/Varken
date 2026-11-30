@@ -551,6 +551,8 @@ scrape_configs:
 
 ## Grafana Setup
 
+The generated dashboards need **Grafana 11.0.0 or later** (checked on 11.0.0 and 13.3.2). They use core panels only: no plugin to install.
+
 ### Adding InfluxDB Data Source
 
 1. Go to **Configuration > Data Sources > Add data source**
@@ -607,7 +609,7 @@ The datasource uid is the last part of the datasource's URL in Grafana (**Connec
 
 Varken pushes on start and on every config reload (`CONFIG_WATCH=true`), only the dashboards whose generated JSON changed (a new Varken version, other services, another datasource or folder) or that are missing in Grafana. What it pushed is remembered in `DATA_FOLDER/grafana-dashboards.json`. A failed push is logged and never stops collection; when Grafana does not answer at all, the remaining dashboards wait for the next start or reload.
 
-The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards, and removing an entry from `dashboards` does not delete what was already pushed.
+The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards: when another dashboard in the folder already has the title Varken would use (`Varken Overview (InfluxDB 2)`, …), that push is skipped with a warning, because Grafana 11 would overwrite it. Removing an entry from `dashboards` does not delete what was already pushed.
 
 ### Data Reference
 

@@ -188,6 +188,20 @@ services:
       - databases
       - all
 
+  # Oldest supported Grafana (MIN_GRAFANA_VERSION): GRAFANA_URL=http://localhost:3001
+  grafana-min:
+    image: grafana/grafana:11.0.0
+    container_name: varken-grafana-min
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-min-data:/var/lib/grafana
+    profiles:
+      - grafana-min
+
   # ===================
   # Media Services
   # ===================
@@ -348,6 +362,7 @@ volumes:
   questdb-data:
   timescaledb-data:
   grafana-data:
+  grafana-min-data:
   ombi-data:
   sonarr-data:
   radarr-data:
