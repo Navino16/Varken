@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { AxiosRequestConfig } from 'axios';
+import { AxiosError, type AxiosRequestConfig } from 'axios';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema';
 import { buildDashboards, type DashboardRequest } from '../../src/dashboards/delivery';
@@ -269,11 +269,36 @@ describe('GrafanaPusher', () => {
     expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1', 'varken-overview-influxdb1']);
   });
 
-  it('survives an unreachable Grafana', async () => {
-    grafana.fail.get = () => new Error('connect ECONNREFUSED');
+  it('stops at the first dashboard when Grafana does not answer', async () => {
+    grafana.fail.get = () => new AxiosError('connect ECONNREFUSED', 'ECONNREFUSED', undefined, {});
     await expect(pusher().sync(config())).resolves.toBeUndefined();
-    expect(log.warn).toHaveBeenCalledTimes(2);
+    expect(log.warn).toHaveBeenCalledTimes(1);
+    expect(log.warn).toHaveBeenCalledWith(expect.stringMatching(/^Grafana unreachable .*; skipped varken-overview-influxdb1, varken-detailed-influxdb1$/));
+    expect(grafana.calls).toEqual(['GET /api/dashboards/uid/varken-overview-influxdb1']);
     expect(dashboardPosts()).toEqual([]);
+  });
+
+  it('goes on after an error that is not a network failure', async () => {
+    grafana.fail.get = (url) => (url.endsWith('overview-influxdb1') ? new Error('HTTP 500') : undefined);
+    await pusher().sync(config());
+    expect(log.warn).toHaveBeenCalledWith('Grafana push of varken-overview-influxdb1 failed: HTTP 500');
+    expect(dashboardPosts()).toHaveLength(1);
+  });
+
+  it('creates the HTTP client once per Grafana', async () => {
+    const instance = pusher();
+    await instance.sync(config());
+    await instance.sync(config());
+    expect(clientConfigs).toHaveLength(1);
+    await instance.sync(config({ token: 'glsa_other' }));
+    expect(clientConfigs).toHaveLength(2);
+  });
+
+  it('leaves SSL verification alone on plain HTTP', async () => {
+    await pusher().sync(config({ verifySsl: false }));
+    expect(clientConfigs[0].verifySsl).toBeUndefined();
+    await pusher().sync(config({ url: 'https://grafana.test', verifySsl: false }));
+    expect(clientConfigs[1].verifySsl).toBe(false);
   });
 
   it('pushes nothing when the folder is unavailable', async () => {
@@ -315,7 +340,7 @@ describe('GrafanaPusher', () => {
 
   it('sends the token only in the Authorization header', async () => {
     await pusher().sync(config());
-    expect(clientConfigs[0]).toMatchObject({ baseURL: 'http://grafana.test:3000', verifySsl: false, headers: { Authorization: `Bearer ${TOKEN}` } });
+    expect(clientConfigs[0]).toMatchObject({ baseURL: 'http://grafana.test:3000', headers: { Authorization: `Bearer ${TOKEN}` } });
     expect(JSON.stringify(grafana.posts)).not.toContain(TOKEN);
     const logged = Object.values(log).flatMap((fn) => fn.mock.calls.flat().map(String));
     expect(logged.some((line) => line.includes(TOKEN))).toBe(false);

@@ -312,7 +312,7 @@ export const OutputsConfigSchema = z.object({
   { message: 'At least one output must be configured' }
 );
 
-const OUTPUT_KEYS = ['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'] as const;
+export const OUTPUT_KEYS = ['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'] as const;
 
 /** Automatic push of the generated dashboards (spec §Delivery). */
 export const GrafanaConfigSchema = z.object({

@@ -373,11 +373,12 @@ describe('Logger', () => {
   });
 
   describe('logToStderr', () => {
-    it('sends every level of the console transport to stderr', async () => {
+    it('sends every level to stderr and leaves the log files to the daemon', async () => {
       const { default: logger, logToStderr } = await import('../../src/core/Logger');
       logToStderr();
       const transport = logger.transports.find((t) => t instanceof winston.transports.Console) as winston.transports.ConsoleTransportInstance;
       expect(Object.keys(logger.levels).every((level) => (transport.stderrLevels as unknown as Record<string, boolean>)[level])).toBe(true);
+      expect(logger.transports.some((t) => t instanceof winston.transports.File)).toBe(false);
     });
   });
 });

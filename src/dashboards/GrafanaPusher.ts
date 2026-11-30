@@ -6,7 +6,7 @@ import type { GrafanaConfig, VarkenConfig } from '../config/schemas/config.schem
 import { createLogger } from '../core/Logger';
 import type { DashboardPublisher } from '../core/Orchestrator';
 import type { HttpClientConfig } from '../types/http.types';
-import { createHttpClient, formatHttpError } from '../utils/http';
+import { createHttpClient, formatHttpError, isNetworkError } from '../utils/http';
 import { bindDatasource, buildDashboards } from './delivery';
 
 const logger = createLogger('GrafanaPusher');
@@ -36,6 +36,7 @@ class FolderUnavailable extends Error {}
 export class GrafanaPusher implements DashboardPublisher {
   private queue: Promise<void> = Promise.resolve();
   private state?: PushState;
+  private client?: { key: string; client: GrafanaClient };
 
   constructor(private readonly options: GrafanaPusherOptions) {}
 
@@ -54,21 +55,14 @@ export class GrafanaPusher implements DashboardPublisher {
     if (!grafana) {
       return;
     }
-    const createClient: (config: HttpClientConfig) => GrafanaClient = this.options.createClient ?? createHttpClient;
-    const client = createClient({
-      baseURL: grafana.url,
-      verifySsl: grafana.verifySsl,
-      timeout: config.global.httpTimeoutMs,
-      retries: 2,
-      headers: { Authorization: `Bearer ${grafana.token}` },
-    });
+    const client = this.clientFor(grafana, config.global.httpTimeoutMs);
     const datasources = new Map(grafana.dashboards.map((entry) => [entry.output, entry.datasource]));
     const requests = grafana.dashboards.flatMap(({ output, kinds }) => kinds.map((kind) => ({ kind, output })));
     const built = await buildDashboards(config, requests, this.options.version);
     const state = await this.loadState();
     let folderUid: Promise<string | undefined> | undefined;
     let changed = false;
-    for (const { output, dashboard } of built) {
+    for (const [index, { output, dashboard }] of built.entries()) {
       const bound = bindDatasource(dashboard, datasources.get(output) ?? '');
       const hash = createHash('sha256')
         .update(JSON.stringify({ dashboard: bound, folder: grafana.folder ?? null }))
@@ -97,12 +91,34 @@ export class GrafanaPusher implements DashboardPublisher {
           logger.warn(error.message);
           break;
         }
+        if (isNetworkError(error)) {
+          const skipped = built.slice(index).map((entry) => entry.dashboard.uid);
+          logger.warn(`Grafana unreachable (${formatHttpError(error)}); skipped ${skipped.join(', ')}`);
+          break;
+        }
         logger.warn(`Grafana push of ${dashboard.uid} failed: ${formatHttpError(error)}`);
       }
     }
     if (changed) {
       await this.saveState(state);
     }
+  }
+
+  private clientFor(grafana: GrafanaConfig, timeout: number): GrafanaClient {
+    const key = JSON.stringify([grafana.url, grafana.token, grafana.verifySsl, timeout]);
+    if (this.client?.key !== key) {
+      const createClient: (config: HttpClientConfig) => GrafanaClient = this.options.createClient ?? createHttpClient;
+      const client = createClient({
+        baseURL: grafana.url,
+        // Only meaningful over HTTPS; createHttpClient warns whenever it is false.
+        verifySsl: new URL(grafana.url).protocol === 'https:' ? grafana.verifySsl : undefined,
+        timeout,
+        retries: 2,
+        headers: { Authorization: `Bearer ${grafana.token}` },
+      });
+      this.client = { key, client };
+    }
+    return this.client.client;
   }
 
   private async folderUid(client: GrafanaClient, grafana: GrafanaConfig): Promise<string | undefined> {

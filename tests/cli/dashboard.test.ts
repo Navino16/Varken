@@ -48,6 +48,15 @@ describe('parseDashboardArgs', () => {
     expect(parseDashboardArgs([])).toEqual({ kinds: ['overview', 'detailed'], help: false });
   });
 
+  it('merges repeated options without duplicates', () => {
+    expect(parseDashboardArgs(['--kind', 'detailed', '--kind', 'overview', '--kind', 'detailed', '--output', 'questdb', '--output', 'questdb'])).toEqual({
+      outputs: ['questdb'],
+      kinds: ['detailed', 'overview'],
+      help: false,
+    });
+    expect(parseDashboardArgs(['--kind', 'detailed', '--kind', 'all'])).toEqual({ kinds: ['detailed', 'overview'], help: false });
+  });
+
   it('reads every option', () => {
     expect(parseDashboardArgs(['--output', 'influxdb2', '--output', 'questdb', '--kind', 'detailed', '--out-dir', '/tmp/x'])).toEqual({
       outputs: ['influxdb2', 'questdb'],
@@ -58,7 +67,7 @@ describe('parseDashboardArgs', () => {
     expect(parseDashboardArgs(['--kind', 'all', '-h'])).toEqual({ kinds: ['overview', 'detailed'], help: true });
   });
 
-  it.each([[['--kind', 'weekly']], [['--output']], [['--output', 'mysql']], [['--verbose']], [['--out-dir']]])('rejects %j', (argv) => {
+  it.each([[['--kind', 'weekly']], [['--output']], [['--output', 'mysql']], [['--verbose']], [['--out-dir']], [['--out-dir', '--kind']], [['--output', '-h']]])('rejects %j', (argv) => {
     expect(() => parseDashboardArgs(argv)).toThrow(UsageError);
   });
 });

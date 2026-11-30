@@ -1,4 +1,4 @@
-import type { VarkenConfig } from '../config/schemas/config.schema';
+import { OUTPUT_KEYS, type VarkenConfig } from '../config/schemas/config.schema';
 import { generateDashboard, type GrafanaDashboard } from './generator';
 import type { DashboardSpec, OutputKey } from './model';
 import { resolvePairedPlex } from './pairing';
@@ -7,8 +7,6 @@ import { DATASOURCE_UID } from './translators';
 export type DashboardKind = DashboardSpec['kind'];
 
 export const KINDS: readonly DashboardKind[] = ['overview', 'detailed'];
-
-const OUTPUTS: readonly OutputKey[] = ['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'];
 
 export interface DashboardRequest {
   kind: DashboardKind;
@@ -24,7 +22,7 @@ export function hostTimezone(): string {
 }
 
 export function configuredOutputs(config: Pick<VarkenConfig, 'outputs'>): OutputKey[] {
-  return OUTPUTS.filter((output) => config.outputs[output] !== undefined);
+  return OUTPUT_KEYS.filter((output) => config.outputs[output] !== undefined);
 }
 
 /** Generates the requested dashboards with one Tautulli/Plex pairing lookup, in the host time zone. */

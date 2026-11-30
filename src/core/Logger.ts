@@ -138,10 +138,15 @@ export function withContext(
   return parent.child(context);
 }
 
-/** Command mode: stdout carries the command's output only, so every log goes to stderr. */
+/**
+ * Command mode: stdout carries the command's output only, so every log goes to stderr. The log files stay the
+ * daemon's: a second process rotating them would clobber its files.
+ */
 export function logToStderr(): void {
-  for (const transport of logger.transports) {
-    if (transport instanceof winston.transports.Console) {
+  for (const transport of [...logger.transports]) {
+    if (transport instanceof winston.transports.File) {
+      logger.remove(transport);
+    } else if (transport instanceof winston.transports.Console) {
       transport.stderrLevels = Object.fromEntries(Object.keys(logger.levels).map((level) => [level, true])) as unknown as typeof transport.stderrLevels;
     }
   }

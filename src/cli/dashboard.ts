@@ -2,12 +2,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { ConfigLoader } from '../config/ConfigLoader';
 import { ConfigurationMissingError } from '../config/errors';
-import type { VarkenConfig } from '../config/schemas/config.schema';
+import { OUTPUT_KEYS, type VarkenConfig } from '../config/schemas/config.schema';
 import { buildDashboards, configuredOutputs, type DashboardKind, type DashboardRequest, KINDS } from '../dashboards/delivery';
 import type { OutputKey } from '../dashboards/model';
 import { version as VERSION } from '../../package.json';
 
-const OUTPUT_TYPES: readonly OutputKey[] = ['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'];
+const OUTPUTS: readonly OutputKey[] = OUTPUT_KEYS;
 
 const USAGE = [
   'Usage: varken dashboard [--output <type>]... [--kind overview|detailed|all] [--out-dir <dir>]',
@@ -43,8 +43,11 @@ const defaultIo: DashboardCommandIo = {
   },
 };
 
+const union = <T>(list: readonly T[] | undefined, added: readonly T[]): T[] => [...new Set([...(list ?? []), ...added])];
+
 export function parseDashboardArgs(argv: string[]): DashboardArgs {
   const args: DashboardArgs = { kinds: [...KINDS], help: false };
+  let kinds: DashboardKind[] | undefined;
   for (let index = 0; index < argv.length; index++) {
     const option = argv[index];
     if (option === '--help' || option === '-h') {
@@ -55,7 +58,7 @@ export function parseDashboardArgs(argv: string[]): DashboardArgs {
       throw new UsageError(`Unknown option ${option}`);
     }
     const value = argv[++index];
-    if (value === undefined) {
+    if (value === undefined || value.startsWith('-')) {
       throw new UsageError(`${option} needs a value`);
     }
     if (option === '--out-dir') {
@@ -64,12 +67,13 @@ export function parseDashboardArgs(argv: string[]): DashboardArgs {
       if (value !== 'all' && !KINDS.includes(value as DashboardKind)) {
         throw new UsageError(`Unknown kind ${value}`);
       }
-      args.kinds = value === 'all' ? [...KINDS] : [value as DashboardKind];
+      kinds = union(kinds, value === 'all' ? KINDS : [value as DashboardKind]);
+      args.kinds = kinds;
     } else {
-      if (!OUTPUT_TYPES.includes(value as OutputKey)) {
-        throw new UsageError(`Unknown output ${value} (one of ${OUTPUT_TYPES.join(', ')})`);
+      if (!OUTPUTS.includes(value as OutputKey)) {
+        throw new UsageError(`Unknown output ${value} (one of ${OUTPUTS.join(', ')})`);
       }
-      args.outputs = [...(args.outputs ?? []), value as OutputKey];
+      args.outputs = union(args.outputs, [value as OutputKey]);
     }
   }
   return args;

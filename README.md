@@ -574,7 +574,7 @@ docker exec varken varken dashboard --output influxdb2 --kind overview > varken-
 docker exec varken varken dashboard
 
 # From source
-npm run dashboard -- --output influxdb2 --kind detailed > varken-detailed.json
+npm run -s dashboard -- --output influxdb2 --kind detailed > varken-detailed.json
 ```
 
 | Option | Default | Description |
@@ -603,7 +603,9 @@ grafana:
       kinds: [overview, detailed]   # default: both
 ```
 
-Varken pushes on start and on every config reload (`CONFIG_WATCH=true`), only the dashboards whose generated JSON changed (a new Varken version, other services, another datasource or folder) or that are missing in Grafana. What it pushed is remembered in `DATA_FOLDER/grafana-dashboards.json`. A failed push is logged and never stops collection.
+The datasource uid is the last part of the datasource's URL in Grafana (**Connections > Data sources**, then `…/datasources/edit/<uid>`).
+
+Varken pushes on start and on every config reload (`CONFIG_WATCH=true`), only the dashboards whose generated JSON changed (a new Varken version, other services, another datasource or folder) or that are missing in Grafana. What it pushed is remembered in `DATA_FOLDER/grafana-dashboards.json`. A failed push is logged and never stops collection; when Grafana does not answer at all, the remaining dashboards wait for the next start or reload.
 
 The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards, and removing an entry from `dashboards` does not delete what was already pushed.
 
