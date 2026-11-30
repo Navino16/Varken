@@ -73,7 +73,7 @@ describe('timescaledb', () => {
 
   it('counts points per weekday and hour in the dashboard time zone', () => {
     expect(sql(t, { shape: 'timeBuckets' }, { type: 'Play', fields: [num('play_duration_seconds')] }, 1, 30, 'Europe/Paris')).toBe(
-      "SELECT extract(isodow from time AT TIME ZONE 'Europe/Paris')::int AS weekday, extract(hour from time AT TIME ZONE 'Europe/Paris')::int AS hour, count((fields->>'play_duration_seconds')::double precision) AS count FROM varken_events WHERE measurement = 'Sonarr' AND tags->>'type' = 'Play' AND tags->>'server' = '1' AND $__timeFilter(time) GROUP BY 1, 2"
+      "SELECT extract(isodow from time AT TIME ZONE 'Europe/Paris')::int::text AS weekday, extract(hour from time AT TIME ZONE 'Europe/Paris')::int AS hour, count((fields->>'play_duration_seconds')::double precision) AS count FROM varken_events WHERE measurement = 'Sonarr' AND tags->>'type' = 'Play' AND tags->>'server' = '1' AND $__timeFilter(time) GROUP BY 1, 2"
     );
   });
 
@@ -125,7 +125,7 @@ describe('questdb', () => {
 
   it('counts points per weekday and hour in the dashboard time zone', () => {
     expect(sql(q, { shape: 'timeBuckets' }, { fields: [num('play_duration_seconds')] }, 1, 30, 'Europe/Paris')).toBe(
-      "SELECT day_of_week(to_timezone(timestamp, 'Europe/Paris')) AS weekday, hour(to_timezone(timestamp, 'Europe/Paris')) AS hour, count(\"play_duration_seconds\") AS count FROM \"Sonarr\" WHERE \"type\" = 'Queue' AND \"server\" = '1' AND $__timeFilter(timestamp) GROUP BY 1, 2"
+      "SELECT cast(day_of_week(to_timezone(timestamp, 'Europe/Paris')) AS string) AS weekday, hour(to_timezone(timestamp, 'Europe/Paris')) AS hour, count(\"play_duration_seconds\") AS count FROM \"Sonarr\" WHERE \"type\" = 'Queue' AND \"server\" = '1' AND $__timeFilter(timestamp) GROUP BY 1, 2"
     );
   });
 

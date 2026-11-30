@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activity, eventsIn, random, utcDays, utcMonths } from './timeline';
+import { activity, cumulative, eventsIn, random, utcDays, utcMonths } from './timeline';
 
 const HOUR = 3_600_000;
 
@@ -73,5 +73,32 @@ describe('utcDays and utcMonths', () => {
 
   it('lists the last months across a year boundary', () => {
     expect(utcMonths(Date.parse('2026-01-10T00:00:00Z'), 3)).toEqual(['Nov 2025', 'Dec 2025', 'Jan 2026']);
+  });
+});
+
+describe('cumulative', () => {
+  const start = Date.parse('2026-11-01T00:00:00Z');
+
+  it('never decreases and grows about perDay a day', () => {
+    let previous = cumulative('k', start, 6);
+    for (let t = start; t < start + 30 * 24 * HOUR; t += HOUR) {
+      const value = cumulative('k', t, 6);
+      expect(value).toBeGreaterThanOrEqual(previous);
+      previous = value;
+    }
+    const month = cumulative('k', start + 30 * 24 * HOUR, 6) - cumulative('k', start, 6);
+    expect(month).toBeGreaterThan(90);
+    expect(month).toBeLessThan(270);
+  });
+
+  it('is deterministic per key', () => {
+    expect(cumulative('a', start, 6)).toBe(cumulative('a', start, 6));
+  });
+
+  it('stays at zero before its start, then grows without a jump', () => {
+    const since = Date.parse('2026-11-10T00:00:00Z');
+    expect(cumulative('k', since - 5 * 24 * HOUR, 6, since)).toBe(0);
+    expect(cumulative('k', since, 6, since)).toBe(0);
+    expect(cumulative('k', since + 24 * HOUR, 6, since)).toBeLessThanOrEqual(12);
   });
 });

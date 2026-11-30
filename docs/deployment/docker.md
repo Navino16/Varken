@@ -31,6 +31,8 @@ docker compose up -d
 
 Your configuration file goes in the mounted `/config` volume as `varken.yaml`. See [Configuration](../../README.md#configuration) for the full file format.
 
+Varken's dashboards are generated from that configuration: print them with `docker exec varken varken dashboard` and import them in Grafana, or let Varken push them through a `grafana:` section. See [Importing Dashboards](../../README.md#importing-dashboards) and [Automatic Push](../../README.md#automatic-push).
+
 ## Environment variables
 
 The following environment variables are relevant to deployment, along with their defaults:

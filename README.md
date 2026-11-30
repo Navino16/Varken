@@ -33,7 +33,7 @@
 Built with TypeScript, Node.js, and a plugin-based architecture with scheduled data collection.
 
 <p align="center">
-  <img src="https://i.imgur.com/3hNZTkC.png" alt="Example Dashboard" width="800">
+  <img src="assets/screenshots/overview.png" alt="Varken Overview dashboard" width="800">
 </p>
 
 ## Features
@@ -49,6 +49,14 @@ Built with TypeScript, Node.js, and a plugin-based architecture with scheduled d
 - **Multiple outputs** — InfluxDB 1.x, InfluxDB 2.x, VictoriaMetrics, QuestDB, TimescaleDB
 - **Multi-instance support** — connect multiple instances of each service
 - **GeoIP mapping** — automatic geolocation of streaming sessions via Tautulli API (no external license required)
+
+### Dashboards
+
+- **Generated from your config** — Grafana dashboards with exactly the panels your services feed, nothing to edit by hand
+- **Two dashboards** — **Overview** (what is happening now, then plays, users and requests over the period) and **Detailed** (one row per service instance, every data point Varken writes)
+- **Every output** — InfluxQL, Flux, MetricsQL or SQL, whichever database Varken writes to
+- **Two ways in** — `varken dashboard` prints importable JSON, or Varken pushes them to Grafana itself and keeps them current
+- **No Prometheus needed** — Varken's own health shows on the dashboards from the data it writes
 
 ### Reliability
 
@@ -551,6 +559,8 @@ scrape_configs:
 
 ## Grafana Setup
 
+The generated dashboards need **Grafana 11.0.0 or later** (checked on 11.0.0 and 13.3.2). They use core panels only: no plugin to install.
+
 ### Adding InfluxDB Data Source
 
 1. Go to **Configuration > Data Sources > Add data source**
@@ -564,7 +574,14 @@ scrape_configs:
 
 ### Importing Dashboards
 
-Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance).
+Varken generates its dashboards from your `varken.yaml`: only the services you configured, in the query language of your output. There are two: **Varken Overview** and **Varken Detailed** (one collapsible row per service instance), titled with their output in Grafana, e.g. `Varken Overview (InfluxDB 2)`.
+
+<p align="center">
+  <img src="assets/screenshots/overview-period.png" alt="Varken Overview dashboard, over the period" width="800">
+</p>
+<p align="center">
+  <img src="assets/screenshots/detailed.png" alt="Varken Detailed dashboard, Tautulli row" width="800">
+</p>
 
 ```bash
 # Docker: one dashboard on stdout
@@ -607,7 +624,7 @@ The datasource uid is the last part of the datasource's URL in Grafana (**Connec
 
 Varken pushes on start and on every config reload (`CONFIG_WATCH=true`), only the dashboards whose generated JSON changed (a new Varken version, other services, another datasource or folder) or that are missing in Grafana. What it pushed is remembered in `DATA_FOLDER/grafana-dashboards.json`. A failed push is logged and never stops collection; when Grafana does not answer at all, the remaining dashboards wait for the next start or reload.
 
-The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards, and removing an entry from `dashboards` does not delete what was already pushed.
+The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards: when another dashboard in the folder already has the title Varken would use (`Varken Overview (InfluxDB 2)`, …), that push is skipped with a warning, because Grafana 11 would overwrite it. Removing an entry from `dashboards` does not delete what was already pushed.
 
 ### Data Reference
 
@@ -746,6 +763,10 @@ Tests skip themselves automatically when a service isn't reachable, so the comma
 | `DEMO_STEP_SECONDS` | `600` | Simulated time between two collection rounds |
 
 The command stops before writing anything if one of the selected databases is down. Every seed, and every `npm run test:integration` run, adds points on top of what the databases already hold (the window always ends now, so runs overlap). For a clean demo, reset first with `docker compose -f docker-compose.test.yaml --profile databases down -v`, which deletes the database and Grafana volumes and keeps those of the test media services. On an empty volume InfluxDB 2.x can fail its first setup and restart; if `up --wait` reports it unhealthy, run it again.
+
+`npm run demo:dashboards` then imports the generated Overview and Detailed dashboards of every reachable output into the test Grafana (http://localhost:3000, admin/admin), with a datasource per output and the demo inputs collecting once per `DEMO_STEP_SECONDS`, so set it to the value used for the seed. `DEMO_OUTPUTS` selects the outputs, an output that is down is skipped, and `GRAFANA_URL` points the script, like the integration tests, at another Grafana.
+
+The README screenshots (`assets/screenshots/`) come from that setup: a fresh 30-day seed of InfluxDB 2 (`DEMO_OUTPUTS=influxdb2`), its dashboards imported, captured in Chrome at 1600 px wide over the last 7 days.
 
 ### Contract tests
 

@@ -2,7 +2,13 @@ import axios from 'axios';
 import type { GrafanaTarget } from '../../src/dashboards/translators';
 import type { OutputType } from './setup';
 
-export const GRAFANA = { url: 'http://localhost:3000', user: 'admin', password: 'admin' };
+export const GRAFANA = { url: process.env.GRAFANA_URL || 'http://localhost:3000', user: 'admin', password: 'admin' };
+
+/** Host and port of GRAFANA.url, for reachability probes. */
+export function grafanaAddress(): { host: string; port: number } {
+  const url = new URL(GRAFANA.url);
+  return { host: url.hostname, port: Number(url.port || (url.protocol === 'https:' ? 443 : 80)) };
+}
 
 const api = axios.create({ baseURL: GRAFANA.url, auth: { username: GRAFANA.user, password: GRAFANA.password } });
 
@@ -126,4 +132,11 @@ export async function deleteFolder(title: string): Promise<void> {
   for (const folder of folders.data.filter((existing) => existing.title === title)) {
     await api.delete(`/api/folders/${folder.uid}`);
   }
+}
+
+/** A dashboard Varken does not own, in the folder of that title. */
+export async function createForeignDashboard(uid: string, title: string, folderTitle: string): Promise<void> {
+  const folders = await api.get<{ uid: string; title: string }[]>('/api/folders');
+  const folderUid = folders.data.find((folder) => folder.title === folderTitle)?.uid;
+  await api.post('/api/dashboards/db', { dashboard: { uid, title, panels: [] }, folderUid, overwrite: true });
 }

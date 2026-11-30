@@ -77,6 +77,11 @@ export class GrafanaPusher implements DashboardPublisher {
         }
         folderUid ??= this.folderUid(client, grafana);
         const folder = await folderUid;
+        const namesake = await this.namesake(client, dashboard.uid, dashboard.title, folder);
+        if (namesake) {
+          logger.warn(`Grafana push of ${dashboard.uid} skipped: dashboard ${namesake} in the same folder is already titled "${dashboard.title}"`);
+          continue;
+        }
         await client.post('/api/dashboards/db', {
           dashboard: bound,
           ...(folder ? { folderUid: folder } : {}),
@@ -119,6 +124,14 @@ export class GrafanaPusher implements DashboardPublisher {
       this.client = { key, client };
     }
     return this.client.client;
+  }
+
+  /** Another dashboard of that title in the folder, which Grafana 11 would overwrite instead of creating ours. */
+  private async namesake(client: GrafanaClient, uid: string, title: string, folder: string | undefined): Promise<string | undefined> {
+    const { data } = await client.get<{ uid: string; title: string; folderUid?: string }[]>('/api/search', { params: { query: title, type: 'dash-db' } });
+    // Case-insensitive: Grafana on MySQL may compare titles without case.
+    const wanted = title.toLowerCase();
+    return data.find((found) => found.title.toLowerCase() === wanted && found.uid !== uid && found.folderUid === folder)?.uid;
   }
 
   private async folderUid(client: GrafanaClient, grafana: GrafanaConfig): Promise<string | undefined> {

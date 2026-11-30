@@ -117,6 +117,8 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
   private async ensureSchema(): Promise<void> {
     const client = await this.pool.connect();
     try {
+      // Concurrent CREATE ... IF NOT EXISTS on an empty database can fail on a catalog unique violation.
+      await client.query(`SELECT pg_advisory_lock(hashtext('${TABLE_NAME}'))`);
       await client.query(`
         CREATE TABLE IF NOT EXISTS ${TABLE_NAME} (
           time TIMESTAMPTZ NOT NULL,
@@ -141,6 +143,7 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
         `CREATE INDEX IF NOT EXISTS idx_${TABLE_NAME}_measurement ON ${TABLE_NAME} (measurement, time DESC)`
       );
     } finally {
+      await client.query(`SELECT pg_advisory_unlock(hashtext('${TABLE_NAME}'))`).catch(() => undefined);
       client.release();
     }
   }

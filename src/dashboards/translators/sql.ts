@@ -20,6 +20,7 @@ interface SqlDialect {
   last(expr: string): string;
   notEqual(left: string, right: string): string;
   concat(parts: string[]): string;
+  /** Text: Grafana 11.0's sortBy after groupingToMatrix fails on a numeric row field. */
   weekday(timezone: string): string;
   hour(timezone: string): string;
 }
@@ -54,7 +55,7 @@ const timescale: SqlDialect = {
     return parts.map((part) => (part.startsWith("'") ? part : `(${part})`)).join(' || ');
   },
   weekday(timezone: string): string {
-    return `extract(isodow from time AT TIME ZONE ${literal(timezone)})::int`;
+    return `extract(isodow from time AT TIME ZONE ${literal(timezone)})::int::text`;
   },
   hour(timezone: string): string {
     return `extract(hour from time AT TIME ZONE ${literal(timezone)})::int`;
@@ -88,7 +89,7 @@ const quest: SqlDialect = {
     return `concat(${parts.join(', ')})`;
   },
   weekday(timezone: string): string {
-    return `day_of_week(to_timezone(timestamp, ${literal(timezone)}))`;
+    return `cast(day_of_week(to_timezone(timestamp, ${literal(timezone)})) AS string)`;
   },
   hour(timezone: string): string {
     return `hour(to_timezone(timestamp, ${literal(timezone)}))`;

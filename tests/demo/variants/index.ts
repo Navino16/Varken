@@ -2,6 +2,7 @@ import type { ServiceId } from '../../contracts/lib/spec';
 import type { ContractHttpClient } from '../../fixtures/contract-http';
 import { bazarrVariants } from './bazarr';
 import { jellyfinEmbyVariants } from './jellyfinEmby';
+import { ombiVariants } from './ombi';
 import { plexVariants } from './plex';
 import { seerrVariants } from './seerr';
 import { servarrVariants } from './servarr';
@@ -32,6 +33,9 @@ export function applyDemoVariants(service: ServiceId, client: ContractHttpClient
       break;
     case 'seerr':
       seerrVariants(client);
+      break;
+    case 'ombi':
+      ombiVariants(client);
       break;
     default:
       break;
