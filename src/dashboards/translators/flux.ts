@@ -131,7 +131,8 @@ function table(query: Query, source: ResolvedSource): string {
 }
 
 function buckets(source: ResolvedSource): string {
-  const weekday = 'if date.weekDay(t: r._time) == 0 then 7 else date.weekDay(t: r._time)';
+  // Text like the InfluxQL tag: Grafana 11.0's sortBy after groupingToMatrix fails on a numeric row field.
+  const weekday = 'string(v: if date.weekDay(t: r._time) == 0 then 7 else date.weekDay(t: r._time))';
   return `data${pipe([
     `filter(fn: (r) => r._field == ${literal(source.spec.fields[0].name)})`,
     'group()',

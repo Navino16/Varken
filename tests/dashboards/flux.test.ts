@@ -118,7 +118,7 @@ describe('flux', () => {
 
     expect(query.startsWith('import "date"\nimport "timezone"\noption location = timezone.location(name: "Europe/Paris")\n')).toBe(true);
     expect(query).toContain('|> filter(fn: (r) => r._field == "play_duration_seconds")\n  |> group()');
-    expect(query).toContain('weekday: if date.weekDay(t: r._time) == 0 then 7 else date.weekDay(t: r._time), hour: date.hour(t: r._time)');
+    expect(query).toContain('weekday: string(v: if date.weekDay(t: r._time) == 0 then 7 else date.weekDay(t: r._time)), hour: date.hour(t: r._time)');
     expect(query).toContain('|> group(columns: ["weekday", "hour"])\n  |> count()\n  |> group()\n  |> rename(columns: {_value: "count"})');
     expect(query).not.toContain('"other")\n');
   });
