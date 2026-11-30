@@ -587,6 +587,26 @@ One dashboard is printed on stdout; several are written as `varken-<kind>-<outpu
 
 The hour-of-day and weekday panels use the time zone of the machine running Varken. The Docker image runs in UTC: set `TZ` (e.g. `TZ=Europe/Paris`) on the container.
 
+### Automatic Push
+
+Varken can keep its dashboards up to date in Grafana by itself. Create a service account in Grafana (**Administration > Users and access > Service accounts**, role **Editor**), add a token, then:
+
+```yaml
+grafana:
+  url: "http://grafana:3000"
+  token: "glsa_..."            # or VARKEN_GRAFANA_TOKEN
+  folder: "Varken"             # optional, created if missing; General otherwise
+  verifySsl: false
+  dashboards:
+    - output: influxdb2        # key under outputs:
+      datasource: influx-v2    # uid of the Grafana datasource reading that output
+      kinds: [overview, detailed]   # default: both
+```
+
+Varken pushes on start and on every config reload (`CONFIG_WATCH=true`), only the dashboards whose generated JSON changed (a new Varken version, other services, another datasource or folder) or that are missing in Grafana. What it pushed is remembered in `DATA_FOLDER/grafana-dashboards.json`. A failed push is logged and never stops collection.
+
+The pushed dashboards (uids `varken-<kind>-<output>`) belong to Varken: edits made in Grafana are overwritten on the next change, so use **Save as** to keep your own copy. Varken never touches other dashboards, and removing an entry from `dashboards` does not delete what was already pushed.
+
 ### Data Reference
 
 Every measurement, tag and field Varken writes, per input plugin, is listed in [docs/data-reference.md](docs/data-reference.md).

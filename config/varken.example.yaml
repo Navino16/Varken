@@ -449,3 +449,23 @@ inputs:
 #
 #   # Number of successful executions needed to fully recover from half-open state
 #   recoverySuccesses: 3
+
+# =============================================================================
+# GRAFANA - Automatic dashboard push (optional)
+# =============================================================================
+# Varken generates its dashboards from this file and pushes them to Grafana on
+# start and on each config reload, only when they changed. Pushed dashboards
+# belong to Varken: use "Save as" in Grafana to customise a copy.
+# `varken dashboard` prints the same dashboards for a manual import.
+
+# grafana:
+#   url: "http://grafana:3000"
+#   # Service account token (role Editor or Admin); env override VARKEN_GRAFANA_TOKEN
+#   token: "glsa_..."
+#   # Folder of the dashboards, created if missing; omit for General
+#   folder: "Varken"
+#   verifySsl: false
+#   dashboards:
+#     - output: influxdb2        # key under outputs:
+#       datasource: influx-v2    # uid of the Grafana datasource reading that output
+#       kinds: [overview, detailed]

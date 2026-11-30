@@ -229,6 +229,16 @@ inputs:
       });
     });
 
+    it('overrides the Grafana token with VARKEN_GRAFANA_TOKEN', () => {
+      fs.writeFileSync(
+        path.join(testConfigFolder, 'varken.yaml'),
+        `outputs:\n  influxdb1:\n    url: localhost\ninputs:\n  sonarr:\n    - id: 1\n      url: http://localhost:8989\n      apiKey: test-key\ngrafana:\n  url: http://grafana:3000\n  token: from-yaml\n  dashboards:\n    - output: influxdb1\n      datasource: influx\n`
+      );
+      process.env.VARKEN_GRAFANA_TOKEN = 'glsa_env';
+
+      expect(new ConfigLoader(testConfigFolder).load().grafana?.token).toBe('glsa_env');
+    });
+
     it('should throw error for invalid YAML', () => {
       const yamlContent = `
 outputs:

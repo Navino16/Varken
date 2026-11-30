@@ -336,6 +336,52 @@ describe('Orchestrator', () => {
     });
   });
 
+  describe('dashboard publisher', () => {
+    let publisher: { sync: ReturnType<typeof vi.fn> };
+    let withPublisher: Orchestrator;
+
+    const newConfig: VarkenConfig = { ...minimalConfig, global: { ...minimalConfig.global, httpTimeoutMs: 1000 } };
+
+    beforeEach(() => {
+      vi.useRealTimers();
+      publisher = { sync: vi.fn(() => new Promise<void>(() => undefined)) };
+      withPublisher = new Orchestrator(minimalConfig, undefined, false, publisher);
+      withPublisher.registerPlugins({
+        inputPlugins: new Map([['sonarr', MockInputPlugin]]),
+        outputPlugins: new Map([['influxdb1', MockOutputPlugin]]),
+      });
+    });
+
+    afterEach(async () => {
+      await withPublisher.stop();
+    });
+
+    it('publishes after start without waiting for the push', async () => {
+      await expect(withPublisher.start()).resolves.toBeUndefined();
+      expect(publisher.sync).toHaveBeenCalledTimes(1);
+      expect(publisher.sync).toHaveBeenCalledWith(minimalConfig);
+    });
+
+    it('publishes the new config after a reload', async () => {
+      await withPublisher.start();
+      await withPublisher.reload(newConfig);
+      expect(publisher.sync).toHaveBeenLastCalledWith(newConfig);
+      expect(publisher.sync).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not publish when the reload fails', async () => {
+      await withPublisher.start();
+      vi.spyOn(withPublisher.getPluginManager(), 'reload').mockRejectedValueOnce(new Error('bad config'));
+      await expect(withPublisher.reload(newConfig)).rejects.toThrow('bad config');
+      expect(publisher.sync).toHaveBeenCalledTimes(1);
+    });
+
+    it('never publishes on a dry run', async () => {
+      await withPublisher.dryRun();
+      expect(publisher.sync).not.toHaveBeenCalled();
+    });
+  });
+
   describe('dryRun', () => {
     beforeEach(() => {
       orchestrator = new Orchestrator(minimalConfig);
