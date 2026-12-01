@@ -12,8 +12,9 @@
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.typetests.json",
     "clean": "rm -rf dist .reports node_modules logs data",
-    "lint": "biome lint src/",
-    "lint:fix": "biome lint --write src/",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
+    "format": "biome format --write",
     "contracts:types": "tsx scripts/contracts/generate-types.ts",
     "contracts:update": "tsx scripts/contracts/update-specs.ts",
     "test": "vitest run",
@@ -76,8 +77,8 @@
     "vitest": "^5.1.1"
   },
   "lint-staged": {
-    "src/**/*.ts": [
-      "biome lint --write --no-errors-on-unmatched"
+    "*.ts": [
+      "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
     ]
   }
 }
