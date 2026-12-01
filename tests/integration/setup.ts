@@ -18,7 +18,9 @@ export async function isServiceReachable(host: string, port: number, timeoutMs =
     const socket = new net.Socket();
     let settled = false;
     const finish = (ok: boolean): void => {
-      if (settled) return;
+      if (settled) {
+        return;
+      }
       settled = true;
       socket.destroy();
       resolve(ok);

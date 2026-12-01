@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import http from 'node:http';
-import { HealthServer, HealthServerConfig } from '../../src/core/HealthServer.js';
+import { HealthServer, type HealthServerConfig } from '../../src/core/HealthServer.js';
 import { Metrics } from '../../src/core/Metrics.js';
-import { PluginManager } from '../../src/core/PluginManager.js';
+import type { PluginManager } from '../../src/core/PluginManager.js';
 import type { SchedulerStatus, PluginStatus } from '../../src/types/health.types.js';
 
 // Mock the logger

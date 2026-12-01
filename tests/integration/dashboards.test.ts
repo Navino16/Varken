@@ -145,7 +145,9 @@ describe.skipIf(outputs.length === 0)('Dashboards through Grafana', () => {
           for (const target of panel.targets ?? []) {
             const name = `${panelName}/${measurement(target)}`;
             const result = await runTarget(target, uid, panel);
-            result.names.forEach((n) => returned.add(n));
+            result.names.forEach((n) => {
+              returned.add(n);
+            });
             if (result.error) {
               errors.push(`${name}: ${result.error}`);
             } else if (result.rows === 0) {

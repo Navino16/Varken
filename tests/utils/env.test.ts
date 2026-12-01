@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import fs from 'fs';
+import fs from 'node:fs';
 import { validateEnvironment, type EnvValidationOptions } from '../../src/utils/env.js';
 
 type FsMock = NonNullable<EnvValidationOptions['fsModule']>;

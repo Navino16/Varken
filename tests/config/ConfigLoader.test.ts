@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { ConfigLoader } from '../../src/config/ConfigLoader.js';
 import { ConfigurationMissingError } from '../../src/config/errors.js';
 
@@ -25,7 +25,9 @@ describe('ConfigLoader', () => {
     // Clear environment variables
     Object.keys(process.env)
       .filter((key) => key.startsWith('VARKEN_'))
-      .forEach((key) => delete process.env[key]);
+      .forEach((key) => {
+        delete process.env[key];
+      });
   });
 
   afterEach(() => {

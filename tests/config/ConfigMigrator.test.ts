@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { ConfigMigrator } from '../../src/config/ConfigMigrator.js';
 
 // Mock the logger
@@ -24,7 +24,9 @@ describe('ConfigMigrator', () => {
     // Clear environment variables
     Object.keys(process.env)
       .filter((key) => key.startsWith('VRKN_'))
-      .forEach((key) => delete process.env[key]);
+      .forEach((key) => {
+        delete process.env[key];
+      });
   });
 
   afterEach(() => {

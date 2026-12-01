@@ -85,7 +85,7 @@ function escapeRegExp(text: string): string {
 }
 
 /** A Python argument list, possibly over several lines, that never runs into the next `def`. */
-const SIGNATURE = String.raw`(?:(?!\bdef )[\s\S])*?`;
+const SIGNATURE: string = String.raw`(?:(?!\bdef )[\s\S])*?`;
 
 /** Docstrings of Tautulli API commands: `@addtoapi("<cmd>")` or `@addtoapi()` on `def <cmd>(`. */
 export function extractDocstrings(source: string, commands: string[]): Record<string, string> {
