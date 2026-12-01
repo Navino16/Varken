@@ -1,6 +1,6 @@
-import { type Agg, type FieldRef, type Filter, type Query, type ResolvedSource, TABLE_SHAPES } from '../model';
-import { resultKind } from './kinds';
-import { DATASOURCE_UID, type GrafanaTarget, type TargetContext, type Translator } from './types';
+import { type Agg, type FieldRef, type Filter, type Query, type ResolvedSource, TABLE_SHAPES } from '../model.js';
+import { resultKind } from './kinds.js';
+import { DATASOURCE_UID, type GrafanaTarget, type TargetContext, type Translator } from './types.js';
 
 const literal = (value: string): string => `"${value.replace(/[\\"]/g, (c) => `\\${c}`).replaceAll('${', '\\${')}"`;
 const column = (key: string): string => `r[${literal(key)}]`;

@@ -1,14 +1,14 @@
-import { type OutputKey, type Query, type ResolvedSource, TABLE_SHAPES } from '../model';
-import { flux } from './flux';
-import { influxql } from './influxql';
-import { resultKind } from './kinds';
-import { metricsql } from './metricsql';
-import { questdb, timescaledb } from './sql';
-import type { Translator } from './types';
+import { type OutputKey, type Query, type ResolvedSource, TABLE_SHAPES } from '../model.js';
+import { flux } from './flux.js';
+import { influxql } from './influxql.js';
+import { resultKind } from './kinds.js';
+import { metricsql } from './metricsql.js';
+import { questdb, timescaledb } from './sql.js';
+import type { Translator } from './types.js';
 
-export { resultKind } from './kinds';
-export type { GrafanaTarget, TargetContext, Translator } from './types';
-export { DATASOURCE_UID } from './types';
+export { resultKind } from './kinds.js';
+export type { GrafanaTarget, TargetContext, Translator } from './types.js';
+export { DATASOURCE_UID } from './types.js';
 
 const TRANSLATORS: Record<OutputKey, Translator> = { influxdb1: influxql, influxdb2: flux, victoriametrics: metricsql, questdb, timescaledb };
 

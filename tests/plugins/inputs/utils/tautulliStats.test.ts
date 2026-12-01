@@ -6,8 +6,8 @@ import {
   mediaInfoPoints,
   seriesKey,
   watchTimeFields,
-} from '../../../../src/plugins/inputs/utils/tautulliStats';
-import { numberOf } from '../../../../src/plugins/inputs/utils/numbers';
+} from '../../../../src/plugins/inputs/utils/tautulliStats.js';
+import { numberOf } from '../../../../src/plugins/inputs/utils/numbers.js';
 
 const now = new Date('2026-11-25T10:30:00Z');
 const epoch = (iso: string): number => Date.parse(iso) / 1000;

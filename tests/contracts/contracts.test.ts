@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { contractRoutes, loadFixture } from './registry';
+import { contractRoutes, loadFixture } from './registry.js';
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadContract, loadManifest } from './lib/spec';
-import { canonicalJson } from '../../scripts/contracts/refresh/sources';
-import { findOperation, validateResponse } from './lib/validate';
+import { loadContract, loadManifest } from './lib/spec.js';
+import { canonicalJson } from '../../scripts/contracts/refresh/sources.js';
+import { findOperation, validateResponse } from './lib/validate.js';
 
 function findEmptyArrays(value: unknown, at = ''): string[] {
   if (Array.isArray(value)) {
@@ -50,7 +50,7 @@ describe('pinned spec files', () => {
   ];
 
   it.each(files)('%s is written canonically so a refresh without upstream change is a no-op', (file) => {
-    const content = fs.readFileSync(path.join(__dirname, 'specs', file), 'utf8');
+    const content = fs.readFileSync(path.join(import.meta.dirname, 'specs', file), 'utf8');
 
     expect(content === canonicalJson(JSON.parse(content))).toBe(true);
   });

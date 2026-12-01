@@ -1,10 +1,10 @@
-import type { JsonResponse } from '../../../src/types/api-contract';
-import type { paths } from '../../../src/types/generated/plex';
-import type { paths as TautulliPaths } from '../../../src/types/generated/tautulli';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import { activity, random } from '../timeline';
-import { HOUR, cycle, epochSeconds, fixtureOf, liveCount, recentEvents } from './fixtures';
+import type { JsonResponse } from '../../../src/types/api-contract.js';
+import type { paths } from '../../../src/types/generated/plex.js';
+import type { paths as TautulliPaths } from '../../../src/types/generated/tautulli.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import { activity, random } from '../timeline.js';
+import { HOUR, cycle, epochSeconds, fixtureOf, liveCount, recentEvents } from './fixtures.js';
 
 type Sessions = JsonResponse<paths, '/status/sessions'>;
 type History = JsonResponse<paths, '/status/sessions/history/all'>;

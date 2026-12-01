@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ageSeconds, dotnetTime } from '../../../../src/plugins/inputs/utils/time';
+import { ageSeconds, dotnetTime } from '../../../../src/plugins/inputs/utils/time.js';
 
 const now = new Date('2026-11-25T10:00:00Z');
 

@@ -1,16 +1,18 @@
-import { createLogger, logToStderr } from './core/Logger';
-import { runDashboardCommand } from './cli/dashboard';
-import { GrafanaPusher } from './dashboards/GrafanaPusher';
-import { ConfigLoader, ConfigurationMissingError } from './config';
-import { Orchestrator } from './core/Orchestrator';
-import { ConfigWatcher } from './core/ConfigWatcher';
-import { getInputPluginRegistry } from './plugins/inputs';
-import { getOutputPluginRegistry } from './plugins/outputs';
-import type { HealthServerConfig } from './core/HealthServer';
-import type { VarkenConfig } from './config/schemas/config.schema';
-import { validateEnvironment } from './utils/env';
-import { useEventStateFolder } from './utils/EventStateStore';
-import { version as VERSION } from '../package.json';
+import { createLogger, logToStderr } from './core/Logger.js';
+import { runDashboardCommand } from './cli/dashboard.js';
+import { GrafanaPusher } from './dashboards/GrafanaPusher.js';
+import { ConfigLoader, ConfigurationMissingError } from './config/index.js';
+import { Orchestrator } from './core/Orchestrator.js';
+import { ConfigWatcher } from './core/ConfigWatcher.js';
+import { getInputPluginRegistry } from './plugins/inputs/index.js';
+import { getOutputPluginRegistry } from './plugins/outputs/index.js';
+import type { HealthServerConfig } from './core/HealthServer.js';
+import type { VarkenConfig } from './config/schemas/config.schema.js';
+import { validateEnvironment } from './utils/env.js';
+import { useEventStateFolder } from './utils/EventStateStore.js';
+import packageJson from '../package.json' with { type: 'json' };
+
+const VERSION: string = packageJson.version;
 
 export { VERSION };
 export const DEFAULT_HEALTH_PORT = 9090;

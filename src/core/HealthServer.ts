@@ -1,13 +1,13 @@
 import http from 'node:http';
-import { createLogger } from './Logger';
-import type { Metrics } from './Metrics';
-import type { PluginManager } from './PluginManager';
+import { createLogger } from './Logger.js';
+import type { Metrics } from './Metrics.js';
+import type { PluginManager } from './PluginManager.js';
 import type {
   HealthStatus,
   HealthResponse,
   HealthPluginsResponse,
   StatusResponse,
-} from '../types/health.types';
+} from '../types/health.types.js';
 
 const logger = createLogger('HealthServer');
 

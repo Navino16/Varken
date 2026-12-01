@@ -1,14 +1,14 @@
 import { it, vi } from 'vitest';
-import { version } from '../../package.json';
-import { GlobalConfigSchema } from '../../src/config/schemas/config.schema';
-import { generateDashboard, hostTimezone, KINDS } from '../../src/dashboards';
-import { ensureDatasource, GRAFANA, importDashboard } from '../integration/grafana';
-import { reachableOutputs } from '../integration/setup';
-import { demoInputsAtStep, demoPairing } from './config';
-import { positiveNumber, selectedOutputs } from './env';
+import packageJson from '../../package.json' with { type: 'json' };
+import { GlobalConfigSchema } from '../../src/config/schemas/config.schema.js';
+import { generateDashboard, hostTimezone, KINDS } from '../../src/dashboards/index.js';
+import { ensureDatasource, GRAFANA, importDashboard } from '../integration/grafana.js';
+import { reachableOutputs } from '../integration/setup.js';
+import { demoInputsAtStep, demoPairing } from './config.js';
+import { positiveNumber, selectedOutputs } from './env.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 
@@ -24,7 +24,7 @@ it('imports the generated dashboards into the test Grafana', async () => {
     }
     const uid = await ensureDatasource(output);
     for (const kind of KINDS) {
-      const dashboard = generateDashboard({ kind, output, config, pairedPlex: demoPairing(inputs), version, timezone: hostTimezone() });
+      const dashboard = generateDashboard({ kind, output, config, pairedPlex: demoPairing(inputs), version: packageJson.version, timezone: hostTimezone() });
       console.log(`[demo] ${GRAFANA.url}${await importDashboard(dashboard, uid)}`);
     }
   }

@@ -1,13 +1,13 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import { itemMediaType } from './utils/mediaType';
-import type { PluginMetadata, DataPoint, ScheduleConfig } from '../../types/plugin.types';
-import type { JellyfinConfig } from '../../types/inputs/jellyfin.types';
-import type { components, paths } from '../../types/generated/jellyfin';
-import { isTranscoding, sourceAudioCodec } from './utils/mediaStreams';
-import { qualityOf, sessionEnrichment, streamSummary } from './utils/embySessions';
-import { pickNumbers } from './utils/numbers';
-import { booleanFlags } from './utils/flags';
-import { activityPoint, devicePoints, liveTvPoint, pluginPoints, storagePoints, taskPoints, userPoints } from './utils/embyEndpoints';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import { itemMediaType } from './utils/mediaType.js';
+import type { PluginMetadata, DataPoint, ScheduleConfig } from '../../types/plugin.types.js';
+import type { JellyfinConfig } from '../../types/inputs/jellyfin.types.js';
+import type { components, paths } from '../../types/generated/jellyfin.js';
+import { isTranscoding, sourceAudioCodec } from './utils/mediaStreams.js';
+import { qualityOf, sessionEnrichment, streamSummary } from './utils/embySessions.js';
+import { pickNumbers } from './utils/numbers.js';
+import { booleanFlags } from './utils/flags.js';
+import { activityPoint, devicePoints, liveTvPoint, pluginPoints, storagePoints, taskPoints, userPoints } from './utils/embyEndpoints.js';
 
 type JellyfinSession = components['schemas']['SessionInfoDto'];
 type JellyfinItemCounts = components['schemas']['ItemCounts'];

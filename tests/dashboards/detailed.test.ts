@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { GlobalConfigSchema, InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema';
-import { CATALOG, type PointSpec } from '../../src/dashboards/catalog';
-import { columnLabel, DETAILED, pointPanels } from '../../src/dashboards/detailed';
-import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../../src/dashboards/generator';
-import { num, type OutputKey, str } from '../../src/dashboards/model';
-import { MEASUREMENTS } from '../../src/dashboards/sources';
-import { demoInputs } from '../demo/config';
+import { GlobalConfigSchema, InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema.js';
+import { CATALOG, type PointSpec } from '../../src/dashboards/catalog.js';
+import { columnLabel, DETAILED, pointPanels } from '../../src/dashboards/detailed.js';
+import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../../src/dashboards/generator.js';
+import { num, type OutputKey, str } from '../../src/dashboards/model.js';
+import { MEASUREMENTS } from '../../src/dashboards/sources.js';
+import { demoInputs } from '../demo/config.js';
 
 interface Override {
   matcher: { options: string };

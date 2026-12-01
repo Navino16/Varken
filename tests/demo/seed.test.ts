@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { getInputPluginRegistry } from '../../src/plugins/inputs';
-import type { DataPoint, OutputPlugin, PluginMetadata } from '../../src/types/plugin.types';
-import { seedDemo, type SeedSummary } from './seed';
+import { getInputPluginRegistry } from '../../src/plugins/inputs/index.js';
+import type { DataPoint, OutputPlugin, PluginMetadata } from '../../src/types/plugin.types.js';
+import { seedDemo, type SeedSummary } from './seed.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 

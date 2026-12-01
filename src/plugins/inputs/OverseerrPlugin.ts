@@ -1,11 +1,11 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { OverseerrConfig } from '../../types/inputs/overseerr.types';
-import type { components, paths } from '../../types/generated/seerr';
-import { booleanFlags } from './utils/flags';
-import { normalizeMediaType } from './utils/mediaType';
-import { isNumber, pickNumbers } from './utils/numbers';
-import { mapLimit } from '../../utils/concurrency';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { OverseerrConfig } from '../../types/inputs/overseerr.types.js';
+import type { components, paths } from '../../types/generated/seerr.js';
+import { booleanFlags } from './utils/flags.js';
+import { normalizeMediaType } from './utils/mediaType.js';
+import { isNumber, pickNumbers } from './utils/numbers.js';
+import { mapLimit } from '../../utils/concurrency.js';
 
 const REQUEST_TYPE = { TV: 0, MOVIE: 1 } as const;
 const TITLE_CACHE_SIZE = 1000;

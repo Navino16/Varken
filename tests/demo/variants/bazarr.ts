@@ -1,8 +1,8 @@
-import type { JsonResponse } from '../../../src/types/api-contract';
-import type { paths } from '../../../src/types/generated/bazarr';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { random, utcDays } from '../timeline';
-import { fixtureOf, recentEvents } from './fixtures';
+import type { JsonResponse } from '../../../src/types/api-contract.js';
+import type { paths } from '../../../src/types/generated/bazarr.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { random, utcDays } from '../timeline.js';
+import { fixtureOf, recentEvents } from './fixtures.js';
 
 type MovieHistory = JsonResponse<paths, '/movies/history'>;
 type EpisodeHistory = JsonResponse<paths, '/episodes/history'>;

@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { EmbyPlugin } from '../../../src/plugins/inputs/EmbyPlugin';
-import { EmbyConfigSchema } from '../../../src/config/schemas/config.schema';
-import type { EmbyConfig } from '../../../src/types/inputs/emby.types';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { useEventStateFolder } from '../../../src/utils/EventStateStore';
+import { EmbyPlugin } from '../../../src/plugins/inputs/EmbyPlugin.js';
+import { EmbyConfigSchema } from '../../../src/config/schemas/config.schema.js';
+import type { EmbyConfig } from '../../../src/types/inputs/emby.types.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

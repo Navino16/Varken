@@ -1,5 +1,5 @@
-import { createLogger } from '../../core/Logger';
-import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types';
+import { createLogger } from '../../core/Logger.js';
+import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types.js';
 
 /**
  * Base configuration interface for output plugins

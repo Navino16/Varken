@@ -1,8 +1,8 @@
 import { onTestFinished, vi } from 'vitest';
-import { createMockHttpClient, type MockHttpClient } from './http';
-import { findRoute, loadFixture, type ContractRoute } from '../contracts/registry';
-import { assertMatchesContract, assertRequestMatchesContract } from '../contracts/lib/validate';
-import type { ServiceId } from '../contracts/lib/spec';
+import { createMockHttpClient, type MockHttpClient } from './http.js';
+import { findRoute, loadFixture, type ContractRoute } from '../contracts/registry.js';
+import { assertMatchesContract, assertRequestMatchesContract } from '../contracts/lib/validate.js';
+import type { ServiceId } from '../contracts/lib/spec.js';
 
 type Params = Record<string, unknown> | undefined;
 type OverrideBody = object | string | number | boolean | null | ((params: Record<string, unknown> | undefined, path: string) => unknown);

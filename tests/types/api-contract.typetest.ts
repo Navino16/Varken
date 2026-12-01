@@ -1,6 +1,6 @@
 // Compile-time contract checks: every @ts-expect-error below must stay an error (npm run typecheck).
-import type { ApiClient } from '../../src/types/api-contract';
-import type { paths as RadarrPaths } from '../../src/types/generated/radarr';
+import type { ApiClient } from '../../src/types/api-contract.js';
+import type { paths as RadarrPaths } from '../../src/types/generated/radarr.js';
 
 interface ToyPaths {
   '/items/{id}': {

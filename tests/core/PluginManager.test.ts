@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { PluginManager } from '../../src/core/PluginManager';
-import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin';
-import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin';
-import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types';
-import { VarkenConfig } from '../../src/config/schemas/config.schema';
-import { SelfMetrics } from '../../src/core/SelfMetrics';
+import { PluginManager } from '../../src/core/PluginManager.js';
+import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin.js';
+import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin.js';
+import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
+import { VarkenConfig } from '../../src/config/schemas/config.schema.js';
+import { SelfMetrics } from '../../src/core/SelfMetrics.js';
 
 const loggerMock = vi.hoisted(() => ({ info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() }));
 
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => loggerMock,
   withContext: (logger: unknown) => logger,
 }));
@@ -1540,7 +1540,7 @@ describe('PluginManager', () => {
     });
 
     it('should record write success in the attached Metrics instance', async () => {
-      const { Metrics } = await import('../../src/core/Metrics');
+      const { Metrics } = await import('../../src/core/Metrics.js');
       const metrics = new Metrics();
 
       pluginManager.registerInputPlugin('sonarr', MockInputPlugin);
@@ -1565,7 +1565,7 @@ describe('PluginManager', () => {
     });
 
     it('should record active plugin gauges after initializeFromConfig', async () => {
-      const { Metrics } = await import('../../src/core/Metrics');
+      const { Metrics } = await import('../../src/core/Metrics.js');
       const metrics = new Metrics();
 
       pluginManager.setMetrics(metrics);

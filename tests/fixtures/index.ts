@@ -5,7 +5,7 @@
  * functions over building deep mock hierarchies — tests should remain readable.
  */
 
-export { createMockHttpClient, createMockAxios, type MockHttpClient } from './http';
-export { createContractHttpClient, type ContractHttpClient } from './contract-http';
-export { createMockVarkenConfig, createMockGlobalConfig } from './config';
-export { loggerMock } from './logger';
+export { createMockHttpClient, createMockAxios, type MockHttpClient } from './http.js';
+export { createContractHttpClient, type ContractHttpClient } from './contract-http.js';
+export { createMockVarkenConfig, createMockGlobalConfig } from './config.js';
+export { loggerMock } from './logger.js';

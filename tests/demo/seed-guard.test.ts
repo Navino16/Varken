@@ -1,14 +1,14 @@
 import { it, expect, vi } from 'vitest';
-import type { OutputPlugin } from '../../src/types/plugin.types';
-import { seedDemo } from './seed';
+import type { OutputPlugin } from '../../src/types/plugin.types.js';
+import { seedDemo } from './seed.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 
-vi.mock('./timeline', async (importOriginal) => {
-  const timeline = await importOriginal<typeof import('./timeline')>();
+vi.mock('./timeline.js', async (importOriginal) => {
+  const timeline = await importOriginal<typeof import('./timeline.js')>();
   return {
     ...timeline,
     eventsIn: (...args: Parameters<typeof timeline.eventsIn>) => timeline.eventsIn(...args).map((event) => ({ ...event, at: event.at + 3_600_000 })),

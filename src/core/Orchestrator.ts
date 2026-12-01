@@ -1,9 +1,9 @@
-import { createLogger } from './Logger';
-import type { InputPluginFactory, OutputPluginFactory } from './PluginManager';
-import { PluginManager } from './PluginManager';
-import { HealthServer, type HealthServerConfig } from './HealthServer';
-import { Metrics } from './Metrics';
-import type { VarkenConfig } from '../config/schemas/config.schema';
+import { createLogger } from './Logger.js';
+import type { InputPluginFactory, OutputPluginFactory } from './PluginManager.js';
+import { PluginManager } from './PluginManager.js';
+import { HealthServer, type HealthServerConfig } from './HealthServer.js';
+import { Metrics } from './Metrics.js';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
 
 const logger = createLogger('Orchestrator');
 

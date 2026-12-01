@@ -23,9 +23,4 @@ export default defineConfig({
       junit: '.reports/junit-integration.xml',
     },
   },
-  resolve: {
-    alias: {
-      '@': './src',
-    },
-  },
 });

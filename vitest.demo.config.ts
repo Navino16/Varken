@@ -10,9 +10,4 @@ export default defineConfig({
     silent: false,
     hookTimeout: 60_000,
   },
-  resolve: {
-    alias: {
-      '@': './src',
-    },
-  },
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isTranscoding, resolutionBucket, sourceAudioCodec } from '../../../../src/plugins/inputs/utils/mediaStreams';
+import { isTranscoding, resolutionBucket, sourceAudioCodec } from '../../../../src/plugins/inputs/utils/mediaStreams.js';
 
 const streams = [
   { Type: 'Video', Index: 0, Codec: 'hevc' },

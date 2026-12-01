@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { RequestCache } from '../../src/utils/RequestCache';
+import { RequestCache } from '../../src/utils/RequestCache.js';
 
 describe('RequestCache', () => {
   beforeEach(() => {

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { FieldRef, Query, ResolvedSource, SourceSpec } from '../../src/dashboards/model';
-import { getTranslator, usableSources } from '../../src/dashboards/translators';
-import { metricsql } from '../../src/dashboards/translators/metricsql';
+import type { FieldRef, Query, ResolvedSource, SourceSpec } from '../../src/dashboards/model.js';
+import { getTranslator, usableSources } from '../../src/dashboards/translators/index.js';
+import { metricsql } from '../../src/dashboards/translators/metricsql.js';
 
 function source(spec: Partial<SourceSpec>, id: number | null = 1, intervalSeconds = 30): ResolvedSource {
   const server = id ?? undefined;

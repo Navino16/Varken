@@ -1,8 +1,8 @@
-import { OUTPUT_KEYS, type VarkenConfig } from '../config/schemas/config.schema';
-import { generateDashboard, type GrafanaDashboard } from './generator';
-import type { DashboardSpec, OutputKey } from './model';
-import { resolvePairedPlex } from './pairing';
-import { DATASOURCE_UID } from './translators';
+import { OUTPUT_KEYS, type VarkenConfig } from '../config/schemas/config.schema.js';
+import { generateDashboard, type GrafanaDashboard } from './generator.js';
+import type { DashboardSpec, OutputKey } from './model.js';
+import { resolvePairedPlex } from './pairing.js';
+import { DATASOURCE_UID } from './translators/index.js';
 
 export type DashboardKind = DashboardSpec['kind'];
 

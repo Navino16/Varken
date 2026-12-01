@@ -1,11 +1,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as yaml from 'yaml';
-import { createLogger } from '../core/Logger';
-import { ConfigMigrator } from './ConfigMigrator';
-import { ConfigurationMissingError } from './errors';
-import type { VarkenConfig } from './schemas/config.schema';
-import { VarkenConfigSchema } from './schemas/config.schema';
+import { createLogger } from '../core/Logger.js';
+import { ConfigMigrator } from './ConfigMigrator.js';
+import { ConfigurationMissingError } from './errors.js';
+import type { VarkenConfig } from './schemas/config.schema.js';
+import { VarkenConfigSchema } from './schemas/config.schema.js';
 
 const logger = createLogger('ConfigLoader');
 
@@ -108,7 +108,7 @@ export class ConfigLoader {
    * Create configuration file from template
    */
   private createFromTemplate(yamlPath: string): void {
-    const templatePath = path.join(__dirname, '../../config/varken.example.yaml');
+    const templatePath = path.join(import.meta.dirname, '../../config/varken.example.yaml');
     const fallbackTemplatePath = path.join(this.configFolder, 'varken.example.yaml');
 
     let templateContent: string;

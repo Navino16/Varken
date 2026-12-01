@@ -1,4 +1,4 @@
-import { uptimeSeconds } from './uptime';
+import { uptimeSeconds } from './uptime.js';
 
 export interface ServarrStatusLike {
   version?: string | null;

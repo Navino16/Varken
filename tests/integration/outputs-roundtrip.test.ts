@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { OUTPUT_TYPES, createOutputs, reachableOutputs } from './setup';
-import { listMeasurements } from './readers';
+import { OUTPUT_TYPES, createOutputs, reachableOutputs } from './setup.js';
+import { listMeasurements } from './readers.js';
 
 const reachable = await reachableOutputs();
 

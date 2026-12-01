@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { TimescaleDBPlugin } from '../../../src/plugins/outputs/TimescaleDBPlugin';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { TimescaleDBPlugin } from '../../../src/plugins/outputs/TimescaleDBPlugin.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

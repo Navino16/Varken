@@ -1,7 +1,7 @@
-import { CATALOG, type PointSpec } from './catalog';
-import type { DashboardSpec, FieldRef, InputKey, PanelSpec, PanelTemplate, SourceSpec, Variant } from './model';
-import { fieldStats, mappingOverride, rowsTable, timeseries, unitOverride } from './panels';
-import { MEASUREMENTS } from './sources';
+import { CATALOG, type PointSpec } from './catalog.js';
+import type { DashboardSpec, FieldRef, InputKey, PanelSpec, PanelTemplate, SourceSpec, Variant } from './model.js';
+import { fieldStats, mappingOverride, rowsTable, timeseries, unitOverride } from './panels.js';
+import { MEASUREMENTS } from './sources.js';
 
 type Plugin = InputKey | 'varken';
 

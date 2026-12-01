@@ -1,12 +1,12 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import { PROTOCOL_ID } from './constants';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { RadarrConfig } from '../../types/inputs/radarr.types';
-import type { paths } from '../../types/generated/radarr';
-import { servarrServerInfo } from './utils/servarrServerInfo';
-import { queueEnrichment, statusPoints, totalsPoint, historyPoint } from './utils/servarr';
-import { pickNumbers } from './utils/numbers';
-import { booleanFlags } from './utils/flags';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import { PROTOCOL_ID } from './constants.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { RadarrConfig } from '../../types/inputs/radarr.types.js';
+import type { paths } from '../../types/generated/radarr.js';
+import { servarrServerInfo } from './utils/servarrServerInfo.js';
+import { queueEnrichment, statusPoints, totalsPoint, historyPoint } from './utils/servarr.js';
+import { pickNumbers } from './utils/numbers.js';
+import { booleanFlags } from './utils/flags.js';
 
 /**
  * Radarr input plugin

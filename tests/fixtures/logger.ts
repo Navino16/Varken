@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 
 /**
- * Ready-made factory for `vi.mock('<path>/core/Logger', loggerMock)`.
+ * Ready-made factory for `vi.mock('<path>/core/Logger.js', loggerMock)`.
  *
  * Returns a fresh set of spy functions each time so mock assertions don't
  * leak between test files. `withContext` is a pass-through — it returns the

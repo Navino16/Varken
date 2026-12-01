@@ -8,7 +8,7 @@ import {
   isNetworkError,
   extractResponseData,
   withTimeout,
-} from '../../src/utils';
+} from '../../src/utils/index.js';
 
 describe('Utils Index', () => {
   describe('HTTP exports', () => {

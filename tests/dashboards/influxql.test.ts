@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import type { FieldRef, OutputKey, Query, ResolvedSource, SourceSpec } from '../../src/dashboards/model';
-import { getTranslator, usableSources, type Translator } from '../../src/dashboards/translators';
-import { influxql } from '../../src/dashboards/translators/influxql';
+import type { FieldRef, OutputKey, Query, ResolvedSource, SourceSpec } from '../../src/dashboards/model.js';
+import { getTranslator, usableSources, type Translator } from '../../src/dashboards/translators/index.js';
+import { influxql } from '../../src/dashboards/translators/influxql.js';
 
 function source(spec: Partial<SourceSpec>, id: number | null = 1, intervalSeconds = 30): ResolvedSource {
   const server = id ?? undefined;

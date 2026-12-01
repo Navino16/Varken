@@ -1,5 +1,5 @@
-import type { OverlayPatch } from '../../../tests/contracts/lib/overlay';
-import type { ManifestEntry, RefreshSource } from '../../../tests/contracts/lib/spec';
+import type { OverlayPatch } from '../../../tests/contracts/lib/overlay.js';
+import type { ManifestEntry, RefreshSource } from '../../../tests/contracts/lib/spec.js';
 import {
   canonicalJson,
   captureRuntimeSpec,
@@ -9,7 +9,7 @@ import {
   type DockerRunner,
   type FetchJson,
   type FetchText,
-} from './sources';
+} from './sources.js';
 
 export type RefreshStatus = 'unchanged' | 'updated' | 'review' | 'failed';
 

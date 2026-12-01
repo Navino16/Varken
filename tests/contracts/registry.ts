@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { matchPathTemplate, stripQuery } from './lib/paths';
-import type { ServiceId } from './lib/spec';
+import { matchPathTemplate, stripQuery } from './lib/paths.js';
+import type { ServiceId } from './lib/spec.js';
 
 export interface ContractRoute {
   service: ServiceId;
@@ -194,7 +194,7 @@ export const contractRoutes: ContractRoute[] = [
   { service: 'prowlarr', method: 'get', path: '/api/v1/history/since', fixture: 'prowlarr/history-since' },
 ];
 
-const fixturesDir = path.resolve(__dirname, '../fixtures/api');
+const fixturesDir = path.resolve(import.meta.dirname, '../fixtures/api');
 
 export function findRoute(service: ServiceId, method: 'get', calledPath: string): ContractRoute | undefined {
   const path = stripQuery(calledPath);

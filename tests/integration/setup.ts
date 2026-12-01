@@ -6,8 +6,8 @@ import {
   type QuestDBConfig,
   type TimescaleDBConfig,
   type VictoriaMetricsConfig,
-} from '../../src/plugins/outputs';
-import type { OutputPlugin } from '../../src/types/plugin.types';
+} from '../../src/plugins/outputs/index.js';
+import type { OutputPlugin } from '../../src/types/plugin.types.js';
 
 /**
  * Probe a TCP port to see if a service is reachable.

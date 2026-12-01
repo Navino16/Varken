@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { explainError, formatHelpfulError } from '../../src/utils/errors';
+import { explainError, formatHelpfulError } from '../../src/utils/errors.js';
 
 interface AxiosErrorShape {
   isAxiosError: true;

@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { findRedundantPatches, type Overlay } from '../../tests/contracts/lib/overlay';
+import { findRedundantPatches, type Overlay } from '../../tests/contracts/lib/overlay.js';
 import {
   contractHash,
   loadContract,
@@ -11,8 +11,8 @@ import {
   resetContractCache,
   type ManifestEntry,
   type ServiceId,
-} from '../../tests/contracts/lib/spec';
-import { generateTypes } from './generate-types';
+} from '../../tests/contracts/lib/spec.js';
+import { generateTypes } from './generate-types.js';
 import {
   finalizeRefresh,
   parseArgs,
@@ -22,13 +22,13 @@ import {
   type PinnedFiles,
   type RefreshDeps,
   type ReportRow,
-} from './refresh/refresh';
-import { canonicalJson } from './refresh/sources';
+} from './refresh/refresh.js';
+import { canonicalJson } from './refresh/sources.js';
 
 const run = promisify(execFile);
-const specsDir = path.resolve(__dirname, '../../tests/contracts/specs');
-const overlaysDir = path.resolve(__dirname, '../../tests/contracts/overlays');
-const generatedDir = path.resolve(__dirname, '../../src/types/generated');
+const specsDir = path.resolve(import.meta.dirname, '../../tests/contracts/specs');
+const overlaysDir = path.resolve(import.meta.dirname, '../../tests/contracts/overlays');
+const generatedDir = path.resolve(import.meta.dirname, '../../src/types/generated');
 
 async function fetchText(url: string): Promise<string> {
   const token = process.env.GITHUB_TOKEN;

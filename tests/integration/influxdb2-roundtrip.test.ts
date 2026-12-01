@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { InfluxDB } from '@influxdata/influxdb-client';
-import { InfluxDB2Plugin } from '../../src/plugins/outputs/InfluxDB2Plugin';
-import type { DataPoint } from '../../src/types/plugin.types';
-import { getInfluxDB2Endpoint, isServiceReachable } from './setup';
+import { InfluxDB2Plugin } from '../../src/plugins/outputs/InfluxDB2Plugin.js';
+import type { DataPoint } from '../../src/types/plugin.types.js';
+import { getInfluxDB2Endpoint, isServiceReachable } from './setup.js';
 
 const endpoint = getInfluxDB2Endpoint();
 const available = await isServiceReachable(endpoint.url, endpoint.port);

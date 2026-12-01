@@ -2,12 +2,12 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { AxiosRequestConfig } from 'axios';
-import type { GrafanaConfig, VarkenConfig } from '../config/schemas/config.schema';
-import { createLogger } from '../core/Logger';
-import type { DashboardPublisher } from '../core/Orchestrator';
-import type { HttpClientConfig } from '../types/http.types';
-import { createHttpClient, formatHttpError, isNetworkError } from '../utils/http';
-import { bindDatasource, buildDashboards } from './delivery';
+import type { GrafanaConfig, VarkenConfig } from '../config/schemas/config.schema.js';
+import { createLogger } from '../core/Logger.js';
+import type { DashboardPublisher } from '../core/Orchestrator.js';
+import type { HttpClientConfig } from '../types/http.types.js';
+import { createHttpClient, formatHttpError, isNetworkError } from '../utils/http.js';
+import { bindDatasource, buildDashboards } from './delivery.js';
 
 const logger = createLogger('GrafanaPusher');
 

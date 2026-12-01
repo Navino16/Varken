@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { OmbiPlugin } from '../../../src/plugins/inputs/OmbiPlugin';
-import type { OmbiConfig } from '../../../src/types/inputs/ombi.types';
-import type { components } from '../../../src/types/generated/ombi';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { OmbiPlugin } from '../../../src/plugins/inputs/OmbiPlugin.js';
+import type { OmbiConfig } from '../../../src/types/inputs/ombi.types.js';
+import type { components } from '../../../src/types/generated/ombi.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

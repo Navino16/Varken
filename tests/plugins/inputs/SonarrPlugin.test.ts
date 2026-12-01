@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { SonarrPlugin } from '../../../src/plugins/inputs/SonarrPlugin';
-import { PROTOCOL_ID } from '../../../src/plugins/inputs/constants';
-import type { SonarrConfig } from '../../../src/types/inputs/sonarr.types';
-import type { components } from '../../../src/types/generated/sonarr';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
+import { SonarrPlugin } from '../../../src/plugins/inputs/SonarrPlugin.js';
+import { PROTOCOL_ID } from '../../../src/plugins/inputs/constants.js';
+import type { SonarrConfig } from '../../../src/types/inputs/sonarr.types.js';
+import type { components } from '../../../src/types/generated/sonarr.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

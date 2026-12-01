@@ -1,9 +1,9 @@
-import type { VarkenConfig } from '../config/schemas/config.schema';
-import { createLogger } from '../core/Logger';
-import { PlexPlugin } from '../plugins/inputs/PlexPlugin';
-import { TautulliPlugin } from '../plugins/inputs/TautulliPlugin';
-import type { InputPlugin } from '../types/plugin.types';
-import type { PlexPairing } from './model';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
+import { createLogger } from '../core/Logger.js';
+import { PlexPlugin } from '../plugins/inputs/PlexPlugin.js';
+import { TautulliPlugin } from '../plugins/inputs/TautulliPlugin.js';
+import type { InputPlugin } from '../types/plugin.types.js';
+import type { PlexPairing } from './model.js';
 
 const logger = createLogger('Dashboards');
 

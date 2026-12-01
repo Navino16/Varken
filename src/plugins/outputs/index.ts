@@ -1,19 +1,19 @@
-import type { OutputPluginFactory } from '../../core/PluginManager';
+import type { OutputPluginFactory } from '../../core/PluginManager.js';
 
 // Plugin imports
-import { InfluxDB1Plugin } from './InfluxDB1Plugin';
-import { InfluxDB2Plugin } from './InfluxDB2Plugin';
-import { VictoriaMetricsPlugin } from './VictoriaMetricsPlugin';
-import { QuestDBPlugin } from './QuestDBPlugin';
-import { TimescaleDBPlugin } from './TimescaleDBPlugin';
+import { InfluxDB1Plugin } from './InfluxDB1Plugin.js';
+import { InfluxDB2Plugin } from './InfluxDB2Plugin.js';
+import { VictoriaMetricsPlugin } from './VictoriaMetricsPlugin.js';
+import { QuestDBPlugin } from './QuestDBPlugin.js';
+import { TimescaleDBPlugin } from './TimescaleDBPlugin.js';
 
 // Re-exports for direct usage
-export { BaseOutputPlugin, BaseOutputConfig } from './BaseOutputPlugin';
-export { InfluxDB1Plugin, InfluxDB1Config } from './InfluxDB1Plugin';
-export { InfluxDB2Plugin, InfluxDB2Config } from './InfluxDB2Plugin';
-export { VictoriaMetricsPlugin, VictoriaMetricsConfig } from './VictoriaMetricsPlugin';
-export { QuestDBPlugin, QuestDBConfig } from './QuestDBPlugin';
-export { TimescaleDBPlugin, TimescaleDBConfig } from './TimescaleDBPlugin';
+export { BaseOutputPlugin, BaseOutputConfig } from './BaseOutputPlugin.js';
+export { InfluxDB1Plugin, InfluxDB1Config } from './InfluxDB1Plugin.js';
+export { InfluxDB2Plugin, InfluxDB2Config } from './InfluxDB2Plugin.js';
+export { VictoriaMetricsPlugin, VictoriaMetricsConfig } from './VictoriaMetricsPlugin.js';
+export { QuestDBPlugin, QuestDBConfig } from './QuestDBPlugin.js';
+export { TimescaleDBPlugin, TimescaleDBConfig } from './TimescaleDBPlugin.js';
 
 /**
  * All available output plugin classes

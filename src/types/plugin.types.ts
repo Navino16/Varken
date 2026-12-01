@@ -39,7 +39,7 @@ export interface ScheduleConfig {
   tags?: ScheduleTags;
 }
 
-import type { GlobalConfig } from '../config/schemas/config.schema';
+import type { GlobalConfig } from '../config/schemas/config.schema.js';
 
 export interface InputPlugin<TConfig = unknown> {
   readonly metadata: PluginMetadata;

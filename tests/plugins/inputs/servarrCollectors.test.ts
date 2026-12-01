@@ -1,21 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { SonarrPlugin } from '../../../src/plugins/inputs/SonarrPlugin';
-import { RadarrPlugin } from '../../../src/plugins/inputs/RadarrPlugin';
-import { LidarrPlugin } from '../../../src/plugins/inputs/LidarrPlugin';
-import { ReadarrPlugin } from '../../../src/plugins/inputs/ReadarrPlugin';
+import { SonarrPlugin } from '../../../src/plugins/inputs/SonarrPlugin.js';
+import { RadarrPlugin } from '../../../src/plugins/inputs/RadarrPlugin.js';
+import { LidarrPlugin } from '../../../src/plugins/inputs/LidarrPlugin.js';
+import { ReadarrPlugin } from '../../../src/plugins/inputs/ReadarrPlugin.js';
 import {
   LidarrConfigSchema,
   RadarrConfigSchema,
   ReadarrConfigSchema,
   SonarrConfigSchema,
-} from '../../../src/config/schemas/config.schema';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { useEventStateFolder } from '../../../src/utils/EventStateStore';
+} from '../../../src/config/schemas/config.schema.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

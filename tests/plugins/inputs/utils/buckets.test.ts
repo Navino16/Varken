@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bucketRange } from '../../../../src/plugins/inputs/utils/buckets';
+import { bucketRange } from '../../../../src/plugins/inputs/utils/buckets.js';
 
 describe('bucketRange', () => {
   it('parses day and month categories', () => {

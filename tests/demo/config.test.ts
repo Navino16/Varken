@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { demoInputs, demoInputsAtStep, demoPairing } from './config';
+import { demoInputs, demoInputsAtStep, demoPairing } from './config.js';
 
 function intervals(value: unknown, found: number[] = []): number[] {
   if (Array.isArray(value)) {

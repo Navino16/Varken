@@ -5,7 +5,7 @@ import {
   RadarrConfigSchema,
   ReadarrConfigSchema,
   SonarrConfigSchema,
-} from '../../src/config/schemas/config.schema';
+} from '../../src/config/schemas/config.schema.js';
 
 const base = { id: 1, url: 'http://service.local', apiKey: 'key' };
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EmbyConfigSchema, JellyfinConfigSchema, PlexConfigSchema, TautulliConfigSchema } from '../../src/config/schemas/config.schema';
+import { EmbyConfigSchema, JellyfinConfigSchema, PlexConfigSchema, TautulliConfigSchema } from '../../src/config/schemas/config.schema.js';
 
 describe('Media server schedule keys', () => {
   it.each([

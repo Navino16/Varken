@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeMediaType } from '../../../../src/plugins/inputs/utils/mediaType';
+import { normalizeMediaType } from '../../../../src/plugins/inputs/utils/mediaType.js';
 
 describe('normalizeMediaType', () => {
   it.each([

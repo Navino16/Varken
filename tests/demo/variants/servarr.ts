@@ -1,7 +1,7 @@
-import type { components } from '../../../src/types/generated/sonarr';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { random } from '../timeline';
-import { HOUR, fixtureOf, recentEvents } from './fixtures';
+import type { components } from '../../../src/types/generated/sonarr.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { random } from '../timeline.js';
+import { HOUR, fixtureOf, recentEvents } from './fixtures.js';
 
 type Servarr = 'sonarr' | 'radarr' | 'lidarr' | 'readarr' | 'prowlarr';
 // Sonarr's schemas stand for the five Servarr APIs: the fields rewritten here are common to all of them.

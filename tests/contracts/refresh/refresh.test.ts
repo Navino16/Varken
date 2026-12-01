@@ -6,9 +6,9 @@ import {
   renderReport,
   type FinalizeIo,
   type RefreshDeps,
-} from '../../../scripts/contracts/refresh/refresh';
-import type { ManifestEntry } from '../lib/spec';
-import { canonicalJson } from '../../../scripts/contracts/refresh/sources';
+} from '../../../scripts/contracts/refresh/refresh.js';
+import type { ManifestEntry } from '../lib/spec.js';
+import { canonicalJson } from '../../../scripts/contracts/refresh/sources.js';
 
 const entry = (refresh: ManifestEntry['refresh'], overrides: Partial<ManifestEntry> = {}): ManifestEntry => ({
   file: 'x.json',

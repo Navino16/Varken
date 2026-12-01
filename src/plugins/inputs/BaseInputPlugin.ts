@@ -2,22 +2,22 @@ import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, RawAxiosRequestH
 import axios from 'axios';
 import * as https from 'node:https';
 import { createHash } from 'node:crypto';
-import { createLogger, withContext } from '../../core/Logger';
-import { formatHelpfulError } from '../../utils/errors';
-import { RequestCache } from '../../utils/RequestCache';
-import type { GlobalConfig } from '../../config/schemas/config.schema';
-import type { ApiCallOptions, ApiClient } from '../../types/api-contract';
-import { expandPathTemplate } from '../../utils/pathTemplate';
-import { responseStatus, serializeQuery } from '../../utils/http';
-import { getEventStateStore, type EventMark } from '../../utils/EventStateStore';
-import type { Bucket } from './utils/buckets';
+import { createLogger, withContext } from '../../core/Logger.js';
+import { formatHelpfulError } from '../../utils/errors.js';
+import { RequestCache } from '../../utils/RequestCache.js';
+import type { GlobalConfig } from '../../config/schemas/config.schema.js';
+import type { ApiCallOptions, ApiClient } from '../../types/api-contract.js';
+import { expandPathTemplate } from '../../utils/pathTemplate.js';
+import { responseStatus, serializeQuery } from '../../utils/http.js';
+import { getEventStateStore, type EventMark } from '../../utils/EventStateStore.js';
+import type { Bucket } from './utils/buckets.js';
 import type {
   InputPlugin,
   PluginMetadata,
   DataPoint,
   PointSpec,
   ScheduleConfig,
-} from '../../types/plugin.types';
+} from '../../types/plugin.types.js';
 
 /**
  * Base configuration interface for input plugins

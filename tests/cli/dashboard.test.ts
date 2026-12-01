@@ -2,13 +2,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { parseDashboardArgs, runDashboardCommand, UsageError, type DashboardCommandIo } from '../../src/cli/dashboard';
-import { ConfigurationMissingError } from '../../src/config/errors';
-import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema';
-import { buildDashboards, type DashboardRequest } from '../../src/dashboards/delivery';
+import { parseDashboardArgs, runDashboardCommand, UsageError, type DashboardCommandIo } from '../../src/cli/dashboard.js';
+import { ConfigurationMissingError } from '../../src/config/errors.js';
+import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema.js';
+import { buildDashboards, type DashboardRequest } from '../../src/dashboards/delivery.js';
 
-vi.mock('../../src/dashboards/delivery', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../src/dashboards/delivery')>()),
+vi.mock('../../src/dashboards/delivery.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/dashboards/delivery.js')>()),
   buildDashboards: vi.fn(async (_config: unknown, requests: DashboardRequest[]) =>
     requests.map((request) => ({ ...request, dashboard: { uid: `varken-${request.kind}-${request.output}` } }))
   ),

@@ -1,12 +1,12 @@
 import type { WriteApi} from '@influxdata/influxdb-client';
 import { InfluxDB, Point, HttpError } from '@influxdata/influxdb-client';
 import { HealthAPI } from '@influxdata/influxdb-client-apis';
-import { BaseOutputPlugin } from './BaseOutputPlugin';
-import type { DataPoint, PluginMetadata } from '../../types/plugin.types';
-import { withTimeout } from '../../utils/http';
-import { formatHelpfulError } from '../../utils/errors';
+import { BaseOutputPlugin } from './BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata } from '../../types/plugin.types.js';
+import { withTimeout } from '../../utils/http.js';
+import { formatHelpfulError } from '../../utils/errors.js';
 import type { z } from 'zod';
-import type { InfluxDB2ConfigSchema } from '../../config/schemas/config.schema';
+import type { InfluxDB2ConfigSchema } from '../../config/schemas/config.schema.js';
 
 export type InfluxDB2Config = z.infer<typeof InfluxDB2ConfigSchema>;
 

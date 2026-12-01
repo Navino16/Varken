@@ -1,8 +1,8 @@
-import type { PointSpec } from '../../../types/plugin.types';
-import { booleanFlags } from './flags';
-import { eventTimestamp } from './events';
-import { isNumber } from './numbers';
-import { ageSeconds, dotnetTime } from './time';
+import type { PointSpec } from '../../../types/plugin.types.js';
+import { booleanFlags } from './flags.js';
+import { eventTimestamp } from './events.js';
+import { isNumber } from './numbers.js';
+import { ageSeconds, dotnetTime } from './time.js';
 
 type Text = string | null | undefined;
 

@@ -1,11 +1,11 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { OmbiConfig } from '../../types/inputs/ombi.types';
-import type { components, paths } from '../../types/generated/ombi';
-import { booleanFlags } from './utils/flags';
-import { pickNumbers } from './utils/numbers';
-import { ageSeconds, dotnetTime } from './utils/time';
-import type { MediaType } from './utils/mediaType';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { OmbiConfig } from '../../types/inputs/ombi.types.js';
+import type { components, paths } from '../../types/generated/ombi.js';
+import { booleanFlags } from './utils/flags.js';
+import { pickNumbers } from './utils/numbers.js';
+import { ageSeconds, dotnetTime } from './utils/time.js';
+import type { MediaType } from './utils/mediaType.js';
 
 type OmbiMovieRequest = components['schemas']['Ombi.Store.Entities.Requests.MovieRequests'];
 type OmbiTVRequest = components['schemas']['Ombi.Store.Entities.Requests.TvRequests'];

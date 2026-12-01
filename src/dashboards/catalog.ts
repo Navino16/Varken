@@ -1,5 +1,5 @@
-import { type Agg, type FieldRef, type Filter, type InputKey, num, type PanelTemplate, str } from './model';
-import { categoryBars } from './panels';
+import { type Agg, type FieldRef, type Filter, type InputKey, num, type PanelTemplate, str } from './model.js';
+import { categoryBars } from './panels.js';
 
 /** One point type of `docs/data-reference.md` and how the Detailed dashboard shows it. */
 export interface PointSpec {

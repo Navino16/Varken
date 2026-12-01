@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isNumber, pickNumbers } from '../../../../src/plugins/inputs/utils/numbers';
+import { isNumber, pickNumbers } from '../../../../src/plugins/inputs/utils/numbers.js';
 
 describe('pickNumbers', () => {
   it('renames finite numbers and skips the rest', () => {

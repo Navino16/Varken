@@ -7,7 +7,7 @@ import {
   storagePoints,
   taskPoints,
   userPoints,
-} from '../../../../src/plugins/inputs/utils/embyEndpoints';
+} from '../../../../src/plugins/inputs/utils/embyEndpoints.js';
 
 const now = new Date('2026-11-25T10:00:00Z');
 

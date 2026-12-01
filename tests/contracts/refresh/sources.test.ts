@@ -7,9 +7,9 @@ import {
   extractDocstrings,
   extractRedocSpec,
   latestRelease,
-} from '../../../scripts/contracts/refresh/sources';
+} from '../../../scripts/contracts/refresh/sources.js';
 
-const fixture = (name: string): string => fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');
+const fixture = (name: string): string => fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name), 'utf8');
 
 describe('extractRedocSpec', () => {
   it('returns spec.data of the redoc state, ignoring braces inside strings', () => {

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { main, VERSION, DEFAULT_HEALTH_PORT, MainDependencies, isDryRun } from '../src/index';
-import { getEventStateStore, useEventStateFolder } from '../src/utils/EventStateStore';
-import { GrafanaPusher } from '../src/dashboards/GrafanaPusher';
+import { main, VERSION, DEFAULT_HEALTH_PORT, MainDependencies, isDryRun } from '../src/index.js';
+import { getEventStateStore, useEventStateFolder } from '../src/utils/EventStateStore.js';
+import { GrafanaPusher } from '../src/dashboards/GrafanaPusher.js';
 
 describe('index.ts (Entry Point)', () => {
   const originalEnv = { ...process.env };

@@ -1,12 +1,12 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { ProwlarrConfig } from '../../types/inputs/prowlarr.types';
-import type { components, paths } from '../../types/generated/prowlarr';
-import { servarrServerInfo } from './utils/servarrServerInfo';
-import { healthPoints, taskPoints } from './utils/servarr';
-import { dotnetTime } from './utils/time';
-import { pickNumbers } from './utils/numbers';
-import { eventTimestamp } from './utils/events';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { ProwlarrConfig } from '../../types/inputs/prowlarr.types.js';
+import type { components, paths } from '../../types/generated/prowlarr.js';
+import { servarrServerInfo } from './utils/servarrServerInfo.js';
+import { healthPoints, taskPoints } from './utils/servarr.js';
+import { dotnetTime } from './utils/time.js';
+import { pickNumbers } from './utils/numbers.js';
+import { eventTimestamp } from './utils/events.js';
 
 type IndexerStatistics = components['schemas']['IndexerStatistics'];
 type IndexerResource = components['schemas']['IndexerResource'];

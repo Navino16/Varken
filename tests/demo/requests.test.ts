@@ -1,6 +1,6 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { createContractHttpClient } from '../fixtures/contract-http';
-import { applyDemoVariants } from './variants';
+import { createContractHttpClient } from '../fixtures/contract-http.js';
+import { applyDemoVariants } from './variants/index.js';
 
 const DAY = 24 * 3_600_000;
 

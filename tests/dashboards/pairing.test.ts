@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { GlobalConfigSchema, InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema';
-import { resolvePairedPlex } from '../../src/dashboards/pairing';
-import { PlexPlugin } from '../../src/plugins/inputs/PlexPlugin';
-import { TautulliPlugin } from '../../src/plugins/inputs/TautulliPlugin';
-import { createContractHttpClient, type ContractHttpClient } from '../fixtures/contract-http';
-import { loadFixture } from '../contracts/registry';
+import { GlobalConfigSchema, InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema.js';
+import { resolvePairedPlex } from '../../src/dashboards/pairing.js';
+import { PlexPlugin } from '../../src/plugins/inputs/PlexPlugin.js';
+import { TautulliPlugin } from '../../src/plugins/inputs/TautulliPlugin.js';
+import { createContractHttpClient, type ContractHttpClient } from '../fixtures/contract-http.js';
+import { loadFixture } from '../contracts/registry.js';
 
 const warn = vi.hoisted(() => vi.fn());
 
-vi.mock('../../src/core/Logger', () => {
+vi.mock('../../src/core/Logger.js', () => {
   const logger = { info: vi.fn(), debug: vi.fn(), warn, error: vi.fn() };
   return { createLogger: () => logger, withContext: (base: unknown) => base };
 });

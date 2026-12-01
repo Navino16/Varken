@@ -1,16 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { OverseerrPlugin } from '../../../src/plugins/inputs/OverseerrPlugin';
-import { OverseerrConfigSchema } from '../../../src/config/schemas/config.schema';
-import type { OverseerrConfig } from '../../../src/types/inputs/overseerr.types';
-import type { components } from '../../../src/types/generated/seerr';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { useEventStateFolder } from '../../../src/utils/EventStateStore';
+import { OverseerrPlugin } from '../../../src/plugins/inputs/OverseerrPlugin.js';
+import { OverseerrConfigSchema } from '../../../src/config/schemas/config.schema.js';
+import type { OverseerrConfig } from '../../../src/types/inputs/overseerr.types.js';
+import type { components } from '../../../src/types/generated/seerr.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

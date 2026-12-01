@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { SelfMetrics } from '../../src/core/SelfMetrics';
-import type { SchedulerSnapshot } from '../../src/core/SelfMetrics';
+import { SelfMetrics } from '../../src/core/SelfMetrics.js';
+import type { SchedulerSnapshot } from '../../src/core/SelfMetrics.js';
 
 const now = new Date('2026-11-26T12:00:00Z');
 const startedAt = new Date('2026-11-26T11:00:00Z');

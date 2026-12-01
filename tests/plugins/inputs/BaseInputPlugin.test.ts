@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { BaseInputPlugin, BaseInputConfig, PaginatedResponse } from '../../../src/plugins/inputs/BaseInputPlugin';
-import { DataPoint, PluginMetadata, PointSpec, ScheduleConfig } from '../../../src/types/plugin.types';
-import type { GlobalConfig } from '../../../src/config/schemas/config.schema';
-import type { ApiClient } from '../../../src/types/api-contract';
-import { getEventStateStore, useEventStateFolder } from '../../../src/utils/EventStateStore';
-import type { Bucket } from '../../../src/plugins/inputs/utils/buckets';
+import { BaseInputPlugin, BaseInputConfig, PaginatedResponse } from '../../../src/plugins/inputs/BaseInputPlugin.js';
+import { DataPoint, PluginMetadata, PointSpec, ScheduleConfig } from '../../../src/types/plugin.types.js';
+import type { GlobalConfig } from '../../../src/config/schemas/config.schema.js';
+import type { ApiClient } from '../../../src/types/api-contract.js';
+import { getEventStateStore, useEventStateFolder } from '../../../src/utils/EventStateStore.js';
+import type { Bucket } from '../../../src/plugins/inputs/utils/buckets.js';
 
 // Mock the logger
-vi.mock('../../../src/core/Logger', () => ({
+vi.mock('../../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
