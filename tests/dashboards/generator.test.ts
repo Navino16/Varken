@@ -101,7 +101,9 @@ describe('generateDashboard', () => {
       schemaVersion: 41,
       graphTooltip: 1,
     });
-    expect(dashboard.__inputs).toEqual([{ name: 'DS_VARKEN', label: 'Varken (InfluxDB 1)', description: '', type: 'datasource', pluginId: 'influxdb', pluginName: 'InfluxDB' }]);
+    expect(dashboard.__inputs).toEqual([
+      { name: 'DS_VARKEN', label: 'Varken (InfluxDB 1)', description: '', type: 'datasource', pluginId: 'influxdb', pluginName: 'InfluxDB' },
+    ]);
     expect(dashboard.__requires).toEqual([
       { type: 'grafana', id: 'grafana', name: 'Grafana', version: MIN_GRAFANA_VERSION },
       { type: 'datasource', id: 'influxdb', name: 'InfluxDB', version: '1.0.0' },
@@ -113,7 +115,7 @@ describe('generateDashboard', () => {
 
   it('names the output in the title, which Grafana 11 keeps unique per folder', () => {
     const titles = (['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'] as const).map(
-      (output) => generateDashboard({ kind: 'overview', output, config, pairedPlex: new Map(), version: '9.9.9' }).title
+      (output) => generateDashboard({ kind: 'overview', output, config, pairedPlex: new Map(), version: '9.9.9' }).title,
     );
     expect(titles).toEqual([
       'Varken Overview (InfluxDB 1)',
@@ -134,7 +136,13 @@ describe('generateDashboard', () => {
 
 describe('short lines', () => {
   it('widen their panels in proportion', () => {
-    const spec: DashboardSpec = { kind: 'overview', title: 'L', bands: [{ key: 'b', title: 'B', panels: [panel('x', 8, [queue], { grafana: { type: 'table' } }), panel('y', 4, [queue], { grafana: { type: 'table' } })] }] };
+    const spec: DashboardSpec = {
+      kind: 'overview',
+      title: 'L',
+      bands: [
+        { key: 'b', title: 'B', panels: [panel('x', 8, [queue], { grafana: { type: 'table' } }), panel('y', 4, [queue], { grafana: { type: 'table' } })] },
+      ],
+    };
     const panels = generateDashboard({ kind: 'overview', output: 'influxdb1', config, pairedPlex: new Map(), version: '9.9.9', spec }).panels.slice(1);
 
     expect(panels.map((p) => [p.gridPos.x, p.gridPos.w])).toEqual([
@@ -146,8 +154,13 @@ describe('short lines', () => {
 
 describe('stat lines', () => {
   it('stretch to the full width when stats are left out', () => {
-    const stats = (n: number): PanelSpec[] => Array.from({ length: n }, (_, i) => ({ ...panel(`s${i}`, 3, i < 5 ? [queue] : [requests]), grafana: { type: 'stat' } }));
-    const spec: DashboardSpec = { kind: 'overview', title: 'Stats', bands: [{ key: 'now', title: 'Now', panels: [...stats(8), panel('table', 16, [queue], { grafana: { type: 'table' } })] }] };
+    const stats = (n: number): PanelSpec[] =>
+      Array.from({ length: n }, (_, i) => ({ ...panel(`s${i}`, 3, i < 5 ? [queue] : [requests]), grafana: { type: 'stat' } }));
+    const spec: DashboardSpec = {
+      kind: 'overview',
+      title: 'Stats',
+      bands: [{ key: 'now', title: 'Now', panels: [...stats(8), panel('table', 16, [queue], { grafana: { type: 'table' } })] }],
+    };
     const panels = generateDashboard({ kind: 'overview', output: 'influxdb1', config, pairedPlex: new Map(), version: '9.9.9', spec }).panels;
 
     expect(panels.filter((p) => p.type === 'stat').map((p) => [p.gridPos.x, p.gridPos.w])).toEqual([
@@ -185,8 +198,15 @@ describe('variants', () => {
   });
 
   it('sizes the panel from the rendered variant', () => {
-    const sized = panel('sized', 8, [], { variants: [{ query: { shape: 'latest', agg: 'last' }, sources: [queue], size: [16, 9] }], grafana: { type: 'timeseries' } });
-    const spec: DashboardSpec = { kind: 'overview', title: 'S', bands: [{ key: 'b', title: 'B', panels: [sized, panel('next', 8, [queue], { grafana: { type: 'table' } })] }] };
+    const sized = panel('sized', 8, [], {
+      variants: [{ query: { shape: 'latest', agg: 'last' }, sources: [queue], size: [16, 9] }],
+      grafana: { type: 'timeseries' },
+    });
+    const spec: DashboardSpec = {
+      kind: 'overview',
+      title: 'S',
+      bands: [{ key: 'b', title: 'B', panels: [sized, panel('next', 8, [queue], { grafana: { type: 'table' } })] }],
+    };
     const [p] = generateDashboard({ kind: 'overview', output: 'influxdb1', config, pairedPlex: new Map(), version: '9.9.9', spec }).panels.slice(1);
 
     expect(p.gridPos).toMatchObject({ w: 16, h: 9 });
@@ -211,12 +231,25 @@ describe('per-instance bands', () => {
     kind: 'detailed',
     title: 'D',
     bands: [
-      { key: 'sonarr', title: 'Sonarr', perInstance: 'sonarr', collapsed, panels: [panel('a', 12, [queue]), panel('b', 24, [queue], { grafana: { type: 'table' } })] },
+      {
+        key: 'sonarr',
+        title: 'Sonarr',
+        perInstance: 'sonarr',
+        collapsed,
+        panels: [panel('a', 12, [queue]), panel('b', 24, [queue], { grafana: { type: 'table' } })],
+      },
       { key: 'ombi', title: 'Ombi', perInstance: 'ombi', collapsed, panels: [panel('o', 12, [ombi])] },
     ],
   });
   const render = (collapsed = true, inputs = config.inputs): GrafanaPanel[] =>
-    generateDashboard({ kind: 'detailed', output: 'influxdb1', config: { ...config, inputs }, pairedPlex: new Map(), version: '9.9.9', spec: detailed(collapsed) }).panels;
+    generateDashboard({
+      kind: 'detailed',
+      output: 'influxdb1',
+      config: { ...config, inputs },
+      pairedPlex: new Map(),
+      version: '9.9.9',
+      spec: detailed(collapsed),
+    }).panels;
   const nested = (row: GrafanaPanel): GrafanaPanel[] => (row.panels as GrafanaPanel[] | undefined) ?? [];
 
   it('gives each configured instance its own collapsed row', () => {
@@ -254,7 +287,12 @@ describe('per-instance bands', () => {
   });
 
   it('leaves out an instance without enabled collector', () => {
-    const inputs = InputsConfigSchema.parse({ sonarr: [{ id: 1, url: 'http://s.test', apiKey: 'k', queue: { enabled: false } }, { id: 2, url: 'http://t.test', apiKey: 'k', queue: { enabled: true } }] });
+    const inputs = InputsConfigSchema.parse({
+      sonarr: [
+        { id: 1, url: 'http://s.test', apiKey: 'k', queue: { enabled: false } },
+        { id: 2, url: 'http://t.test', apiKey: 'k', queue: { enabled: true } },
+      ],
+    });
 
     expect(render(true, inputs).map((p) => p.title)).toEqual(['Sonarr 2']);
   });

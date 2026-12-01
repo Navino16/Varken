@@ -199,11 +199,7 @@ const fixturesDir = path.resolve(import.meta.dirname, '../fixtures/api');
 export function findRoute(service: ServiceId, method: 'get', calledPath: string): ContractRoute | undefined {
   const path = stripQuery(calledPath);
   const candidates = contractRoutes.filter((r) => r.service === service && r.method === method);
-  return (
-    candidates.find((r) => r.path === calledPath) ??
-    candidates.find((r) => r.path === path) ??
-    candidates.find((r) => matchPathTemplate(r.path, path))
-  );
+  return candidates.find((r) => r.path === calledPath) ?? candidates.find((r) => r.path === path) ?? candidates.find((r) => matchPathTemplate(r.path, path));
 }
 
 export function loadFixture<T = unknown>(fixture: string): T {

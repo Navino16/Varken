@@ -262,8 +262,7 @@ describe('OverseerrPlugin', () => {
     });
 
     it('should generate deterministic hash IDs', async () => {
-      const hashes = async (): Promise<unknown[]> =>
-        (await plugin.collect()).filter((p) => p.tags.type === 'Requests').map((p) => p.fields.hash);
+      const hashes = async (): Promise<unknown[]> => (await plugin.collect()).filter((p) => p.tags.type === 'Requests').map((p) => p.fields.hash);
 
       const first = await hashes();
 

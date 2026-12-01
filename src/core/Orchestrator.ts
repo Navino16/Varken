@@ -39,7 +39,7 @@ export class Orchestrator {
     config: VarkenConfig,
     healthConfig?: HealthServerConfig,
     metricsEnabled = true,
-    private readonly dashboards?: DashboardPublisher
+    private readonly dashboards?: DashboardPublisher,
   ) {
     this.config = config;
     this.healthConfig = healthConfig;
@@ -106,9 +106,7 @@ export class Orchestrator {
 
       this.isRunning = true;
       const stats = this.pluginManager.getStats();
-      logger.info(
-        `Varken started successfully with ${stats.activeInputPlugins} input(s) and ${stats.activeOutputPlugins} output(s)`
-      );
+      logger.info(`Varken started successfully with ${stats.activeInputPlugins} input(s) and ${stats.activeOutputPlugins} output(s)`);
       void this.dashboards?.sync(this.config);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -167,11 +165,9 @@ export class Orchestrator {
         logger.info(`[DRY-RUN] ${scheduleName}: ${points.length} point(s) collected`);
       }
 
-      const outputNames = Array.from(
-        (await this.pluginManager.getOutputPluginStatuses()).map((s) => s.type)
-      );
+      const outputNames = Array.from((await this.pluginManager.getOutputPluginStatuses()).map((s) => s.type));
       logger.info(
-        `[DRY-RUN] Summary: ${totalPoints} point(s) across ${collected.size} schedule(s) would be written to ${outputNames.length} output(s): ${outputNames.join(', ') || 'none'}`
+        `[DRY-RUN] Summary: ${totalPoints} point(s) across ${collected.size} schedule(s) would be written to ${outputNames.length} output(s): ${outputNames.join(', ') || 'none'}`,
       );
       logger.info('Dry-run complete — configuration is valid');
     } finally {

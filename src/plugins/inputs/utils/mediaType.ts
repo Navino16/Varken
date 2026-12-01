@@ -1,15 +1,4 @@
-export type MediaType =
-  | 'movie'
-  | 'show'
-  | 'season'
-  | 'episode'
-  | 'artist'
-  | 'album'
-  | 'track'
-  | 'clip'
-  | 'photo'
-  | 'live'
-  | 'unknown';
+export type MediaType = 'movie' | 'show' | 'season' | 'episode' | 'artist' | 'album' | 'track' | 'clip' | 'photo' | 'live' | 'unknown';
 
 const VOCABULARY: Record<string, MediaType> = {
   movie: 'movie',

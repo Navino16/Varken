@@ -43,11 +43,7 @@ export class VictoriaMetricsPlugin extends BaseOutputPlugin<VictoriaMetricsConfi
     const body = this.toLineProtocolBatch(points);
 
     try {
-      await withTimeout(
-        this.client.post('/write', body),
-        30000,
-        'VictoriaMetrics write timed out after 30000ms'
-      );
+      await withTimeout(this.client.post('/write', body), 30000, 'VictoriaMetrics write timed out after 30000ms');
       this.logger.debug(`Wrote ${points.length} points to VictoriaMetrics`);
     } catch (error) {
       this.logger.error(`Failed to write to VictoriaMetrics: ${formatHelpfulError(error, { service: 'VictoriaMetrics', url: this.getBaseUrl() })}`);

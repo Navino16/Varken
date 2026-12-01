@@ -241,10 +241,7 @@ describe('EmbyPlugin', () => {
 
     it('does not count a remux as a transcode', async () => {
       const [alice, bob] = sessions();
-      client.override('/emby/Sessions', [
-        { ...alice, TranscodingInfo: { ...alice.TranscodingInfo, IsVideoDirect: true, IsAudioDirect: true } },
-        bob,
-      ]);
+      client.override('/emby/Sessions', [{ ...alice, TranscodingInfo: { ...alice.TranscodingInfo, IsVideoDirect: true, IsAudioDirect: true } }, bob]);
 
       const summary = (await plugin.collect()).find((p) => p.tags.type === 'current_stream_stats');
 
@@ -412,7 +409,6 @@ describe('EmbyPlugin', () => {
       expect(movie.fields).not.toHaveProperty('video_decoder_hw');
       expect(movie.fields).not.toHaveProperty('video_encoder_hw');
     });
-
   });
 
   describe('library details', () => {
@@ -423,7 +419,22 @@ describe('EmbyPlugin', () => {
     it('counts music videos, programs, trailers and games', async () => {
       const counts = (await plugin.collect()).find((p) => p.tags.type === 'item_counts');
 
-      expect(counts?.fields).toEqual({ movies: 812, series: 96, episodes: 4370, artists: 214, albums: 487, songs: 6021, books: 15, box_sets: 38, total: 12093, music_videos: 12, programs: 3, trailers: 40, games: 5, game_systems: 1 });
+      expect(counts?.fields).toEqual({
+        movies: 812,
+        series: 96,
+        episodes: 4370,
+        artists: 214,
+        albums: 487,
+        songs: 6021,
+        books: 15,
+        box_sets: 38,
+        total: 12093,
+        music_videos: 12,
+        programs: 3,
+        trailers: 40,
+        games: 5,
+        game_systems: 1,
+      });
     });
 
     it('reports library refresh state', async () => {
@@ -454,7 +465,7 @@ describe('EmbyPlugin', () => {
       expect(points[0]).toMatchObject({
         measurement: 'Emby',
         tags: { type: 'ServerInfo', server: 1, version: '4.10.2.0' },
-        fields: { update_available: 0, restart_pending: 0, shutting_down: 0, maintenance_mode: 0, },
+        fields: { update_available: 0, restart_pending: 0, shutting_down: 0, maintenance_mode: 0 },
       });
     });
 

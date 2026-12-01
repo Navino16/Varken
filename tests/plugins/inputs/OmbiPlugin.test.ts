@@ -223,9 +223,7 @@ describe('OmbiPlugin', () => {
 
     it('should use Unknown when userId not in userMap and no alias', async () => {
       const [oppenheimer] = movies();
-      client.override('/api/v1/Request/movie', [
-        { ...oppenheimer, requestedUserId: '0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b', requestedByAlias: null },
-      ]);
+      client.override('/api/v1/Request/movie', [{ ...oppenheimer, requestedUserId: '0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b', requestedByAlias: null }]);
 
       expect(requestPoint(await plugin.collect(), 'Oppenheimer')?.tags.requested_user).toBe('Unknown');
     });
@@ -239,7 +237,10 @@ describe('OmbiPlugin', () => {
 
     it('should skip Identity users without id or name', async () => {
       const users = loadFixture<components['schemas']['Ombi.Core.Models.UI.UserViewModel'][]>('ombi/identity-users');
-      client.override('/api/v1/Identity/Users', users.map((u) => ({ ...u, alias: null, userName: null })));
+      client.override(
+        '/api/v1/Identity/Users',
+        users.map((u) => ({ ...u, alias: null, userName: null })),
+      );
 
       expect(requestPoint(await plugin.collect(), 'Oppenheimer')?.tags.requested_user).toBe('Unknown');
     });
@@ -258,8 +259,7 @@ describe('OmbiPlugin', () => {
 
   describe('hash generation', () => {
     it('should generate consistent hashes for same input', async () => {
-      const hashes = async (): Promise<unknown[]> =>
-        (await plugin.collect()).filter((p) => p.tags.type === 'Requests').map((p) => p.fields.hash);
+      const hashes = async (): Promise<unknown[]> => (await plugin.collect()).filter((p) => p.tags.type === 'Requests').map((p) => p.fields.hash);
 
       const first = await hashes();
 

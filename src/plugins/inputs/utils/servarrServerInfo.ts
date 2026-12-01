@@ -20,7 +20,7 @@ export function servarrServerInfo(
   status: ServarrStatusLike,
   updates: readonly ServarrUpdateLike[],
   health: readonly ServarrHealthLike[],
-  now: Date
+  now: Date,
 ): { tags: { version: string; branch: string }; fields: Record<string, number> } {
   const countOf = (type: ServarrHealthLike['type']): number => health.filter((h) => h.type === type).length;
   const fields: Record<string, number> = {

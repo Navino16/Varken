@@ -8,14 +8,7 @@ import { isNumber, pickNumbers } from './utils/numbers.js';
 import { resolutionBucket, resolutionLabel } from './utils/mediaStreams.js';
 import { ageSeconds } from './utils/time.js';
 import { eventTimestamp } from './utils/events.js';
-import {
-  activityPoints,
-  backgroundTranscodePoints,
-  butlerPoints,
-  resourcesPoint,
-  transcodeSessionsPoint,
-  updaterPoint,
-} from './utils/plexStatus.js';
+import { activityPoints, backgroundTranscodePoints, butlerPoints, resourcesPoint, transcodeSessionsPoint, updaterPoint } from './utils/plexStatus.js';
 
 type Sessions = paths['/status/sessions']['get']['responses'][200]['content']['application/json'];
 type PlexSession = NonNullable<NonNullable<Sessions['MediaContainer']>['Metadata']>[number];
@@ -158,15 +151,11 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.sessions.enabled) {
-      schedules.push(
-        this.createSchedule('sessions', this.config.sessions.intervalSeconds, true, this.collectSessions)
-      );
+      schedules.push(this.createSchedule('sessions', this.config.sessions.intervalSeconds, true, this.collectSessions));
     }
 
     if (this.config.libraries.enabled) {
-      schedules.push(
-        this.createSchedule('libraries', this.config.libraries.intervalSeconds, true, this.collectLibraries)
-      );
+      schedules.push(this.createSchedule('libraries', this.config.libraries.intervalSeconds, true, this.collectLibraries));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -226,8 +215,8 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
             total_bandwidth: bandwidthOn(),
             lan_bandwidth: bandwidthOn('lan'),
             wan_bandwidth: bandwidthOn('wan'),
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info(`Collected ${sessions.length} Plex sessions`);
@@ -257,8 +246,8 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
               total: count,
               libraries: library.title ?? 'unknown',
               ...extra,
-            }
-          )
+            },
+          ),
         );
       }
 
@@ -380,7 +369,7 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
         ...enrichment.fields,
       },
       undefined,
-      enrichment.floatFields
+      enrichment.floatFields,
     );
   }
 
@@ -463,7 +452,7 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
             platform: server?.platform || 'unknown',
             remote_access: typeof server?.myPlexMappingState === 'string' ? server.myPlexMappingState : 'unknown',
           },
-          fields
+          fields,
         ),
       ];
     });
@@ -480,9 +469,7 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
         this.plex.get('/updater/status'),
         this.plex.get('/transcode/sessions'),
         this.optionalFetch('Plex resource statistics', refused, () => this.plex.get('/statistics/resources', { query: { timespan: 6 } })),
-        this.optionalFetch('Plex bandwidth statistics', refused, () =>
-          this.plex.get('/statistics/bandwidth', { query: { timespan: 4, 'at>': since } })
-        ),
+        this.optionalFetch('Plex bandwidth statistics', refused, () => this.plex.get('/statistics/bandwidth', { query: { timespan: 4, 'at>': since } })),
         this.plexDirectory(),
       ]);
       const now = new Date();
@@ -523,10 +510,7 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
   private async collectHistory(): Promise<DataPoint[]> {
     return this.safeFetch('collect Plex history', async () => {
       const since = Math.floor((await this.eventCursor('history')).getTime() / 1000);
-      const [response, directory] = await Promise.all([
-        this.plex.get('/status/sessions/history/all', { query: { 'viewedAt>': since } }),
-        this.plexDirectory(),
-      ]);
+      const [response, directory] = await Promise.all([this.plex.get('/status/sessions/history/all', { query: { 'viewedAt>': since } }), this.plexDirectory()]);
       const viewedAt = (play: Play): number => (isNumber(play.viewedAt) ? play.viewedAt * 1000 : Number.NaN);
       const plays = await this.takeNewEvents('history', response?.MediaContainer?.Metadata ?? [], viewedAt, (p) => String(p.historyKey));
       return this.createPoints(
@@ -540,7 +524,7 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
           },
           fields: { hash: this.hashit(`${this.config.id}${play.historyKey}`), title: play.title ?? '' },
           timestamp: eventTimestamp(viewedAt(play), Number(/(\d+)$/.exec(play.historyKey ?? '')?.[1])),
-        }))
+        })),
       );
     });
   }
@@ -552,13 +536,15 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
       const now = Date.now();
       return this.createPoints([
         { tags: { type: 'Inventory' }, fields: { accounts: accounts?.MediaContainer?.Account?.length ?? 0, devices: deviceList.length } },
-        ...deviceList.map((device): PointSpec => ({
-          tags: { type: 'Device', device_id: device.id ?? 'unknown', device_name: device.name || 'unknown', platform: device.platform || 'unknown' },
-          fields: {
-            present: 1,
-            ...(isNumber(device.createdAt) ? { created_age_days: Math.floor((now - device.createdAt * 1000) / 86_400_000) } : {}),
-          },
-        })),
+        ...deviceList.map(
+          (device): PointSpec => ({
+            tags: { type: 'Device', device_id: device.id ?? 'unknown', device_name: device.name || 'unknown', platform: device.platform || 'unknown' },
+            fields: {
+              present: 1,
+              ...(isNumber(device.createdAt) ? { created_age_days: Math.floor((now - device.createdAt * 1000) / 86_400_000) } : {}),
+            },
+          }),
+        ),
       ]);
     });
   }
@@ -579,7 +565,7 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
             tags: { type: 'Recording', grab_id: grab.id || 'unknown', provider: grab.provider || 'unknown' },
             fields: { present: 1, ...pickNumbers(grab, { percent: 'percent' }) },
             floatFields: ['percent'],
-          }))
+          })),
         );
       }
       return this.createPoints([{ tags: { type: 'LiveTv' }, fields }, ...specs]);
@@ -599,8 +585,8 @@ export class PlexPlugin extends BaseInputPlugin<PlexConfig> {
       accounts: new Map((accounts?.MediaContainer?.Account ?? []).flatMap((a) => (isNumber(a.id) ? [[a.id, a.name || 'unknown']] : []))),
       devices: new Map(
         (devices?.MediaContainer?.Device ?? []).flatMap((d) =>
-          isNumber(d.id) ? [[d.id, { name: d.name || 'unknown', platform: d.platform || 'unknown' }]] : []
-        )
+          isNumber(d.id) ? [[d.id, { name: d.name || 'unknown', platform: d.platform || 'unknown' }]] : [],
+        ),
       ),
     };
   }

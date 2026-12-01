@@ -26,7 +26,10 @@ function selector(source: ResolvedSource, name: string): string {
 function perSeries(source: ResolvedSource, field: FieldRef, agg: Agg, window: string, offset?: string): string {
   const range = (name: string): string => `${selector(source, name)}[${window}]${offset ? ` offset ${offset}` : ''}`;
   const filters = (source.spec.where ?? []).filter((f) => f.kind === 'number');
-  return filters.reduce((expr, { key, op, value }) => `(${expr}) and (last_over_time(${range(key)}) ${OPS[op]} ${Number(value)})`, `${OVER_TIME[agg]}(${range(field.name)})`);
+  return filters.reduce(
+    (expr, { key, op, value }) => `(${expr}) and (last_over_time(${range(key)}) ${OPS[op]} ${Number(value)})`,
+    `${OVER_TIME[agg]}(${range(field.name)})`,
+  );
 }
 
 function combined(agg: Agg, tags: string[], expr: string): string {
@@ -86,7 +89,8 @@ export const metricsql: Translator = {
   ],
   target(query: Query, source: ResolvedSource, refId: string, _ctx: TargetContext): GrafanaTarget {
     const table = TABLE_SHAPES.has(query.shape);
-    const names = (field: FieldRef): string => [literal('__name__'), literal(alias(field)), ...(table ? [literal('varken_source'), literal(source.label)] : [])].join(', ');
+    const names = (field: FieldRef): string =>
+      [literal('__name__'), literal(alias(field)), ...(table ? [literal('varken_source'), literal(source.label)] : [])].join(', ');
     const parts = source.spec.fields.map((field) => `label_set(${fieldExpr(query, source, field)}, ${names(field)})`);
     const ranged = query.shape === 'timeSeries';
     return {

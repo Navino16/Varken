@@ -88,12 +88,14 @@ export const SonarrConfigSchema = z.object({
   apiKey: z.string(),
   verifySsl: z.boolean().default(false),
   queue: ScheduleConfigSchema.default(scheduleDefault),
-  calendar: z.object({
-    enabled: z.boolean().default(false),
-    futureDays: z.number().default(7),
-    missingDays: z.number().default(30),
-    intervalSeconds: z.number().default(300),
-  }).default({ enabled: false, futureDays: 7, missingDays: 30, intervalSeconds: 300 }),
+  calendar: z
+    .object({
+      enabled: z.boolean().default(false),
+      futureDays: z.number().default(7),
+      missingDays: z.number().default(30),
+      intervalSeconds: z.number().default(300),
+    })
+    .default({ enabled: false, futureDays: 7, missingDays: 30, intervalSeconds: 300 }),
   serverInfo: ScheduleConfigSchema.default(serverInfoDefault),
   ...servarrSchedules,
 });
@@ -170,15 +172,19 @@ export const TautulliConfigSchema = z.object({
   activity: ScheduleConfigSchema.default(scheduleDefault),
   libraries: ScheduleConfigDaysSchema.default(scheduleDaysDefault),
   stats: ScheduleConfigSchema.default(scheduleDefault),
-  geoip: z.object({
-    enabled: z.boolean().default(false),
-    /** @deprecated GeoIP is now handled by Tautulli API */
-    licenseKey: z.string().optional(),
-    localCoordinates: z.object({
-      latitude: z.number(),
-      longitude: z.number(),
-    }).optional(),
-  }).default({ enabled: false }),
+  geoip: z
+    .object({
+      enabled: z.boolean().default(false),
+      /** @deprecated GeoIP is now handled by Tautulli API */
+      licenseKey: z.string().optional(),
+      localCoordinates: z
+        .object({
+          latitude: z.number(),
+          longitude: z.number(),
+        })
+        .optional(),
+    })
+    .default({ enabled: false }),
   serverInfo: ScheduleConfigSchema.default(serverInfoDefault),
   history: ScheduleConfigSchema.default({ enabled: false, intervalSeconds: 300 }),
   users: ScheduleConfigSchema.default({ enabled: false, intervalSeconds: 3600 }),
@@ -240,11 +246,13 @@ export const OverseerrConfigSchema = z.object({
   apiKey: z.string(),
   verifySsl: z.boolean().default(false),
   requestCounts: ScheduleConfigSchema.default(scheduleDefault),
-  latestRequests: z.object({
-    enabled: z.boolean().default(false),
-    count: z.number().default(10),
-    intervalSeconds: z.number().default(300),
-  }).default({ enabled: false, count: 10, intervalSeconds: 300 }),
+  latestRequests: z
+    .object({
+      enabled: z.boolean().default(false),
+      count: z.number().default(10),
+      intervalSeconds: z.number().default(300),
+    })
+    .default({ enabled: false, count: 10, intervalSeconds: 300 }),
   serverInfo: ScheduleConfigSchema.default(serverInfoDefault),
   status: ScheduleConfigSchema.default({ enabled: false, intervalSeconds: 300 }),
   totals: ScheduleConfigSchema.default({ enabled: false, intervalSeconds: 300 }),
@@ -281,36 +289,34 @@ export const GlobalConfigSchema = z.object({
 // Circuit Breaker Schema
 // =============================================================================
 
-export const CircuitBreakerConfigSchema = z.object({
-  /** Number of consecutive errors before disabling scheduler */
-  maxConsecutiveErrors: z.number().min(1).default(10),
-  /** Interval multiplier per failure */
-  backoffMultiplier: z.number().min(1).default(2),
-  /** Maximum interval cap in seconds */
-  maxIntervalSeconds: z.number().min(1).default(600),
-  /** Wait time before recovery attempt in seconds */
-  cooldownSeconds: z.number().min(1).default(300),
-  /** Number of successes needed to fully recover */
-  recoverySuccesses: z.number().min(1).default(3),
-}).refine(
-  (data) => data.recoverySuccesses <= data.maxConsecutiveErrors,
-  { message: 'recoverySuccesses must be less than or equal to maxConsecutiveErrors' }
-);
+export const CircuitBreakerConfigSchema = z
+  .object({
+    /** Number of consecutive errors before disabling scheduler */
+    maxConsecutiveErrors: z.number().min(1).default(10),
+    /** Interval multiplier per failure */
+    backoffMultiplier: z.number().min(1).default(2),
+    /** Maximum interval cap in seconds */
+    maxIntervalSeconds: z.number().min(1).default(600),
+    /** Wait time before recovery attempt in seconds */
+    cooldownSeconds: z.number().min(1).default(300),
+    /** Number of successes needed to fully recover */
+    recoverySuccesses: z.number().min(1).default(3),
+  })
+  .refine((data) => data.recoverySuccesses <= data.maxConsecutiveErrors, { message: 'recoverySuccesses must be less than or equal to maxConsecutiveErrors' });
 
 // =============================================================================
 // Main Config Schema
 // =============================================================================
 
-export const OutputsConfigSchema = z.object({
-  influxdb1: InfluxDB1ConfigSchema.optional(),
-  influxdb2: InfluxDB2ConfigSchema.optional(),
-  victoriametrics: VictoriaMetricsConfigSchema.optional(),
-  questdb: QuestDBConfigSchema.optional(),
-  timescaledb: TimescaleDBConfigSchema.optional(),
-}).refine(
-  (data) => Object.values(data).some((v) => v !== undefined),
-  { message: 'At least one output must be configured' }
-);
+export const OutputsConfigSchema = z
+  .object({
+    influxdb1: InfluxDB1ConfigSchema.optional(),
+    influxdb2: InfluxDB2ConfigSchema.optional(),
+    victoriametrics: VictoriaMetricsConfigSchema.optional(),
+    questdb: QuestDBConfigSchema.optional(),
+    timescaledb: TimescaleDBConfigSchema.optional(),
+  })
+  .refine((data) => Object.values(data).some((v) => v !== undefined), { message: 'At least one output must be configured' });
 
 export const OUTPUT_KEYS = ['influxdb1', 'influxdb2', 'victoriametrics', 'questdb', 'timescaledb'] as const;
 
@@ -327,55 +333,62 @@ export const GrafanaConfigSchema = z.object({
         output: z.enum(OUTPUT_KEYS),
         /** Grafana datasource uid */
         datasource: z.string().min(1),
-        kinds: z.array(z.enum(['overview', 'detailed'])).min(1).default(['overview', 'detailed']),
-      })
+        kinds: z
+          .array(z.enum(['overview', 'detailed']))
+          .min(1)
+          .default(['overview', 'detailed']),
+      }),
     )
     .min(1),
 });
 
-export const InputsConfigSchema = z.object({
-  sonarr: z.array(SonarrConfigSchema).optional(),
-  radarr: z.array(RadarrConfigSchema).optional(),
-  readarr: z.array(ReadarrConfigSchema).optional(),
-  lidarr: z.array(LidarrConfigSchema).optional(),
-  prowlarr: z.array(ProwlarrConfigSchema).optional(),
-  bazarr: z.array(BazarrConfigSchema).optional(),
-  tautulli: z.array(TautulliConfigSchema).optional(),
-  plex: z.array(PlexConfigSchema).optional(),
-  jellyfin: z.array(JellyfinConfigSchema).optional(),
-  emby: z.array(EmbyConfigSchema).optional(),
-  ombi: z.array(OmbiConfigSchema).optional(),
-  overseerr: z.array(OverseerrConfigSchema).optional(),
-}).refine(
-  (data) => Object.values(data).some((v) => v !== undefined && v.length > 0),
-  { message: 'At least one input must be configured' }
-);
+export const InputsConfigSchema = z
+  .object({
+    sonarr: z.array(SonarrConfigSchema).optional(),
+    radarr: z.array(RadarrConfigSchema).optional(),
+    readarr: z.array(ReadarrConfigSchema).optional(),
+    lidarr: z.array(LidarrConfigSchema).optional(),
+    prowlarr: z.array(ProwlarrConfigSchema).optional(),
+    bazarr: z.array(BazarrConfigSchema).optional(),
+    tautulli: z.array(TautulliConfigSchema).optional(),
+    plex: z.array(PlexConfigSchema).optional(),
+    jellyfin: z.array(JellyfinConfigSchema).optional(),
+    emby: z.array(EmbyConfigSchema).optional(),
+    ombi: z.array(OmbiConfigSchema).optional(),
+    overseerr: z.array(OverseerrConfigSchema).optional(),
+  })
+  .refine((data) => Object.values(data).some((v) => v !== undefined && v.length > 0), { message: 'At least one input must be configured' });
 
-export const VarkenConfigSchema = z.object({
-  global: GlobalConfigSchema.optional().transform((val) => val ?? {
-    httpTimeoutMs: 30000,
-    healthCheckTimeoutMs: 5000,
-    collectorTimeoutMs: 60000,
-    paginationPageSize: 250,
-    maxPaginationRecords: 10000,
-    selfMetrics: { enabled: true, intervalSeconds: 60 },
-  }),
-  outputs: OutputsConfigSchema,
-  inputs: InputsConfigSchema,
-  circuitBreaker: CircuitBreakerConfigSchema.optional(),
-  grafana: GrafanaConfigSchema.optional(),
-}).superRefine((config, ctx) => {
-  const seen = new Set<string>();
-  config.grafana?.dashboards.forEach(({ output }, index) => {
-    const path = ['grafana', 'dashboards', index, 'output'];
-    if (config.outputs[output] === undefined) {
-      ctx.addIssue({ code: 'custom', path, message: `output ${output} is not configured` });
-    } else if (seen.has(output)) {
-      ctx.addIssue({ code: 'custom', path, message: `output ${output} is listed twice` });
-    }
-    seen.add(output);
+export const VarkenConfigSchema = z
+  .object({
+    global: GlobalConfigSchema.optional().transform(
+      (val) =>
+        val ?? {
+          httpTimeoutMs: 30000,
+          healthCheckTimeoutMs: 5000,
+          collectorTimeoutMs: 60000,
+          paginationPageSize: 250,
+          maxPaginationRecords: 10000,
+          selfMetrics: { enabled: true, intervalSeconds: 60 },
+        },
+    ),
+    outputs: OutputsConfigSchema,
+    inputs: InputsConfigSchema,
+    circuitBreaker: CircuitBreakerConfigSchema.optional(),
+    grafana: GrafanaConfigSchema.optional(),
+  })
+  .superRefine((config, ctx) => {
+    const seen = new Set<string>();
+    config.grafana?.dashboards.forEach(({ output }, index) => {
+      const path = ['grafana', 'dashboards', index, 'output'];
+      if (config.outputs[output] === undefined) {
+        ctx.addIssue({ code: 'custom', path, message: `output ${output} is not configured` });
+      } else if (seen.has(output)) {
+        ctx.addIssue({ code: 'custom', path, message: `output ${output} is listed twice` });
+      }
+      seen.add(output);
+    });
   });
-});
 
 // Type exports
 export type VarkenConfig = z.infer<typeof VarkenConfigSchema>;

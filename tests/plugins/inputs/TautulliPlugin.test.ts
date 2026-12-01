@@ -85,9 +85,7 @@ describe('TautulliPlugin', () => {
 
   describe('contract', () => {
     it('rejects an error envelope on a 200 response', () => {
-      expect(() =>
-        client.override(GEOIP, { response: { result: 'error', message: 'Failed to lookup GeoIP info', data: {} } })
-      ).toThrow(/result/);
+      expect(() => client.override(GEOIP, { response: { result: 'error', message: 'Failed to lookup GeoIP info', data: {} } })).toThrow(/result/);
     });
 
     it('rejects a session without a field Tautulli always sends', () => {
@@ -111,9 +109,7 @@ describe('TautulliPlugin', () => {
     });
 
     it('should log deprecation warning for licenseKey', async () => {
-      await expect(
-        plugin.initialize({ ...testConfig, geoip: { enabled: true, licenseKey: 'old-maxmind-key' } })
-      ).resolves.toBeUndefined();
+      await expect(plugin.initialize({ ...testConfig, geoip: { enabled: true, licenseKey: 'old-maxmind-key' } })).resolves.toBeUndefined();
     });
 
     it('should log deprecation warning for fallbackIp', async () => {

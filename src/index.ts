@@ -81,10 +81,7 @@ export async function main(deps: MainDependencies = defaultDependencies): Promis
     config = configLoader.load();
   } catch (error) {
     if (error instanceof ConfigurationMissingError) {
-      logger.info(
-        `Configuration ${error.action === 'migrated' ? 'migrated' : 'template created'}. ` +
-        `Please edit ${error.configPath} and restart.`
-      );
+      logger.info(`Configuration ${error.action === 'migrated' ? 'migrated' : 'template created'}. ` + `Please edit ${error.configPath} and restart.`);
       process.exit(0);
     }
     throw error;
@@ -93,13 +90,16 @@ export async function main(deps: MainDependencies = defaultDependencies): Promis
   logger.debug('Configuration loaded');
 
   // Create health server configuration (disabled in dry-run mode)
-  const healthConfig: HealthServerConfig | undefined = healthEnabled && !dryRun
-    ? { port: healthPort, version: VERSION }
-    : undefined;
+  const healthConfig: HealthServerConfig | undefined = healthEnabled && !dryRun ? { port: healthPort, version: VERSION } : undefined;
 
   // Create and configure orchestrator
   // Note: GeoIP is now handled directly by TautulliPlugin via Tautulli API
-  const orchestrator = new deps.Orchestrator(config, healthConfig, metricsEnabled, new GrafanaPusher({ version: VERSION, stateFolder: dryRun ? null : dataFolder }));
+  const orchestrator = new deps.Orchestrator(
+    config,
+    healthConfig,
+    metricsEnabled,
+    new GrafanaPusher({ version: VERSION, stateFolder: dryRun ? null : dataFolder }),
+  );
 
   // Register plugins automatically from registries
   const inputPlugins = deps.getInputPluginRegistry();
@@ -156,7 +156,7 @@ if (process.env.NODE_ENV !== 'test') {
       (error) => {
         logger.error('Fatal error:', error);
         process.exitCode = 1;
-      }
+      },
     );
   } else {
     main().catch((error) => {

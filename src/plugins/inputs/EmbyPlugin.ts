@@ -34,9 +34,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
 
   private readonly emby = this.api<paths>('/emby');
 
-  async initialize(
-    ...args: Parameters<BaseInputPlugin<EmbyConfig>['initialize']>
-  ): Promise<void> {
+  async initialize(...args: Parameters<BaseInputPlugin<EmbyConfig>['initialize']>): Promise<void> {
     await super.initialize(...args);
     this.httpClient.defaults.headers.common['X-Emby-Token'] = this.config.apiKey;
   }
@@ -83,15 +81,11 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.sessions.enabled) {
-      schedules.push(
-        this.createSchedule('sessions', this.config.sessions.intervalSeconds, true, this.collectSessions)
-      );
+      schedules.push(this.createSchedule('sessions', this.config.sessions.intervalSeconds, true, this.collectSessions));
     }
 
     if (this.config.libraries.enabled) {
-      schedules.push(
-        this.createSchedule('libraries', this.config.libraries.intervalSeconds, true, this.collectLibraries)
-      );
+      schedules.push(this.createSchedule('libraries', this.config.libraries.intervalSeconds, true, this.collectLibraries));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -138,8 +132,8 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
             stream_count: active.length,
             transcode_streams: active.filter((s) => isTranscoding(s.TranscodingInfo)).length,
             ...streamSummary(sessions ?? []),
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info(`Collected ${active.length} Emby sessions`);
@@ -151,10 +145,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
     return this.safeFetch('collect Emby libraries', async () => {
       const points: DataPoint[] = [];
 
-      const [libraries, counts] = await Promise.all([
-        this.emby.get('/Library/VirtualFolders'),
-        this.fetchItemCounts(),
-      ]);
+      const [libraries, counts] = await Promise.all([this.emby.get('/Library/VirtualFolders'), this.fetchItemCounts()]);
 
       for (const library of libraries ?? []) {
         points.push(
@@ -174,8 +165,8 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
               ...pickNumbers(library, { RefreshProgress: 'refresh_progress' }),
             },
             undefined,
-            ['refresh_progress']
-          )
+            ['refresh_progress'],
+          ),
         );
       }
 
@@ -204,8 +195,8 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
                 GameCount: 'games',
                 GameSystemCount: 'game_systems',
               }),
-            }
-          )
+            },
+          ),
         );
       }
 
@@ -244,7 +235,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
     Object.assign(
       enrichment.fields,
       booleanFlags({ video_decoder_hw: transcode?.VideoDecoderIsHardware, video_encoder_hw: transcode?.VideoEncoderIsHardware }),
-      pickNumbers(transcode, { CurrentCpuUsage: 'transcode_cpu_percent' })
+      pickNumbers(transcode, { CurrentCpuUsage: 'transcode_cpu_percent' }),
     );
 
     return this.createDataPoint(
@@ -274,7 +265,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
         ...enrichment.fields,
       },
       undefined,
-      [...enrichment.floatFields, 'transcode_cpu_percent']
+      [...enrichment.floatFields, 'transcode_cpu_percent'],
     );
   }
 
@@ -289,7 +280,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
             restart_pending: info?.HasPendingRestart,
             shutting_down: info?.IsShuttingDown,
             maintenance_mode: info?.IsInMaintenanceMode,
-          })
+          }),
         ),
       ];
     });
@@ -297,10 +288,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
 
   private async collectStatus(): Promise<DataPoint[]> {
     return this.safeFetch('collect Emby status', async () => {
-      const [tasks, plugins] = await Promise.all([
-        this.emby.get('/ScheduledTasks', { query: { IsHidden: false } }),
-        this.emby.get('/Plugins'),
-      ]);
+      const [tasks, plugins] = await Promise.all([this.emby.get('/ScheduledTasks', { query: { IsHidden: false } }), this.emby.get('/Plugins')]);
       return this.createPoints([...taskPoints(tasks, new Date()), ...pluginPoints(plugins)]);
     });
   }
@@ -309,7 +297,12 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
     return this.safeFetch('collect Emby activity log', async () => {
       const MinDate = (await this.eventCursor('history')).toISOString();
       const log = await this.emby.get('/System/ActivityLog/Entries', { query: { MinDate } });
-      const entries = await this.takeNewEvents('history', log.Items ?? [], (e) => Date.parse(e.Date ?? ''), (e) => String(e.Id));
+      const entries = await this.takeNewEvents(
+        'history',
+        log.Items ?? [],
+        (e) => Date.parse(e.Date ?? ''),
+        (e) => String(e.Id),
+      );
       return this.createPoints(entries.flatMap((e) => activityPoint(e, this.hashit(`${this.config.id}${e.Id}`)) ?? []));
     });
   }
@@ -330,10 +323,7 @@ export class EmbyPlugin extends BaseInputPlugin<EmbyConfig> {
         this.emby.get('/LiveTv/Timers'),
       ]);
       return this.createPoints([
-        liveTvPoint(
-          { recordings: recordings.TotalRecordCount, recordingsInProgress: inProgress.TotalRecordCount, timers: timers.Items ?? [] },
-          new Date()
-        ),
+        liveTvPoint({ recordings: recordings.TotalRecordCount, recordingsInProgress: inProgress.TotalRecordCount, timers: timers.Items ?? [] }, new Date()),
       ]);
     });
   }

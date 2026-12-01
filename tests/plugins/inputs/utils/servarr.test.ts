@@ -93,13 +93,16 @@ describe('healthPoints', () => {
         { source: 'DownloadClientCheck', type: 'error', message: 'Unreachable' },
         { source: 'Ok', type: 'ok', message: '' },
       ],
-      hash
+      hash,
     );
 
     expect(points).toEqual([
       { tags: { type: 'Health' }, fields: { errors: 1, warnings: 1, notices: 0 } },
       { tags: { type: 'HealthIssue', source: 'IndexerCheck', level: 'warning' }, fields: { message: 'No indexers', hash: 'h(IndexerCheckNo indexers)' } },
-      { tags: { type: 'HealthIssue', source: 'DownloadClientCheck', level: 'error' }, fields: { message: 'Unreachable', hash: 'h(DownloadClientCheckUnreachable)' } },
+      {
+        tags: { type: 'HealthIssue', source: 'DownloadClientCheck', level: 'error' },
+        fields: { message: 'Unreachable', hash: 'h(DownloadClientCheckUnreachable)' },
+      },
     ]);
   });
 });
@@ -117,7 +120,7 @@ describe('taskPoints', () => {
           nextExecution: '2026-11-25T09:59:00Z',
         },
       ],
-      now
+      now,
     );
 
     expect(point).toEqual({
@@ -130,7 +133,7 @@ describe('taskPoints', () => {
   it('treats DateTime.MinValue as never executed', () => {
     const [point] = taskPoints(
       [{ taskName: 'Backup', interval: 10080, lastExecution: '0001-01-01T00:00:00Z', lastDuration: '00:00:00', nextExecution: '0001-01-01T00:00:00Z' }],
-      now
+      now,
     );
 
     expect(point.fields).toEqual({ interval_minutes: 10080, last_duration_seconds: 0 });

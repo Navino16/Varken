@@ -65,10 +65,7 @@ describe('ConfigWatcher', () => {
   });
 
   it('catches callback errors and keeps watching', async () => {
-    const onChange = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('reload failed'))
-      .mockResolvedValue(undefined);
+    const onChange = vi.fn().mockRejectedValueOnce(new Error('reload failed')).mockResolvedValue(undefined);
 
     watcher = new ConfigWatcher({
       configFolder: tmpDir,

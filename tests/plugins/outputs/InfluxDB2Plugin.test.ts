@@ -194,9 +194,7 @@ describe('InfluxDB2Plugin', () => {
     });
 
     it('writes declared float fields as floats even when whole', async () => {
-      const points: DataPoint[] = [
-        { measurement: 'test', tags: {}, fields: { lat: 48, count: 3 }, floatFields: ['lat'], timestamp: new Date() },
-      ];
+      const points: DataPoint[] = [{ measurement: 'test', tags: {}, fields: { lat: 48, count: 3 }, floatFields: ['lat'], timestamp: new Date() }];
 
       await plugin.write(points);
 

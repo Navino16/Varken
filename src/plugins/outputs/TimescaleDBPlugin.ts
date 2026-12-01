@@ -53,9 +53,7 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
     this.pool = new Pool(poolConfig);
     await this.ensureSchema();
 
-    this.logger.info(
-      `Connected to TimescaleDB at ${config.host}:${config.port}/${config.database}`
-    );
+    this.logger.info(`Connected to TimescaleDB at ${config.host}:${config.port}/${config.database}`);
   }
 
   async write(points: DataPoint[]): Promise<void> {
@@ -71,12 +69,7 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
       const p = points[i];
       const base = i * 4;
       placeholders.push(`($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4})`);
-      values.push(
-        p.timestamp,
-        p.measurement,
-        JSON.stringify(p.tags ?? {}),
-        JSON.stringify(p.fields ?? {})
-      );
+      values.push(p.timestamp, p.measurement, JSON.stringify(p.tags ?? {}), JSON.stringify(p.fields ?? {}));
     }
 
     const sql = `INSERT INTO ${TABLE_NAME} (time, measurement, tags, fields) VALUES ${placeholders.join(', ')}`;
@@ -129,19 +122,13 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
       `);
 
       try {
-        await client.query(
-          `SELECT create_hypertable('${TABLE_NAME}', 'time', if_not_exists => TRUE)`
-        );
+        await client.query(`SELECT create_hypertable('${TABLE_NAME}', 'time', if_not_exists => TRUE)`);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        this.logger.warn(
-          `create_hypertable failed — is the TimescaleDB extension installed? Falling back to a plain table. (${message})`
-        );
+        this.logger.warn(`create_hypertable failed — is the TimescaleDB extension installed? Falling back to a plain table. (${message})`);
       }
 
-      await client.query(
-        `CREATE INDEX IF NOT EXISTS idx_${TABLE_NAME}_measurement ON ${TABLE_NAME} (measurement, time DESC)`
-      );
+      await client.query(`CREATE INDEX IF NOT EXISTS idx_${TABLE_NAME}_measurement ON ${TABLE_NAME} (measurement, time DESC)`);
     } finally {
       await client.query(`SELECT pg_advisory_unlock(hashtext('${TABLE_NAME}'))`).catch(() => undefined);
       client.release();

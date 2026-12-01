@@ -19,13 +19,7 @@ export { TimescaleDBPlugin, TimescaleDBConfig } from './TimescaleDBPlugin.js';
  * All available output plugin classes
  * The config key is derived from metadata.name.toLowerCase()
  */
-const outputPluginClasses: OutputPluginFactory[] = [
-  InfluxDB1Plugin,
-  InfluxDB2Plugin,
-  VictoriaMetricsPlugin,
-  QuestDBPlugin,
-  TimescaleDBPlugin,
-];
+const outputPluginClasses: OutputPluginFactory[] = [InfluxDB1Plugin, InfluxDB2Plugin, VictoriaMetricsPlugin, QuestDBPlugin, TimescaleDBPlugin];
 
 /**
  * Build registry automatically from plugin metadata

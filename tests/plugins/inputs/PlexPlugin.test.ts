@@ -361,7 +361,7 @@ describe('PlexPlugin', () => {
 
     it('falls back to size then 0 for the item count', async () => {
       client.override('/library/sections/{sectionId}/all', (_params, path) =>
-        path.startsWith('/library/sections/1/') ? { MediaContainer: { size: 7 } } : { MediaContainer: {} }
+        path.startsWith('/library/sections/1/') ? { MediaContainer: { size: 7 } } : { MediaContainer: {} },
       );
 
       expect((await plugin.collect()).map((p) => p.fields.total)).toEqual([7, 0, 0, 0]);
@@ -442,7 +442,13 @@ describe('PlexPlugin', () => {
 
       const calls = (client.get as Mock).mock.calls.filter(([path]) => path === '/library/sections/4/all');
       expect(calls).toHaveLength(1);
-      expect(library(points, 'Photos')?.fields).toEqual({ total: 1342, libraries: 'Photos', refreshing: 0, scanned_age_seconds: expect.any(Number), locations: 1 });
+      expect(library(points, 'Photos')?.fields).toEqual({
+        total: 1342,
+        libraries: 'Photos',
+        refreshing: 0,
+        scanned_age_seconds: expect.any(Number),
+        locations: 1,
+      });
     });
 
     it('handles a server without libraries', async () => {

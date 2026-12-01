@@ -7,7 +7,7 @@ export class ConfigurationMissingError extends Error {
   constructor(
     message: string,
     public readonly action: 'migrated' | 'template_created',
-    public readonly configPath: string
+    public readonly configPath: string,
   ) {
     super(message);
     this.name = 'ConfigurationMissingError';

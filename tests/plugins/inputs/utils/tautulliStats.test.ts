@@ -70,8 +70,14 @@ describe('graphSnapshotPoints', () => {
 describe('completedBuckets', () => {
   it('returns every day but the current one', () => {
     const { buckets } = completedBuckets(
-      { categories: ['2026-11-23', '2026-11-24', '2026-11-25'], series: [{ name: 'TV', data: [3, 1, 4] }, { name: 'Total', data: [3, 1, 4] }] },
-      'day'
+      {
+        categories: ['2026-11-23', '2026-11-24', '2026-11-25'],
+        series: [
+          { name: 'TV', data: [3, 1, 4] },
+          { name: 'Total', data: [3, 1, 4] },
+        ],
+      },
+      'day',
     );
 
     expect(buckets).toEqual([
@@ -121,17 +127,38 @@ describe('homeStatPoints', () => {
         { stat_id: 'top_libraries', rows: [{ title: 'Inception', section_name: 'Movies', total_plays: 120, total_duration: 864000 }] },
         { stat_id: 'most_concurrent', rows: [{ title: 'Concurrent Streams', count: 3, started: '1795586400' }] },
       ],
-      now
+      now,
     );
 
     expect(points.map((p) => [p.tags, p.fields])).toEqual([
-      [{ type: 'HomeStat', stat_id: 'top_movies', rank: 1 }, { title: 'Inception', plays: 12, duration_seconds: 86400, last_play_age_seconds: 7200 }],
-      [{ type: 'HomeStat', stat_id: 'top_movies', rank: 2 }, { title: 'Arrival', plays: 7, duration_seconds: 50400, last_play_age_seconds: 93600 }],
-      [{ type: 'HomeStat', stat_id: 'popular_tv', rank: 1 }, { title: 'Severance', plays: 20, users_watched: 4 }],
-      [{ type: 'HomeStat', stat_id: 'top_users', rank: 1 }, { title: 'Jon Snow', plays: 40, duration_seconds: 144000 }],
-      [{ type: 'HomeStat', stat_id: 'top_platforms', rank: 1 }, { title: 'Android', plays: 25, duration_seconds: 90000 }],
-      [{ type: 'HomeStat', stat_id: 'top_libraries', rank: 1 }, { title: 'Movies', plays: 120, duration_seconds: 864000 }],
-      [{ type: 'HomeStat', stat_id: 'most_concurrent', rank: 1 }, { title: 'Concurrent Streams', count: 3 }],
+      [
+        { type: 'HomeStat', stat_id: 'top_movies', rank: 1 },
+        { title: 'Inception', plays: 12, duration_seconds: 86400, last_play_age_seconds: 7200 },
+      ],
+      [
+        { type: 'HomeStat', stat_id: 'top_movies', rank: 2 },
+        { title: 'Arrival', plays: 7, duration_seconds: 50400, last_play_age_seconds: 93600 },
+      ],
+      [
+        { type: 'HomeStat', stat_id: 'popular_tv', rank: 1 },
+        { title: 'Severance', plays: 20, users_watched: 4 },
+      ],
+      [
+        { type: 'HomeStat', stat_id: 'top_users', rank: 1 },
+        { title: 'Jon Snow', plays: 40, duration_seconds: 144000 },
+      ],
+      [
+        { type: 'HomeStat', stat_id: 'top_platforms', rank: 1 },
+        { title: 'Android', plays: 25, duration_seconds: 90000 },
+      ],
+      [
+        { type: 'HomeStat', stat_id: 'top_libraries', rank: 1 },
+        { title: 'Movies', plays: 120, duration_seconds: 864000 },
+      ],
+      [
+        { type: 'HomeStat', stat_id: 'most_concurrent', rank: 1 },
+        { title: 'Concurrent Streams', count: 3 },
+      ],
     ]);
   });
 
@@ -160,7 +187,7 @@ describe('watchTimeFields', () => {
         { query_days: 7, total_plays: 9, total_time: 30600 },
         { query_days: 0, total_plays: 120, total_time: 864000 },
         { total_plays: 5 },
-      ])
+      ]),
     ).toEqual({ plays_1d: 2, watch_seconds_1d: 7200, plays_7d: 9, watch_seconds_7d: 30600, plays_all: 120, watch_seconds_all: 864000 });
   });
 });

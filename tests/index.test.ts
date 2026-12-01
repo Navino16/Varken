@@ -124,7 +124,10 @@ describe('index.ts (Entry Point)', () => {
 
       const pusher = orchestratorArgs[0][3];
       expect(pusher).toBeInstanceOf(GrafanaPusher);
-      expect((pusher as unknown as { options: { stateFolder: string | null; version: string } }).options).toMatchObject({ stateFolder: '/custom/data', version: VERSION });
+      expect((pusher as unknown as { options: { stateFolder: string | null; version: string } }).options).toMatchObject({
+        stateFolder: '/custom/data',
+        version: VERSION,
+      });
     });
   });
 
@@ -177,9 +180,7 @@ describe('index.ts (Entry Point)', () => {
       await main(mockDeps);
 
       // Health endpoint log should NOT be present
-      const healthCalls = mockLogger.info.mock.calls.filter(
-        (call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint')
-      );
+      const healthCalls = mockLogger.info.mock.calls.filter((call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint'));
       expect(healthCalls).toHaveLength(0);
     });
 
@@ -379,9 +380,7 @@ describe('index.ts (Entry Point)', () => {
 
       await main(mockDeps);
 
-      expect(mockLogger.info).toHaveBeenCalledWith(
-        expect.stringContaining('Mode: dry-run')
-      );
+      expect(mockLogger.info).toHaveBeenCalledWith(expect.stringContaining('Mode: dry-run'));
     });
 
     it('should skip health endpoint announcement in dry-run mode', async () => {
@@ -389,9 +388,7 @@ describe('index.ts (Entry Point)', () => {
 
       await main(mockDeps);
 
-      const healthCalls = mockLogger.info.mock.calls.filter(
-        (call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint')
-      );
+      const healthCalls = mockLogger.info.mock.calls.filter((call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint'));
       expect(healthCalls).toHaveLength(0);
     });
   });
@@ -415,9 +412,7 @@ describe('index.ts (Entry Point)', () => {
       });
 
       await expect(main(mockDeps)).rejects.toThrow('Environment validation failed');
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        'HEALTH_PORT="nope" is not a valid TCP port'
-      );
+      expect(mockLogger.error).toHaveBeenCalledWith('HEALTH_PORT="nope" is not a valid TCP port');
     });
   });
 });

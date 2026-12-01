@@ -3,13 +3,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {
-  contractHash,
-  loadContract,
-  loadManifest,
-  OPENAPI_TYPESCRIPT_VERSION,
-  type ServiceId,
-} from '../../tests/contracts/lib/spec.js';
+import { contractHash, loadContract, loadManifest, OPENAPI_TYPESCRIPT_VERSION, type ServiceId } from '../../tests/contracts/lib/spec.js';
 
 const outputDir = path.resolve(import.meta.dirname, '../../src/types/generated');
 

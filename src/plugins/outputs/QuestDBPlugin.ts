@@ -50,16 +50,10 @@ export class QuestDBPlugin extends BaseOutputPlugin<QuestDBConfig> {
     const body = this.toLineProtocolBatch(points);
 
     try {
-      await withTimeout(
-        this.client.post('/write', body),
-        30000,
-        'QuestDB write timed out after 30000ms'
-      );
+      await withTimeout(this.client.post('/write', body), 30000, 'QuestDB write timed out after 30000ms');
       this.logger.debug(`Wrote ${points.length} points to QuestDB`);
     } catch (error) {
-      this.logger.error(
-        `Failed to write to QuestDB: ${formatHelpfulError(error, { service: 'QuestDB', url: this.getBaseUrl() })}`
-      );
+      this.logger.error(`Failed to write to QuestDB: ${formatHelpfulError(error, { service: 'QuestDB', url: this.getBaseUrl() })}`);
       throw error;
     }
   }
@@ -71,9 +65,7 @@ export class QuestDBPlugin extends BaseOutputPlugin<QuestDBConfig> {
       });
       return response.status === 200;
     } catch (error) {
-      this.logger.debug(
-        `QuestDB health check failed: ${formatHelpfulError(error, { service: 'QuestDB', url: this.getBaseUrl() })}`
-      );
+      this.logger.debug(`QuestDB health check failed: ${formatHelpfulError(error, { service: 'QuestDB', url: this.getBaseUrl() })}`);
       return false;
     }
   }

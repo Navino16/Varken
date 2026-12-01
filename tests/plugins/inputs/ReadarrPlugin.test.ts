@@ -109,8 +109,7 @@ describe('ReadarrPlugin', () => {
       await plugin.initialize(testConfig);
     });
 
-    const ofType = async (type: string): Promise<DataPoint[]> =>
-      (await plugin.collect()).filter((p) => p.tags.type === type);
+    const ofType = async (type: string): Promise<DataPoint[]> => (await plugin.collect()).filter((p) => p.tags.type === type);
 
     it('enriches queue points with download state', async () => {
       vi.useFakeTimers({ toFake: ['Date'] });
@@ -168,11 +167,7 @@ describe('ReadarrPlugin', () => {
 
       const [point] = await ofType('Queue');
 
-      expect([point.tags.quality, point.tags.protocol, point.tags.protocol_id]).toEqual([
-        'Unknown',
-        'UNKNOWN',
-        PROTOCOL_ID.TORRENT,
-      ]);
+      expect([point.tags.quality, point.tags.protocol, point.tags.protocol_id]).toEqual(['Unknown', 'UNKNOWN', PROTOCOL_ID.TORRENT]);
     });
 
     it('handles an empty queue', async () => {

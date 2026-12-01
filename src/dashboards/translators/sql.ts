@@ -166,7 +166,9 @@ function table(dialect: SqlDialect, query: Query, source: ResolvedSource, ctx: T
     case 'latestTable': {
       const interval = source.intervalSeconds;
       const time = query.shape === 'topN' ? timeFilter(dialect) : dialect.window(interval + Math.min(interval, 60));
-      const values = fields.map((field) => `${aggregate(dialect, query.shape === 'topN' ? (field.agg ?? query.agg) : 'last', field)} AS ${identifier(alias(field))}`);
+      const values = fields.map(
+        (field) => `${aggregate(dialect, query.shape === 'topN' ? (field.agg ?? query.agg) : 'last', field)} AS ${identifier(alias(field))}`,
+      );
       return `SELECT ${[...tagColumns, ...values].join(', ')} ${where(dialect, source, time)}${groupBy}`;
     }
     case 'eventTable': {

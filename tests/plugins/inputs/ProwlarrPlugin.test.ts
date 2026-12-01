@@ -204,7 +204,8 @@ describe('ProwlarrPlugin', () => {
     });
 
     it('omits averageGrabResponseTime when Prowlarr does not report it', async () => {
-      const { averageGrabResponseTime: _omitted, ...bare } = loadFixture<{ indexers: components['schemas']['IndexerStatistics'][] }>('prowlarr/indexerstats').indexers[0];
+      const { averageGrabResponseTime: _omitted, ...bare } = loadFixture<{ indexers: components['schemas']['IndexerStatistics'][] }>('prowlarr/indexerstats')
+        .indexers[0];
       client.override('/api/v1/indexerstats', { indexers: [bare] });
 
       expect(ofType(await plugin.collect(), 'IndexerStats')[0].fields).not.toHaveProperty('averageGrabResponseTime');
@@ -293,7 +294,7 @@ describe('ProwlarrPlugin', () => {
           indexerStats: { enabled: true, intervalSeconds: 300 },
           status: { enabled: true, intervalSeconds: 300 },
           inventory: { enabled: true, intervalSeconds: 3600 },
-        })
+        }),
       );
 
       const values = (await plugin.collect()).flatMap((p) => [...Object.values(p.tags), ...Object.values(p.fields)]);

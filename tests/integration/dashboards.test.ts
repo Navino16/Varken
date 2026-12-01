@@ -35,7 +35,7 @@ const DAY_MS = 24 * 3_600_000;
 const OPTIONAL = new Set(
   Object.values(CATALOG)
     .flat()
-    .flatMap((point) => point.fields.filter((field) => field.optional).map((field) => columnLabel(field.as ?? field.name)))
+    .flatMap((point) => point.fields.filter((field) => field.optional).map((field) => columnLabel(field.as ?? field.name))),
 );
 
 /** Names produced by the transformations themselves, not by the queries. */
@@ -103,7 +103,9 @@ async function questDbSettled(): Promise<void> {
 /** Every panel with its display name: collapsed rows hold theirs, named `<row>/<panel>`. */
 function panelsOf(dashboard: GrafanaDashboard): { name: string; panel: GrafanaPanel }[] {
   return dashboard.panels.flatMap((panel) =>
-    panel.type === 'row' ? ((panel.panels as GrafanaPanel[] | undefined) ?? []).map((nested) => ({ name: `${panel.title}/${nested.title}`, panel: nested })) : [{ name: panel.title, panel }]
+    panel.type === 'row'
+      ? ((panel.panels as GrafanaPanel[] | undefined) ?? []).map((nested) => ({ name: `${panel.title}/${nested.title}`, panel: nested }))
+      : [{ name: panel.title, panel }],
   );
 }
 
@@ -127,53 +129,61 @@ describe.skipIf(outputs.length === 0)('Dashboards through Grafana', () => {
   }, 600_000);
 
   describe.each<Kind>(['overview', 'detailed'])('%s', (kind) => {
-    it.each(outputs)('returns data for every generated query on %s', async (output) => {
-      const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: true, intervalSeconds: SEEDED_STEP_SECONDS } });
-      const config = { inputs: demoInputsAtStep(SEEDED_STEP_SECONDS), global };
-      const dashboard = generateDashboard({ kind, output, config, pairedPlex: new Map(), version: 'test', timezone: 'Europe/Paris' });
-      const uid = await ensureDatasource(output);
+    it.each(outputs)(
+      'returns data for every generated query on %s',
+      async (output) => {
+        const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: true, intervalSeconds: SEEDED_STEP_SECONDS } });
+        const config = { inputs: demoInputsAtStep(SEEDED_STEP_SECONDS), global };
+        const dashboard = generateDashboard({ kind, output, config, pairedPlex: new Map(), version: 'test', timezone: 'Europe/Paris' });
+        const uid = await ensureDatasource(output);
 
-      const errors: string[] = [];
-      const empty: string[] = [];
-      const missing: string[] = [];
-      for (const { name: panelName, panel } of panelsOf(dashboard)) {
-        const returned = new Set<string>();
-        for (const target of panel.targets ?? []) {
-          const name = `${panelName}/${measurement(target)}`;
-          const result = await runTarget(target, uid, panel);
-          result.names.forEach((n) => returned.add(n));
-          if (result.error) {
-            errors.push(`${name}: ${result.error}`);
-          } else if (result.rows === 0) {
-            empty.push(name);
+        const errors: string[] = [];
+        const empty: string[] = [];
+        const missing: string[] = [];
+        for (const { name: panelName, panel } of panelsOf(dashboard)) {
+          const returned = new Set<string>();
+          for (const target of panel.targets ?? []) {
+            const name = `${panelName}/${measurement(target)}`;
+            const result = await runTarget(target, uid, panel);
+            result.names.forEach((n) => returned.add(n));
+            if (result.error) {
+              errors.push(`${name}: ${result.error}`);
+            } else if (result.rows === 0) {
+              empty.push(name);
+            }
+          }
+          const referenced = referencedNames(panel.transformations as Transformation[] | undefined);
+          missing.push(...referenced.filter((n) => !returned.has(n)).map((n) => `${panelName}: ${n}`));
+        }
+
+        expect(errors).toEqual([]);
+        expect(missing).toEqual([]);
+        expect(empty.sort()).toEqual(Object.keys(EMPTY_ON_DEMO[kind][output]).sort());
+      },
+      600_000,
+    );
+
+    it.each(outputs)(
+      'returns no error for an instance without data on %s',
+      async (output) => {
+        const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: true, intervalSeconds: SEEDED_STEP_SECONDS } });
+        const config = { inputs: withIdleInstances(demoInputsAtStep(SEEDED_STEP_SECONDS)), global };
+        const dashboard = generateDashboard({ kind, output, config, pairedPlex: new Map(), version: 'test', timezone: 'Europe/Paris' });
+        const uid = await ensureDatasource(output);
+
+        const errors: string[] = [];
+        for (const { name, panel } of panelsOf(dashboard)) {
+          for (const target of panel.targets ?? []) {
+            const result = await runTarget(target, uid, panel);
+            if (result.error) {
+              errors.push(`${name}/${measurement(target)}: ${result.error}`);
+            }
           }
         }
-        const referenced = referencedNames(panel.transformations as Transformation[] | undefined);
-        missing.push(...referenced.filter((n) => !returned.has(n)).map((n) => `${panelName}: ${n}`));
-      }
 
-      expect(errors).toEqual([]);
-      expect(missing).toEqual([]);
-      expect(empty.sort()).toEqual(Object.keys(EMPTY_ON_DEMO[kind][output]).sort());
-    }, 600_000);
-
-    it.each(outputs)('returns no error for an instance without data on %s', async (output) => {
-      const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: true, intervalSeconds: SEEDED_STEP_SECONDS } });
-      const config = { inputs: withIdleInstances(demoInputsAtStep(SEEDED_STEP_SECONDS)), global };
-      const dashboard = generateDashboard({ kind, output, config, pairedPlex: new Map(), version: 'test', timezone: 'Europe/Paris' });
-      const uid = await ensureDatasource(output);
-
-      const errors: string[] = [];
-      for (const { name, panel } of panelsOf(dashboard)) {
-        for (const target of panel.targets ?? []) {
-          const result = await runTarget(target, uid, panel);
-          if (result.error) {
-            errors.push(`${name}/${measurement(target)}: ${result.error}`);
-          }
-        }
-      }
-
-      expect(errors).toEqual([]);
-    }, 600_000);
+        expect(errors).toEqual([]);
+      },
+      600_000,
+    );
   });
 });

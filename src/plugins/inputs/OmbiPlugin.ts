@@ -143,28 +143,16 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
 
     if (this.config.requestCounts.enabled) {
       schedules.push(
-        this.createSchedule(
-          'request_counts',
-          this.config.requestCounts.intervalSeconds,
-          true,
-          async () => {
-            const requestCounts = await this.collectRequestCounts();
-            const allRequests = await this.collectAllRequests();
-            return [...requestCounts, ...allRequests];
-          }
-        )
+        this.createSchedule('request_counts', this.config.requestCounts.intervalSeconds, true, async () => {
+          const requestCounts = await this.collectRequestCounts();
+          const allRequests = await this.collectAllRequests();
+          return [...requestCounts, ...allRequests];
+        }),
       );
     }
 
     if (this.config.issueCounts.enabled) {
-      schedules.push(
-        this.createSchedule(
-          'issue_counts',
-          this.config.issueCounts.intervalSeconds,
-          true,
-          this.collectIssueCounts
-        )
-      );
+      schedules.push(this.createSchedule('issue_counts', this.config.issueCounts.intervalSeconds, true, this.collectIssueCounts));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -202,8 +190,8 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
             approved: counts.approved ?? 0,
             available: counts.available ?? 0,
             ...pickNumbers(counts, { denied: 'denied' }),
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info('Collected request counts from Ombi');
@@ -230,8 +218,8 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
             pending: issues.pending ?? 0,
             in_progress: issues.inProgress ?? 0,
             resolved: issues.resolved ?? 0,
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info('Collected issue counts from Ombi');
@@ -288,13 +276,11 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
             tv_shows: tvRequests.length,
             tv_requests: tvPoints.length,
             music: albumRequests.length,
-          }
-        )
+          },
+        ),
       );
 
-      this.logger.info(
-        `Collected ${tvRequests.length} TV, ${movieRequests.length} movie and ${albumRequests.length} music requests from Ombi`
-      );
+      this.logger.info(`Collected ${tvRequests.length} TV, ${movieRequests.length} movie and ${albumRequests.length} music requests from Ombi`);
       return points;
     });
   }
@@ -303,11 +289,7 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
    * Resolve the requested user's display name
    * Priority: userMap lookup > requestedByAlias > 'Unknown'
    */
-  private resolveUserName(
-    userId: string | null | undefined,
-    alias: string | null | undefined,
-    userMap: Map<string, string>
-  ): string {
+  private resolveUserName(userId: string | null | undefined, alias: string | null | undefined, userMap: Map<string, string>): string {
     if (userId) {
       return userMap.get(userId) ?? alias ?? 'Unknown';
     }
@@ -321,7 +303,15 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
       fields.seasons = child.seasonRequests.length;
       fields.episodes = child.seasonRequests.reduce((sum, season) => sum + (season.episodes?.length ?? 0), 0);
     }
-    return this.requestPoint(REQUEST_TYPE.TV, request.title, child, userMap, this.hashit(`${request.id}${child.id}${request.tvDbId}${request.title}`), {}, fields);
+    return this.requestPoint(
+      REQUEST_TYPE.TV,
+      request.title,
+      child,
+      userMap,
+      this.hashit(`${request.id}${child.id}${request.tvDbId}${request.title}`),
+      {},
+      fields,
+    );
   }
 
   private moviePoint(request: OmbiMovieRequest, userMap: Map<string, string>): DataPoint {
@@ -336,12 +326,20 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
       {
         ...pickNumbers(request, { playedByUsersCount: 'played_by_users' }),
         ...booleanFlags({ watched_by_requester: request.watchedByRequestedUser }),
-      }
+      },
     );
   }
 
   private albumPoint(request: OmbiAlbumRequest, userMap: Map<string, string>): DataPoint {
-    return this.requestPoint(REQUEST_TYPE.MUSIC, request.title, request, userMap, this.hashit(`${request.id}${request.foreignAlbumId}${request.title}`), {}, {});
+    return this.requestPoint(
+      REQUEST_TYPE.MUSIC,
+      request.title,
+      request,
+      userMap,
+      this.hashit(`${request.id}${request.foreignAlbumId}${request.title}`),
+      {},
+      {},
+    );
   }
 
   private requestPoint(
@@ -351,7 +349,7 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
     userMap: Map<string, string>,
     hash: string,
     tags: Record<string, string | number>,
-    fields: Record<string, number>
+    fields: Record<string, number>,
   ): DataPoint {
     return this.createDataPoint(
       'Ombi',
@@ -367,7 +365,7 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
         source: request.source ?? 'unknown',
         ...tags,
       },
-      { hash, ...this.timingFields(request), ...fields }
+      { hash, ...this.timingFields(request), ...fields },
     );
   }
 
@@ -403,11 +401,11 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
               Object.assign(fields, pickNumbers({ value: byStatus[i] }, { value: status }));
             }
             return { tags: { type: 'Totals', media_type: mediaType }, fields };
-          })
+          }),
         ),
         // Ombi throws (500) when the window holds no request of a type: UserStatsEngine.GetSummary, v4.53.10.
         this.optionalFetch('Ombi 30-day stats', [500], () =>
-          this.ombi.get('/api/v1/Stats', { query: { from: new Date(now - STATS_WINDOW_MS).toISOString(), to: new Date(now).toISOString() } })
+          this.ombi.get('/api/v1/Stats', { query: { from: new Date(now - STATS_WINDOW_MS).toISOString(), to: new Date(now).toISOString() } }),
         ),
       ]);
       const specs: PointSpec[] = [...totals];
@@ -460,7 +458,7 @@ export class OmbiPlugin extends BaseInputPlugin<OmbiConfig> {
       return [
         this.createServerInfoPoint(
           { version: about?.version || 'unknown', branch: about?.branch || 'unknown' },
-          booleanFlags({ update_available: update?.updateAvailable })
+          booleanFlags({ update_available: update?.updateAvailable }),
         ),
       ];
     });

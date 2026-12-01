@@ -86,7 +86,7 @@ export async function runDashboardCommand(
   argv: string[],
   env: NodeJS.ProcessEnv = process.env,
   io: DashboardCommandIo = defaultIo,
-  loadConfig: (folder: string) => VarkenConfig = (folder: string): VarkenConfig => new ConfigLoader(folder).load()
+  loadConfig: (folder: string) => VarkenConfig = (folder: string): VarkenConfig => new ConfigLoader(folder).load(),
 ): Promise<number> {
   let args: DashboardArgs;
   try {

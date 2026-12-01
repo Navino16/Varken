@@ -70,7 +70,9 @@ describe('PlexPlugin collectors', () => {
     });
 
     it('skips the negative sentinel sizes Plex reports for unknown values', async () => {
-      client.override('/status/sessions/background', { MediaContainer: { size: 1, TranscodeJob: [{ type: 'transcode', ratingKey: '501', progress: 1.5, size: -22, remaining: -1 }] } });
+      client.override('/status/sessions/background', {
+        MediaContainer: { size: 1, TranscodeJob: [{ type: 'transcode', ratingKey: '501', progress: 1.5, size: -22, remaining: -1 }] },
+      });
 
       const [job] = ofType(await plugin.collect(), 'BackgroundTranscode');
 
@@ -78,7 +80,9 @@ describe('PlexPlugin collectors', () => {
     });
 
     it('tags an empty release state as none', async () => {
-      client.overrideUnchecked('/updater/status', { MediaContainer: { canInstall: false, checkedAt: 1795602000, Release: [{ version: '1.42.3', state: '' }] } });
+      client.overrideUnchecked('/updater/status', {
+        MediaContainer: { canInstall: false, checkedAt: 1795602000, Release: [{ version: '1.42.3', state: '' }] },
+      });
 
       expect(ofType(await plugin.collect(), 'Updater')[0].tags.state).toBe('none');
     });

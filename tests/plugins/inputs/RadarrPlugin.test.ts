@@ -95,8 +95,7 @@ describe('RadarrPlugin', () => {
       await plugin.initialize(testConfig);
     });
 
-    const queuePoints = async (): Promise<Awaited<ReturnType<RadarrPlugin['collect']>>> =>
-      (await plugin.collect()).filter((p) => p.tags.type === 'Queue');
+    const queuePoints = async (): Promise<Awaited<ReturnType<RadarrPlugin['collect']>>> => (await plugin.collect()).filter((p) => p.tags.type === 'Queue');
 
     it('enriches queue points with download state', async () => {
       vi.useFakeTimers({ toFake: ['Date'] });
@@ -222,8 +221,14 @@ describe('RadarrPlugin', () => {
         collections: 2,
       });
       expect(points.filter((p) => p.tags.type === 'Collection').map((p) => [p.tags, p.fields])).toEqual([
-        [{ type: 'Collection', server: 1, collectionId: 726871, name: 'Dune Collection' }, { monitored: 1, movies: 3, movies_in_library: 2, missing: 1 }],
-        [{ type: 'Collection', server: 1, collectionId: 1000001, name: 'Heat Collection' }, { monitored: 0, movies: 1, movies_in_library: 1, missing: 0 }],
+        [
+          { type: 'Collection', server: 1, collectionId: 726871, name: 'Dune Collection' },
+          { monitored: 1, movies: 3, movies_in_library: 2, missing: 1 },
+        ],
+        [
+          { type: 'Collection', server: 1, collectionId: 1000001, name: 'Heat Collection' },
+          { monitored: 0, movies: 1, movies_in_library: 1, missing: 0 },
+        ],
       ]);
     });
 

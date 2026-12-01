@@ -139,7 +139,9 @@ describe('seedDemo', { timeout: 60_000 }, () => {
 
   it('runs every collector without error outside the Readarr outage', async () => {
     const { points } = await seedOnce();
-    const failing = points.filter((p) => p.measurement === 'Varken' && p.tags.type === 'Collector' && p.tags.plugin !== 'Readarr' && Number(p.fields.errors) > 0);
+    const failing = points.filter(
+      (p) => p.measurement === 'Varken' && p.tags.type === 'Collector' && p.tags.plugin !== 'Readarr' && Number(p.fields.errors) > 0,
+    );
 
     expect(failing.map((p) => p.tags.collector)).toEqual([]);
   });

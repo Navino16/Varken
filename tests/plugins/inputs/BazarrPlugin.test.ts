@@ -132,11 +132,7 @@ describe('BazarrPlugin', () => {
     it('should collect wanted episode subtitles', async () => {
       const points = ofKind(await plugin.collect(), 'Wanted', 'episode');
 
-      expect(points.map((p) => p.tags.name)).toEqual([
-        'Severance - 1x1 - English',
-        'Severance - 2x3 - English',
-        'Severance - 2x3 - French',
-      ]);
+      expect(points.map((p) => p.tags.name)).toEqual(['Severance - 1x1 - English', 'Severance - 2x3 - English', 'Severance - 2x3 - French']);
       expect(points[0].tags).toMatchObject({ sonarrSeriesId: 10, sonarrEpisodeId: 101, episodeNumber: '1x1' });
     });
 

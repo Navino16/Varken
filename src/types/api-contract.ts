@@ -28,13 +28,9 @@ type ParameterOption<Operation, Key extends 'query' | 'path' | 'header'> =
 
 type RequiredKeys<T> = { [K in keyof T]-?: object extends Pick<T, K> ? never : K }[keyof T];
 
-export type ApiOptions<Operation> = ParameterOption<Operation, 'query'> &
-  ParameterOption<Operation, 'path'> &
-  ParameterOption<Operation, 'header'>;
+export type ApiOptions<Operation> = ParameterOption<Operation, 'query'> & ParameterOption<Operation, 'path'> & ParameterOption<Operation, 'header'>;
 
-type ApiArgs<Operation> = [RequiredKeys<ApiOptions<Operation>>] extends [never]
-  ? [options?: ApiOptions<Operation>]
-  : [options: ApiOptions<Operation>];
+type ApiArgs<Operation> = [RequiredKeys<ApiOptions<Operation>>] extends [never] ? [options?: ApiOptions<Operation>] : [options: ApiOptions<Operation>];
 
 /** Spec paths that declare a GET operation. */
 export type GetPath<Paths> = {
@@ -43,12 +39,7 @@ export type GetPath<Paths> = {
   string;
 
 /** `application/json` body of the 200 response of `Paths[P][M]`, `never` when the spec declares none. */
-export type JsonResponse<Paths, P extends keyof Paths, M extends string = 'get'> = Paths[P] extends Record<
-  M,
-  infer Operation
->
-  ? JsonBody<Operation>
-  : never;
+export type JsonResponse<Paths, P extends keyof Paths, M extends string = 'get'> = Paths[P] extends Record<M, infer Operation> ? JsonBody<Operation> : never;
 
 /** GET paths whose response is a `{ records, totalRecords }` page (Servarr paging). */
 export type PagedPath<Paths> = {
@@ -59,10 +50,7 @@ type PageRecord<Page> = Page extends { records?: (infer R)[] | null } ? R : neve
 
 export interface ApiClient<Paths> {
   get<P extends GetPath<Paths>>(path: P, ...args: ApiArgs<GetOperation<Paths, P>>): Promise<JsonResponse<Paths, P>>;
-  getAllPages<P extends PagedPath<Paths>>(
-    path: P,
-    ...args: ApiArgs<GetOperation<Paths, P>>
-  ): Promise<PageRecord<JsonResponse<Paths, P>>[]>;
+  getAllPages<P extends PagedPath<Paths>>(path: P, ...args: ApiArgs<GetOperation<Paths, P>>): Promise<PageRecord<JsonResponse<Paths, P>>[]>;
 }
 
 export interface ApiCallOptions {

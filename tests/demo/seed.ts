@@ -149,7 +149,10 @@ export async function seedDemo(options: SeedOptions): Promise<SeedSummary> {
     vi.setSystemTime(start);
     await startPlugins(end, plugins, clients);
     const schedules: DemoSchedule[] = plugins.flatMap((plugin) =>
-      plugin.getSchedules().filter((schedule) => schedule.enabled).map((schedule) => ({ schedule, consecutiveErrors: 0 }))
+      plugin
+        .getSchedules()
+        .filter((schedule) => schedule.enabled)
+        .map((schedule) => ({ schedule, consecutiveErrors: 0 })),
     );
     const selfMetrics = new SelfMetrics(packageJson.version, new Date(start));
     let lastSnapshot = start;

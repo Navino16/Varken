@@ -17,7 +17,7 @@ export interface TranscodeLike {
 export function sourceAudioCodec(
   streams: readonly StreamLike[] | null | undefined,
   audioStreamIndex: number | null | undefined,
-  transcode?: TranscodeLike | null
+  transcode?: TranscodeLike | null,
 ): string {
   const audio = (streams ?? []).filter((s) => s.Type === 'Audio');
   const played = audio.find((s) => s.Index === audioStreamIndex) ?? audio[0];

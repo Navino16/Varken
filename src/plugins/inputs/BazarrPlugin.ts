@@ -94,15 +94,11 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.wanted.enabled) {
-      schedules.push(
-        this.createSchedule('wanted', this.config.wanted.intervalSeconds, true, this.collectWanted)
-      );
+      schedules.push(this.createSchedule('wanted', this.config.wanted.intervalSeconds, true, this.collectWanted));
     }
 
     if (this.config.history.enabled) {
-      schedules.push(
-        this.createSchedule('history', this.config.history.intervalSeconds, true, this.collectHistory)
-      );
+      schedules.push(this.createSchedule('history', this.config.history.intervalSeconds, true, this.collectHistory));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -157,8 +153,8 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
               },
               {
                 hash: hashId,
-              }
-            )
+              },
+            ),
           );
         }
       }
@@ -170,9 +166,7 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
         for (const subtitle of episode.missing_subtitles) {
           const { language, languageCode } = this.languageTags(subtitle);
           const name = `${episode.seriesTitle} - ${episode.episode_number} - ${language}`;
-          const hashId = this.hashit(
-            `${this.config.id}${episode.sonarrEpisodeId}${languageCode}`
-          );
+          const hashId = this.hashit(`${this.config.id}${episode.sonarrEpisodeId}${languageCode}`);
 
           points.push(
             this.createDataPoint(
@@ -195,13 +189,17 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
               },
               {
                 hash: hashId,
-              }
-            )
+              },
+            ),
           );
         }
       }
 
-      points.push(...this.createPoints([{ tags: { type: 'WantedTotal' }, fields: pickNumbers({ movies: movieTotal, episodes: episodeTotal }, { movies: 'movies', episodes: 'episodes' }) }]));
+      points.push(
+        ...this.createPoints([
+          { tags: { type: 'WantedTotal' }, fields: pickNumbers({ movies: movieTotal, episodes: episodeTotal }, { movies: 'movies', episodes: 'episodes' }) },
+        ]),
+      );
       this.logger.info(`Collected ${points.length} wanted subtitles from Bazarr`);
       return points;
     });
@@ -219,17 +217,27 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
           'movie',
           movieCursor,
           async (start) => (await this.bazarr.get('/movies/history', { query: { start, length: HISTORY_PAGE_SIZE } })).data,
-          (item: MovieHistoryItem) => item.radarrId
+          (item: MovieHistoryItem) => item.radarrId,
         ),
         this.historySince(
           'episode',
           episodeCursor,
           async (start) => (await this.bazarr.get('/episodes/history', { query: { start, length: HISTORY_PAGE_SIZE } })).data,
-          (item: EpisodeHistoryItem) => item.sonarrEpisodeId
+          (item: EpisodeHistoryItem) => item.sonarrEpisodeId,
         ),
       ]);
-      const freshMovies = await this.takeNewEvents('movie_history', movies, (e) => e.time, (e) => e.id);
-      const freshEpisodes = await this.takeNewEvents('episode_history', episodes, (e) => e.time, (e) => e.id);
+      const freshMovies = await this.takeNewEvents(
+        'movie_history',
+        movies,
+        (e) => e.time,
+        (e) => e.id,
+      );
+      const freshEpisodes = await this.takeNewEvents(
+        'episode_history',
+        episodes,
+        (e) => e.time,
+        (e) => e.id,
+      );
 
       const points = [
         ...freshMovies.map(({ item, time, id }) => {
@@ -266,7 +274,7 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
     kind: string,
     cursor: Date,
     page: (start: number) => Promise<T[]>,
-    itemId: (item: T) => number
+    itemId: (item: T) => number,
   ): Promise<HistoryEvent<T>[]> {
     const events = new Map<string, HistoryEvent<T>>();
     let unparsable = 0;
@@ -290,7 +298,7 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
       }
       if (index === HISTORY_MAX_PAGES - 1) {
         this.logger.info(
-          `Read the last ${HISTORY_MAX_PAGES * HISTORY_PAGE_SIZE} Bazarr ${kind} history events: older ones since the previous poll are not written`
+          `Read the last ${HISTORY_MAX_PAGES * HISTORY_PAGE_SIZE} Bazarr ${kind} history events: older ones since the previous poll are not written`,
         );
       }
     }
@@ -308,12 +316,7 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
     this.logger.debug(`Skipped ${count} Bazarr ${kind} history events with an unparsable date`);
   }
 
-  private historyPoint(
-    item: MovieHistoryItem | EpisodeHistoryItem,
-    time: number,
-    id: string,
-    tags: Record<string, string | number>
-  ): DataPoint {
+  private historyPoint(item: MovieHistoryItem | EpisodeHistoryItem, time: number, id: string, tags: Record<string, string | number>): DataPoint {
     const { language, languageCode } = this.languageTags(item.language);
     const hash = this.hashit(`${this.config.id}${id}`);
     return this.createDataPoint(
@@ -337,7 +340,7 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
         dont_matches: item.dont_matches.length,
       },
       eventTimestamp(time, Number.parseInt(hash.slice(0, 8), 16)),
-      SCORE_FLOAT_FIELDS
+      SCORE_FLOAT_FIELDS,
     );
   }
 
@@ -487,7 +490,7 @@ export class BazarrPlugin extends BaseInputPlugin<BazarrConfig> {
             sonarr_version: info.sonarr_version || 'unknown',
             radarr_version: info.radarr_version || 'unknown',
           },
-          fields
+          fields,
         ),
       ];
     });

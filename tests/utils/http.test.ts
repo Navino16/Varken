@@ -532,9 +532,7 @@ describe('HTTP Utilities', () => {
 
   describe('serializeQuery', () => {
     it('serializes scalars', () => {
-      expect(serializeQuery({ page: 1, monitored: true, date: '2026-11-25T10:00:00Z' })).toBe(
-        'page=1&monitored=true&date=2026-11-25T10%3A00%3A00Z'
-      );
+      expect(serializeQuery({ page: 1, monitored: true, date: '2026-11-25T10:00:00Z' })).toBe('page=1&monitored=true&date=2026-11-25T10%3A00%3A00Z');
     });
 
     it('repeats array values', () => {

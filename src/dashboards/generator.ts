@@ -1,5 +1,15 @@
 import type { VarkenConfig } from '../config/schemas/config.schema.js';
-import { type BandSpec, type DashboardSpec, type OutputKey, type PanelSpec, type PanelTemplate, type PlexPairing, type ResolvedSource, TABLE_SHAPES, type Variant } from './model.js';
+import {
+  type BandSpec,
+  type DashboardSpec,
+  type OutputKey,
+  type PanelSpec,
+  type PanelTemplate,
+  type PlexPairing,
+  type ResolvedSource,
+  TABLE_SHAPES,
+  type Variant,
+} from './model.js';
 import { DETAILED } from './detailed.js';
 import { OVERVIEW } from './overview.js';
 import { MEASUREMENTS, resolveSources, type SourceContext } from './sources.js';
@@ -199,7 +209,14 @@ export function generateDashboard(options: GenerateOptions): GrafanaDashboard {
       panels.push(row, ...placed);
     }
   }
-  const panelTypes = [...new Set(panels.flatMap((panel) => [panel, ...((panel.panels as GrafanaPanel[] | undefined) ?? [])]).map((panel) => panel.type).filter((type) => type !== 'row'))].sort();
+  const panelTypes = [
+    ...new Set(
+      panels
+        .flatMap((panel) => [panel, ...((panel.panels as GrafanaPanel[] | undefined) ?? [])])
+        .map((panel) => panel.type)
+        .filter((type) => type !== 'row'),
+    ),
+  ].sort();
   return {
     __inputs: [
       {

@@ -78,14 +78,7 @@ export class ProwlarrPlugin extends BaseInputPlugin<ProwlarrConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.indexerStats.enabled) {
-      schedules.push(
-        this.createSchedule(
-          'indexerStats',
-          this.config.indexerStats.intervalSeconds,
-          true,
-          this.collectIndexerStats
-        )
-      );
+      schedules.push(this.createSchedule('indexerStats', this.config.indexerStats.intervalSeconds, true, this.collectIndexerStats));
     }
 
     if (this.config.status.enabled) {
@@ -182,7 +175,7 @@ export class ProwlarrPlugin extends BaseInputPlugin<ProwlarrConfig> {
         numberOfFailedGrabs: stat.numberOfFailedGrabs ?? 0,
         numberOfFailedRssQueries: stat.numberOfFailedRssQueries ?? 0,
         numberOfFailedAuthQueries: stat.numberOfFailedAuthQueries ?? 0,
-      }
+      },
     );
   }
 
@@ -208,7 +201,7 @@ export class ProwlarrPlugin extends BaseInputPlugin<ProwlarrConfig> {
             ...(disabled ? { disabled_for_seconds: Math.ceil((disabledTill - now.getTime()) / 1000) } : {}),
             ...pickNumbers(
               { recent: ageOf(status.mostRecentFailure), initial: ageOf(status.initialFailure) },
-              { recent: 'most_recent_failure_age_seconds', initial: 'initial_failure_age_seconds' }
+              { recent: 'most_recent_failure_age_seconds', initial: 'initial_failure_age_seconds' },
             ),
           },
         };
@@ -227,7 +220,12 @@ export class ProwlarrPlugin extends BaseInputPlugin<ProwlarrConfig> {
     return this.safeFetch('collect Prowlarr history', async () => {
       const date = (await this.eventCursor('history')).toISOString();
       const records = await this.prowlarr.get('/api/v1/history/since', { query: { date, eventType: 'releaseGrabbed' } });
-      const fresh = await this.takeNewEvents('history', records, (r) => Date.parse(r.date ?? ''), (r) => String(r.id));
+      const fresh = await this.takeNewEvents(
+        'history',
+        records,
+        (r) => Date.parse(r.date ?? ''),
+        (r) => String(r.id),
+      );
       return this.createPoints(
         fresh.map((r) => {
           const data = r.data ?? {};
@@ -244,7 +242,7 @@ export class ProwlarrPlugin extends BaseInputPlugin<ProwlarrConfig> {
             fields: { hash: this.hashit(`${this.config.id}${r.id}`), ...(Number.isFinite(elapsed) ? { elapsed_ms: elapsed } : {}) },
             timestamp: eventTimestamp(Date.parse(r.date ?? ''), r.id),
           };
-        })
+        }),
       );
     });
   }

@@ -65,10 +65,7 @@ export function formatHelpfulError(error: unknown, context: ErrorContext = {}): 
   return explainError(error, context).format();
 }
 
-function buildParts(
-  error: unknown,
-  context: ErrorContext
-): { message: string; hint: string | null; detail: string | null } {
+function buildParts(error: unknown, context: ErrorContext): { message: string; hint: string | null; detail: string | null } {
   const serviceLabel = context.service ?? 'the service';
   const urlLabel = context.url ?? 'the configured URL';
 
@@ -88,18 +85,14 @@ function buildParts(
  * stays usable under test mocks that replace the axios module wholesale.
  */
 function isAxiosLike(error: unknown): error is AxiosError {
-  return (
-    error !== null &&
-    typeof error === 'object' &&
-    (error as { isAxiosError?: unknown }).isAxiosError === true
-  );
+  return error !== null && typeof error === 'object' && (error as { isAxiosError?: unknown }).isAxiosError === true;
 }
 
 function explainAxiosError(
   error: AxiosError,
   context: ErrorContext,
   serviceLabel: string,
-  urlLabel: string
+  urlLabel: string,
 ): { message: string; hint: string | null; detail: string | null } {
   // Server responded with an error status
   if (error.response) {
@@ -115,9 +108,7 @@ function explainAxiosError(
     if (detail && /<html|<!doctype/i.test(detail)) {
       return {
         message: baseMessage,
-        hint:
-          `${serviceLabel} returned HTML instead of JSON. ` +
-          'Check the URL includes the correct API path (e.g. /api/v3) and that auth is configured.',
+        hint: `${serviceLabel} returned HTML instead of JSON. ` + 'Check the URL includes the correct API path (e.g. /api/v3) and that auth is configured.',
         detail: null,
       };
     }
@@ -133,27 +124,21 @@ function explainAxiosError(
     if (code === 'ECONNREFUSED') {
       return {
         message: `Connection refused by ${serviceLabel} at ${url}`,
-        hint:
-          `Verify that ${serviceLabel} is running and reachable on this URL, ` +
-          'and that no firewall is blocking the connection.',
+        hint: `Verify that ${serviceLabel} is running and reachable on this URL, ` + 'and that no firewall is blocking the connection.',
         detail: code,
       };
     }
     if (code === 'ETIMEDOUT' || code === 'ECONNABORTED') {
       return {
         message: `Request to ${serviceLabel} timed out`,
-        hint:
-          'Increase `global.httpTimeoutMs` in varken.yaml if the service is slow, ' +
-          'or verify network connectivity.',
+        hint: 'Increase `global.httpTimeoutMs` in varken.yaml if the service is slow, ' + 'or verify network connectivity.',
         detail: code ?? null,
       };
     }
     if (code === 'ENOTFOUND') {
       return {
         message: `Host not found for ${serviceLabel} (${url})`,
-        hint:
-          'Check the URL spelling, DNS resolution, and that the hostname is reachable ' +
-          'from the Varken container/process.',
+        hint: 'Check the URL spelling, DNS resolution, and that the hostname is reachable ' + 'from the Varken container/process.',
         detail: code,
       };
     }
@@ -180,12 +165,7 @@ function explainAxiosError(
 
 function hintForStatus(status: number, context: ErrorContext): string | null {
   if (status === 401 || status === 403) {
-    const authLabel =
-      context.authType === 'token'
-        ? 'token'
-        : context.authType === 'basic'
-          ? 'username/password'
-          : 'API key';
+    const authLabel = context.authType === 'token' ? 'token' : context.authType === 'basic' ? 'username/password' : 'API key';
     return `Check the ${authLabel} is correct and has the required permissions.`;
   }
   if (status === 404) {

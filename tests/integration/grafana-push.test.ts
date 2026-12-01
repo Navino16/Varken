@@ -4,7 +4,16 @@ import path from 'node:path';
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema.js';
 import { GrafanaPusher } from '../../src/dashboards/GrafanaPusher.js';
-import { createForeignDashboard, createServiceAccountToken, deleteDashboard, deleteFolder, ensureDatasource, GRAFANA, getDashboard, grafanaAddress } from './grafana.js';
+import {
+  createForeignDashboard,
+  createServiceAccountToken,
+  deleteDashboard,
+  deleteFolder,
+  ensureDatasource,
+  GRAFANA,
+  getDashboard,
+  grafanaAddress,
+} from './grafana.js';
 import { isServiceReachable, testOutputConfigs } from './setup.js';
 
 vi.mock('../../src/core/Logger.js', async () => {

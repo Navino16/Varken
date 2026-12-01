@@ -82,15 +82,11 @@ export class LidarrPlugin extends BaseInputPlugin<LidarrConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.queue.enabled) {
-      schedules.push(
-        this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue)
-      );
+      schedules.push(this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue));
     }
 
     if (this.config.missing.enabled) {
-      schedules.push(
-        this.createSchedule('missing', this.config.missing.intervalSeconds, true, this.collectMissing)
-      );
+      schedules.push(this.createSchedule('missing', this.config.missing.intervalSeconds, true, this.collectMissing));
     }
 
     if (this.config.status.enabled) {
@@ -163,8 +159,8 @@ export class LidarrPlugin extends BaseInputPlugin<LidarrConfig> {
             },
             { hash: hashId, ...enrichment.fields },
             undefined,
-            enrichment.floatFields
-          )
+            enrichment.floatFields,
+          ),
         );
       }
 
@@ -220,8 +216,8 @@ export class LidarrPlugin extends BaseInputPlugin<LidarrConfig> {
               }),
             },
             undefined,
-            ['percent_of_tracks']
-          )
+            ['percent_of_tracks'],
+          ),
         );
       }
 
@@ -263,9 +259,7 @@ export class LidarrPlugin extends BaseInputPlugin<LidarrConfig> {
         this.lidarr.get('/api/v1/wanted/cutoff', { query: wanted }),
         this.lidarr.get('/api/v1/blocklist', { query: { page: 1, pageSize: 1 } }),
       ]);
-      return this.createPoints([
-        totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords }),
-      ]);
+      return this.createPoints([totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords })]);
     });
   }
 
@@ -273,9 +267,14 @@ export class LidarrPlugin extends BaseInputPlugin<LidarrConfig> {
     return this.safeFetch('collect Lidarr history', async () => {
       const date = (await this.eventCursor('history')).toISOString();
       const records = await this.lidarr.get('/api/v1/history/since', { query: { date, includeArtist: false, includeAlbum: false, includeTrack: false } });
-      const fresh = await this.takeNewEvents('history', records, (r) => Date.parse(r.date ?? ''), (r) => String(r.id));
+      const fresh = await this.takeNewEvents(
+        'history',
+        records,
+        (r) => Date.parse(r.date ?? ''),
+        (r) => String(r.id),
+      );
       return this.createPoints(
-        fresh.flatMap((r) => historyPoint(r, { artistId: r.artistId ?? 0, albumId: r.albumId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? [])
+        fresh.flatMap((r) => historyPoint(r, { artistId: r.artistId ?? 0, albumId: r.albumId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? []),
       );
     });
   }

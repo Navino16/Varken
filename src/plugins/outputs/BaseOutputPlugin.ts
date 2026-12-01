@@ -15,9 +15,7 @@ export interface BaseOutputConfig {
  * Abstract base class for all output plugins.
  * Provides common functionality like logging and data formatting.
  */
-export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOutputConfig>
-  implements OutputPlugin<TConfig>
-{
+export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOutputConfig> implements OutputPlugin<TConfig> {
   protected config!: TConfig;
   protected logger = createLogger(this.constructor.name);
 
@@ -104,10 +102,7 @@ export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOu
   /**
    * Escape special characters in Line Protocol
    */
-  private escapeLineProtocol(
-    value: string,
-    type: 'measurement' | 'tag' | 'field'
-  ): string {
+  private escapeLineProtocol(value: string, type: 'measurement' | 'tag' | 'field'): string {
     let escaped = value;
 
     // Backslashes first (before other escapes add more backslashes)

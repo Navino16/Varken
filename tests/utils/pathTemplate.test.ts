@@ -11,8 +11,6 @@ describe('expandPathTemplate', () => {
   });
 
   it('throws when a placeholder has no value', () => {
-    expect(() => expandPathTemplate('/api/v1/movie/{movieId}', {})).toThrow(
-      'Missing path parameter "movieId" for /api/v1/movie/{movieId}'
-    );
+    expect(() => expandPathTemplate('/api/v1/movie/{movieId}', {})).toThrow('Missing path parameter "movieId" for /api/v1/movie/{movieId}');
   });
 });

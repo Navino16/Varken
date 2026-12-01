@@ -20,7 +20,7 @@ function enableAll(value: unknown): void {
 /** One instance (id 1) of every registered input plugin, every collector enabled, so new collectors join the demo. */
 export function demoInputs(): InputsConfig {
   const raw = Object.fromEntries(
-    [...getInputPluginRegistry().keys()].map((key) => [key, [{ id: 1, url: `http://${key}.demo:80`, apiKey: 'demo', token: 'demo' }]])
+    [...getInputPluginRegistry().keys()].map((key) => [key, [{ id: 1, url: `http://${key}.demo:80`, apiKey: 'demo', token: 'demo' }]]),
   );
   const inputs = InputsConfigSchema.parse(raw);
   enableAll(inputs);

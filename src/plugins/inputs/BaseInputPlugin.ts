@@ -11,13 +11,7 @@ import { expandPathTemplate } from '../../utils/pathTemplate.js';
 import { responseStatus, serializeQuery } from '../../utils/http.js';
 import { getEventStateStore, type EventMark } from '../../utils/EventStateStore.js';
 import type { Bucket } from './utils/buckets.js';
-import type {
-  InputPlugin,
-  PluginMetadata,
-  DataPoint,
-  PointSpec,
-  ScheduleConfig,
-} from '../../types/plugin.types.js';
+import type { InputPlugin, PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
 
 /**
  * Base configuration interface for input plugins
@@ -58,9 +52,7 @@ export interface PaginatedResponse<T> {
  * Abstract base class for all input plugins.
  * Provides common functionality like HTTP client, logging, and data point creation.
  */
-export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInputConfig>
-  implements InputPlugin<TConfig>
-{
+export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInputConfig> implements InputPlugin<TConfig> {
   protected config!: TConfig;
   protected globalConfig: GlobalConfig = DEFAULT_GLOBAL_CONFIG;
   protected httpClient!: AxiosInstance;
@@ -155,10 +147,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
 
     // Handle SSL verification
     if (isHttps && !this.config.verifySsl) {
-      this.logger.warn(
-        `SSL verification disabled for ${baseURL}. ` +
-          'This exposes connections to MITM attacks. Do not use in production!'
-      );
+      this.logger.warn(`SSL verification disabled for ${baseURL}. ` + 'This exposes connections to MITM attacks. Do not use in production!');
       axiosConfig.httpsAgent = new https.Agent({
         rejectUnauthorized: false,
       });
@@ -208,9 +197,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
         const response = await this.httpClient.get<T>(path, headers ? { params, headers: headers as RawAxiosRequestHeaders } : { params });
         return response.data;
       } catch (error) {
-        this.logger.error(
-          `HTTP GET ${path} failed: ${formatHelpfulError(error, { service: this.metadata.name, url: path })}`
-        );
+        this.logger.error(`HTTP GET ${path} failed: ${formatHelpfulError(error, { service: this.metadata.name, url: path })}`);
         throw error;
       }
     }) as Promise<T>;
@@ -224,9 +211,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
       const response = await this.httpClient.post<T>(path, data);
       return response.data;
     } catch (error) {
-      this.logger.error(
-        `HTTP POST ${path} failed: ${formatHelpfulError(error, { service: this.metadata.name, url: path })}`
-      );
+      this.logger.error(`HTTP POST ${path} failed: ${formatHelpfulError(error, { service: this.metadata.name, url: path })}`);
       throw error;
     }
   }
@@ -256,8 +241,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
    */
   protected api<Paths>(basePath = ''): ApiClient<Paths> {
     return {
-      get: (path: string, options?: ApiCallOptions) =>
-        this.httpGet(basePath + expandPathTemplate(path, options?.path), options?.query, options?.header),
+      get: (path: string, options?: ApiCallOptions) => this.httpGet(basePath + expandPathTemplate(path, options?.path), options?.query, options?.header),
       getAllPages: (path: string, options?: ApiCallOptions) =>
         this.fetchAllPages(basePath + expandPathTemplate(path, options?.path), options?.query, options?.header),
     } as unknown as ApiClient<Paths>;
@@ -267,11 +251,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
    * Fetch all pages from a paginated API endpoint.
    * Includes safety limit to prevent memory issues with large datasets.
    */
-  protected async fetchAllPages<T>(
-    endpoint: string,
-    params: Record<string, unknown> = {},
-    headers?: Record<string, unknown>
-  ): Promise<T[]> {
+  protected async fetchAllPages<T>(endpoint: string, params: Record<string, unknown> = {}, headers?: Record<string, unknown>): Promise<T[]> {
     const allRecords: T[] = [];
     let page = 1;
     let totalRecords = 0;
@@ -279,21 +259,14 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
     const maxRecords = this.globalConfig.maxPaginationRecords;
 
     do {
-      const response = await this.httpGet<PaginatedResponse<T>>(
-        endpoint,
-        { ...params, pageSize, page },
-        headers
-      );
+      const response = await this.httpGet<PaginatedResponse<T>>(endpoint, { ...params, pageSize, page }, headers);
 
       totalRecords = response.totalRecords ?? 0;
       allRecords.push(...(response.records ?? []));
       page++;
 
       if (allRecords.length >= maxRecords) {
-        this.logger.warn(
-          `Reached max pagination limit (${maxRecords}). ` +
-          `Total records: ${totalRecords}. Some data may be missing.`
-        );
+        this.logger.warn(`Reached max pagination limit (${maxRecords}). ` + `Total records: ${totalRecords}. Some data may be missing.`);
         break;
       }
     } while (allRecords.length < totalRecords);
@@ -309,7 +282,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
     tags: Record<string, string | number>,
     fields: Record<string, string | number | boolean>,
     timestamp?: Date,
-    floatFields?: readonly string[]
+    floatFields?: readonly string[],
   ): DataPoint {
     return {
       measurement,
@@ -323,7 +296,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
   /** Points under the plugin measurement, tagged with this instance's `server` id. */
   protected createPoints(specs: readonly PointSpec[]): DataPoint[] {
     return specs.map((spec) =>
-      this.createDataPoint(this.metadata.name, { ...spec.tags, server: this.config.id }, spec.fields, spec.timestamp, spec.floatFields)
+      this.createDataPoint(this.metadata.name, { ...spec.tags, server: this.config.id }, spec.fields, spec.timestamp, spec.floatFields),
     );
   }
 
@@ -344,12 +317,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
    * Events newer than the collector's high-water mark; advances and persists the mark.
    * Events at exactly the mark time are told apart by id, since `since` endpoints are inclusive.
    */
-  protected async takeNewEvents<T>(
-    collector: string,
-    events: readonly T[],
-    timeOf: (e: T) => number,
-    idOf: (e: T) => string
-  ): Promise<T[]> {
+  protected async takeNewEvents<T>(collector: string, events: readonly T[], timeOf: (e: T) => number, idOf: (e: T) => string): Promise<T[]> {
     const store = getEventStateStore();
     const key = this.eventKey(collector);
     const stored = await store.get(key);
@@ -422,12 +390,7 @@ export abstract class BaseInputPlugin<TConfig extends BaseInputConfig = BaseInpu
   /**
    * Helper to create a schedule config
    */
-  protected createSchedule(
-    name: string,
-    intervalSeconds: number,
-    enabled: boolean,
-    collector: () => Promise<DataPoint[]>
-  ): ScheduleConfig {
+  protected createSchedule(name: string, intervalSeconds: number, enabled: boolean, collector: () => Promise<DataPoint[]>): ScheduleConfig {
     return {
       name: `${this.metadata.name}_${this.config.id}_${name}`,
       intervalSeconds,

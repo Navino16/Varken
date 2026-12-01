@@ -58,7 +58,10 @@ function select(query: Query, source: ResolvedSource): { text: string; table: bo
       // Runs are an interval plus their duration apart: the grace keeps the table from blanking between two runs,
       // at the cost of a row shown twice for one run when a grouped tag changes.
       const window = interval + Math.min(interval, 60);
-      return { text: `SELECT ${fields.map((f) => `last(${identifier(f.name)}) AS ${alias(f)}`).join(', ')} ${from} AND time > now() - ${window}s${byTags}`, table: true };
+      return {
+        text: `SELECT ${fields.map((f) => `last(${identifier(f.name)}) AS ${alias(f)}`).join(', ')} ${from} AND time > now() - ${window}s${byTags}`,
+        table: true,
+      };
     }
     case 'eventTable': {
       const columns = [...fields.map((f) => `${identifier(f.name)} AS ${alias(f)}`), ...tags].join(', ');
@@ -66,7 +69,10 @@ function select(query: Query, source: ResolvedSource): { text: string; table: bo
     }
     case 'proportion':
       // Snapshot counts times the interval: stream-seconds, so sources collecting at different rates weigh the same.
-      return { text: `SELECT ${fields.map((f) => `sum(${identifier(f.name)}) * ${interval} AS ${alias(f)}`).join(', ')} ${from} AND $timeFilter`, table: false };
+      return {
+        text: `SELECT ${fields.map((f) => `sum(${identifier(f.name)}) * ${interval} AS ${alias(f)}`).join(', ')} ${from} AND $timeFilter`,
+        table: false,
+      };
     case 'timeBuckets':
       throw new Error('InfluxQL cannot bucket by hour of day or weekday');
   }

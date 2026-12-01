@@ -16,8 +16,7 @@ vi.mock('../../src/core/Logger.js', () => {
 
 vi.mock('axios', () => ({ default: { create: vi.fn() } }));
 
-const PMS_IDENTIFIER = loadFixture<{ response: { data: { pms_identifier: string } } }>('tautulli/get-server-info').response.data
-  .pms_identifier;
+const PMS_IDENTIFIER = loadFixture<{ response: { data: { pms_identifier: string } } }>('tautulli/get-server-info').response.data.pms_identifier;
 
 const TAUTULLI_URL = 'http://tautulli.test:8181';
 const PLEX_1_URL = 'http://plex-1.test:32400';
@@ -59,7 +58,9 @@ describe('server identifiers', () => {
     const plugin = new PlexPlugin();
     await plugin.initialize(inputs({ plex: [plex2] }).plex?.[0] as never, global);
 
-    expect(await plugin.machineIdentifier()).toBe(loadFixture<{ MediaContainer: { machineIdentifier: string } }>('plex/identity').MediaContainer.machineIdentifier);
+    expect(await plugin.machineIdentifier()).toBe(
+      loadFixture<{ MediaContainer: { machineIdentifier: string } }>('plex/identity').MediaContainer.machineIdentifier,
+    );
   });
   it('rejects an empty Tautulli answer', async () => {
     const client = clients.get(TAUTULLI_URL) as ContractHttpClient;
@@ -108,7 +109,14 @@ describe('resolvePairedPlex', () => {
 
     const paired = await resolvePairedPlex({ inputs: inputs({ tautulli: [tautulli], plex: [plex1, plex2] }), global });
 
-    expect(paired).toEqual(new Map([[1, [1]], [2, [1]]]));
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Could not pair Tautulli with Plex (connect ECONNREFUSED); Tautulli takes priority over every Plex instance'));
+    expect(paired).toEqual(
+      new Map([
+        [1, [1]],
+        [2, [1]],
+      ]),
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('Could not pair Tautulli with Plex (connect ECONNREFUSED); Tautulli takes priority over every Plex instance'),
+    );
   });
 });

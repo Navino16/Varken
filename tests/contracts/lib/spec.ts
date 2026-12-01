@@ -111,7 +111,7 @@ function canonicalize(value: unknown): unknown {
     return Object.fromEntries(
       Object.keys(value)
         .sort()
-        .map((key) => [key, canonicalize((value as Record<string, unknown>)[key])])
+        .map((key) => [key, canonicalize((value as Record<string, unknown>)[key])]),
     );
   }
   return value;

@@ -10,7 +10,7 @@ const available = await isServiceReachable(endpoint.url, endpoint.port);
 if (!available) {
   console.warn(
     `[integration] InfluxDB 2.x not reachable at ${endpoint.url}:${endpoint.port} — ` +
-      'run `docker compose -f docker-compose.test.yaml --profile influxdb2 up -d` to enable.'
+      'run `docker compose -f docker-compose.test.yaml --profile influxdb2 up -d` to enable.',
   );
 }
 

@@ -62,7 +62,13 @@ describe('TautulliPlugin collectors', () => {
         response: {
           result: 'success',
           message: null,
-          data: { categories: days(last), series: [{ name: 'TV', data: [1, 2, 3, 4, 5, 6, 7] }, { name: 'Total', data: [1, 2, 3, 4, 5, 6, 7] }] },
+          data: {
+            categories: days(last),
+            series: [
+              { name: 'TV', data: [1, 2, 3, 4, 5, 6, 7] },
+              { name: 'Total', data: [1, 2, 3, 4, 5, 6, 7] },
+            ],
+          },
         },
       });
 
@@ -147,9 +153,7 @@ describe('TautulliPlugin collectors', () => {
       const points = await plugin.collect();
 
       expect(ofType(points, 'PlaysByStreamType').map((p) => p.fields)).toEqual([{ direct_play: 1, direct_stream: 0, transcode: 1 }]);
-      expect(ofType(points, 'ConcurrentStreams').map((p) => p.fields)).toEqual([
-        { direct_play: 1, direct_stream: 0, transcode: 1, max_concurrent_streams: 1 },
-      ]);
+      expect(ofType(points, 'ConcurrentStreams').map((p) => p.fields)).toEqual([{ direct_play: 1, direct_stream: 0, transcode: 1, max_concurrent_streams: 1 }]);
     });
 
     it('logs graph categories it cannot parse', async () => {
@@ -478,7 +482,16 @@ describe('TautulliPlugin collectors', () => {
 
     it('omits the size of libraries whose items have no known size', async () => {
       const shows = [
-        { section_id: 2, section_type: 'show', media_type: 'show', rating_key: '300', title: 'Severance', video_resolution: '', video_codec: '', file_size: '' },
+        {
+          section_id: 2,
+          section_type: 'show',
+          media_type: 'show',
+          rating_key: '300',
+          title: 'Severance',
+          video_resolution: '',
+          video_codec: '',
+          file_size: '',
+        },
         { section_id: 2, section_type: 'show', media_type: 'show', rating_key: '301', title: 'Andor', video_resolution: '', video_codec: '', file_size: '' },
       ];
       client.override(cmd('get_library_media_info'), (params) => (params?.section_id === '2' ? mediaInfo(NOW_S - 3600, shows) : mediaInfo(NOW_S - 3600)));
@@ -487,9 +500,11 @@ describe('TautulliPlugin collectors', () => {
 
       expect(tv.fields).toMatchObject({ media_items: 2 });
       expect(tv.fields).not.toHaveProperty('file_size');
-      expect(ofType(points, 'MediaInfo').filter((p) => p.tags.section_id === 2).map((p) => [p.tags.video_resolution, p.fields])).toEqual([
-        ['unknown', { items: 2 }],
-      ]);
+      expect(
+        ofType(points, 'MediaInfo')
+          .filter((p) => p.tags.section_id === 2)
+          .map((p) => [p.tags.video_resolution, p.fields]),
+      ).toEqual([['unknown', { items: 2 }]]);
     });
 
     it('refreshes a stale movie media info cache', async () => {

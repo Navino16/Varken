@@ -83,15 +83,11 @@ export class ReadarrPlugin extends BaseInputPlugin<ReadarrConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.queue.enabled) {
-      schedules.push(
-        this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue)
-      );
+      schedules.push(this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue));
     }
 
     if (this.config.missing.enabled) {
-      schedules.push(
-        this.createSchedule('missing', this.config.missing.intervalSeconds, true, this.collectMissing)
-      );
+      schedules.push(this.createSchedule('missing', this.config.missing.intervalSeconds, true, this.collectMissing));
     }
 
     if (this.config.status.enabled) {
@@ -165,8 +161,8 @@ export class ReadarrPlugin extends BaseInputPlugin<ReadarrConfig> {
             },
             { hash: hashId, ...enrichment.fields },
             undefined,
-            enrichment.floatFields
-          )
+            enrichment.floatFields,
+          ),
         );
       }
 
@@ -222,8 +218,8 @@ export class ReadarrPlugin extends BaseInputPlugin<ReadarrConfig> {
               }),
             },
             undefined,
-            ['percent_of_books']
-          )
+            ['percent_of_books'],
+          ),
         );
       }
 
@@ -265,9 +261,7 @@ export class ReadarrPlugin extends BaseInputPlugin<ReadarrConfig> {
         this.readarr.get('/api/v1/wanted/cutoff', { query: wanted }),
         this.readarr.get('/api/v1/blocklist', { query: { page: 1, pageSize: 1 } }),
       ]);
-      return this.createPoints([
-        totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords }),
-      ]);
+      return this.createPoints([totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords })]);
     });
   }
 
@@ -275,9 +269,14 @@ export class ReadarrPlugin extends BaseInputPlugin<ReadarrConfig> {
     return this.safeFetch('collect Readarr history', async () => {
       const date = (await this.eventCursor('history')).toISOString();
       const records = await this.readarr.get('/api/v1/history/since', { query: { date, includeAuthor: false, includeBook: false } });
-      const fresh = await this.takeNewEvents('history', records, (r) => Date.parse(r.date ?? ''), (r) => String(r.id));
+      const fresh = await this.takeNewEvents(
+        'history',
+        records,
+        (r) => Date.parse(r.date ?? ''),
+        (r) => String(r.id),
+      );
       return this.createPoints(
-        fresh.flatMap((r) => historyPoint(r, { authorId: r.authorId ?? 0, bookId: r.bookId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? [])
+        fresh.flatMap((r) => historyPoint(r, { authorId: r.authorId ?? 0, bookId: r.bookId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? []),
       );
     });
   }

@@ -33,7 +33,7 @@ export class SelfMetrics {
 
   constructor(
     private readonly version: string,
-    private readonly startedAt: Date = new Date()
+    private readonly startedAt: Date = new Date(),
   ) {}
 
   recordCollection(scheduler: string, durationSeconds: number, points: number, success: boolean): void {

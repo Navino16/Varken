@@ -16,9 +16,7 @@ const mockPost = vi.fn().mockResolvedValue({ status: 204 });
 const mockGet = vi.fn().mockResolvedValue({ status: 200 });
 
 vi.mock('../../../src/utils/http.js', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/utils/http')>(
-    '../../../src/utils/http.js'
-  );
+  const actual = await vi.importActual<typeof import('../../../src/utils/http')>('../../../src/utils/http.js');
   return {
     ...actual,
     createHttpClient: vi.fn(() => ({
@@ -58,9 +56,7 @@ describe('VictoriaMetricsPlugin', () => {
     });
 
     it('should initialize with SSL enabled', async () => {
-      await expect(
-        plugin.initialize({ ...testConfig, ssl: true, verifySsl: true })
-      ).resolves.toBeUndefined();
+      await expect(plugin.initialize({ ...testConfig, ssl: true, verifySsl: true })).resolves.toBeUndefined();
     });
   });
 
@@ -109,9 +105,7 @@ describe('VictoriaMetricsPlugin', () => {
 
     it('should propagate write errors', async () => {
       mockPost.mockRejectedValueOnce(new Error('connection refused'));
-      const points: DataPoint[] = [
-        { measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() },
-      ];
+      const points: DataPoint[] = [{ measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() }];
 
       await expect(plugin.write(points)).rejects.toThrow('connection refused');
     });

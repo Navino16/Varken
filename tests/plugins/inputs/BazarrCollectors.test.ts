@@ -128,7 +128,7 @@ describe('BazarrPlugin collectors', () => {
       await history();
       vi.setSystemTime(AFTER_LATER);
       client.override('/api/movies/history', (params) =>
-        Number(params?.start) === 0 ? { data: newer(100), total: 123 } : { data: [...newer(20, 100), ...movieHistory()], total: 123 }
+        Number(params?.start) === 0 ? { data: newer(100), total: 123 } : { data: [...newer(20, 100), ...movieHistory()], total: 123 },
       );
       client.get.mockClear();
 
@@ -152,7 +152,7 @@ describe('BazarrPlugin collectors', () => {
       expect(points).toHaveLength(1000);
       expect(queryOf(client, '/api/movies/history')).toHaveLength(10);
       expect((plugin as unknown as { logger: { info: Mock } }).logger.info).toHaveBeenCalledWith(
-        'Read the last 1000 Bazarr movie history events: older ones since the previous poll are not written'
+        'Read the last 1000 Bazarr movie history events: older ones since the previous poll are not written',
       );
     });
 
@@ -174,7 +174,7 @@ describe('BazarrPlugin collectors', () => {
       vi.setSystemTime(AFTER_LATER);
       const items = newer(100);
       client.override('/api/movies/history', (params) =>
-        Number(params?.start) === 0 ? { data: items, total: 102 } : { data: [items[99], ...movieHistory()], total: 102 }
+        Number(params?.start) === 0 ? { data: items, total: 102 } : { data: [items[99], ...movieHistory()], total: 102 },
       );
 
       const points = (await history()).filter((p) => p.tags.media_type === 'movie');
@@ -198,7 +198,7 @@ describe('BazarrPlugin collectors', () => {
 
       expect(points).toHaveLength(1);
       expect((plugin as unknown as { logger: { debug: Mock } }).logger.debug).toHaveBeenCalledWith(
-        'Skipped 1 Bazarr movie history events with an unparsable date'
+        'Skipped 1 Bazarr movie history events with an unparsable date',
       );
     });
 

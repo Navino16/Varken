@@ -136,7 +136,11 @@ describe('Overview', () => {
 
   it('drops the period band without a period source', () => {
     expect(overview(minimal).panels.some((p) => p.type === 'row' && p.title === 'Over the period')).toBe(false);
-    expect(overview(demoInputs()).panels.filter((p) => p.type === 'row').map((p) => p.title)).toEqual(['Now', 'Over the period']);
+    expect(
+      overview(demoInputs())
+        .panels.filter((p) => p.type === 'row')
+        .map((p) => p.title),
+    ).toEqual(['Now', 'Over the period']);
   });
 
   const spec = (key: string): (typeof OVERVIEW.bands)[number]['panels'][number] => {
@@ -172,7 +176,9 @@ describe('Overview', () => {
   describe.each(['influxdb2', 'victoriametrics', 'timescaledb', 'questdb'] as const)('on %s', (output) => {
     it('matches the full and minimal snapshots', async () => {
       await expect(`${JSON.stringify(overview(demoInputs(), [1], { output }), null, 2)}\n`).toMatchFileSnapshot(`__snapshots__/overview-${output}-full.json`);
-      await expect(`${JSON.stringify(overview(minimal, [], { selfMetrics: false, output }), null, 2)}\n`).toMatchFileSnapshot(`__snapshots__/overview-${output}-minimal.json`);
+      await expect(`${JSON.stringify(overview(minimal, [], { selfMetrics: false, output }), null, 2)}\n`).toMatchFileSnapshot(
+        `__snapshots__/overview-${output}-minimal.json`,
+      );
     });
 
     it('fills every line of the full dashboard', () => {
