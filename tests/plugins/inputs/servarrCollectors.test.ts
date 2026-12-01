@@ -4,12 +4,7 @@ import { SonarrPlugin } from '../../../src/plugins/inputs/SonarrPlugin.js';
 import { RadarrPlugin } from '../../../src/plugins/inputs/RadarrPlugin.js';
 import { LidarrPlugin } from '../../../src/plugins/inputs/LidarrPlugin.js';
 import { ReadarrPlugin } from '../../../src/plugins/inputs/ReadarrPlugin.js';
-import {
-  LidarrConfigSchema,
-  RadarrConfigSchema,
-  ReadarrConfigSchema,
-  SonarrConfigSchema,
-} from '../../../src/config/schemas/config.schema.js';
+import { LidarrConfigSchema, RadarrConfigSchema, ReadarrConfigSchema, SonarrConfigSchema } from '../../../src/config/schemas/config.schema.js';
 import type { DataPoint } from '../../../src/types/plugin.types.js';
 import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
 import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
@@ -23,10 +18,50 @@ vi.mock('axios', () => ({ default: { create: vi.fn() } }));
 
 /** Collectors whose behaviour is identical across Sonarr, Radarr, Lidarr and Readarr. */
 const services = [
-  { name: 'Sonarr', service: 'sonarr', prefix: '/api/v3', create: () => new SonarrPlugin(), schema: SonarrConfigSchema, totals: [42, 7, 2], historyIds: { seriesId: 10, episodeId: 101 }, imported: 'downloadFolderImported', historyQuery: { includeSeries: false, includeEpisode: false } },
-  { name: 'Radarr', service: 'radarr', prefix: '/api/v3', create: () => new RadarrPlugin(), schema: RadarrConfigSchema, totals: [12, 3, 1], historyIds: { movieId: 1 }, imported: 'downloadFolderImported', historyQuery: { includeMovie: false } },
-  { name: 'Lidarr', service: 'lidarr', prefix: '/api/v1', create: () => new LidarrPlugin(), schema: LidarrConfigSchema, totals: [3, 5, 6], historyIds: { artistId: 1, albumId: 1 }, imported: 'trackFileImported', historyQuery: { includeArtist: false, includeAlbum: false, includeTrack: false } },
-  { name: 'Readarr', service: 'readarr', prefix: '/api/v1', create: () => new ReadarrPlugin(), schema: ReadarrConfigSchema, totals: [3, 4, 8], historyIds: { authorId: 1, bookId: 1 }, imported: 'bookFileImported', historyQuery: { includeAuthor: false, includeBook: false } },
+  {
+    name: 'Sonarr',
+    service: 'sonarr',
+    prefix: '/api/v3',
+    create: () => new SonarrPlugin(),
+    schema: SonarrConfigSchema,
+    totals: [42, 7, 2],
+    historyIds: { seriesId: 10, episodeId: 101 },
+    imported: 'downloadFolderImported',
+    historyQuery: { includeSeries: false, includeEpisode: false },
+  },
+  {
+    name: 'Radarr',
+    service: 'radarr',
+    prefix: '/api/v3',
+    create: () => new RadarrPlugin(),
+    schema: RadarrConfigSchema,
+    totals: [12, 3, 1],
+    historyIds: { movieId: 1 },
+    imported: 'downloadFolderImported',
+    historyQuery: { includeMovie: false },
+  },
+  {
+    name: 'Lidarr',
+    service: 'lidarr',
+    prefix: '/api/v1',
+    create: () => new LidarrPlugin(),
+    schema: LidarrConfigSchema,
+    totals: [3, 5, 6],
+    historyIds: { artistId: 1, albumId: 1 },
+    imported: 'trackFileImported',
+    historyQuery: { includeArtist: false, includeAlbum: false, includeTrack: false },
+  },
+  {
+    name: 'Readarr',
+    service: 'readarr',
+    prefix: '/api/v1',
+    create: () => new ReadarrPlugin(),
+    schema: ReadarrConfigSchema,
+    totals: [3, 4, 8],
+    historyIds: { authorId: 1, bookId: 1 },
+    imported: 'bookFileImported',
+    historyQuery: { includeAuthor: false, includeBook: false },
+  },
 ] as const;
 
 type Service = (typeof services)[number];
@@ -39,9 +74,7 @@ describe.each(services)('$name shared Servarr collectors', (svc) => {
   let client: ContractHttpClient;
 
   const init = async (keys: Record<string, unknown>): Promise<void> => {
-    await (plugin.initialize as (config: unknown) => Promise<void>)(
-      svc.schema.parse({ id: 1, url: 'http://localhost:8989', apiKey: 'key', ...keys })
-    );
+    await (plugin.initialize as (config: unknown) => Promise<void>)(svc.schema.parse({ id: 1, url: 'http://localhost:8989', apiKey: 'key', ...keys }));
   };
   const ofType = (points: DataPoint[], type: string): DataPoint[] => points.filter((p) => p.tags.type === type);
 
@@ -87,10 +120,7 @@ describe.each(services)('$name shared Servarr collectors', (svc) => {
         has_unknown_warnings: 0,
       });
       expect(ofType(points, 'Task').map((p) => [p.tags.task, p.fields])).toEqual([
-        [
-          'RefreshMonitoredDownloads',
-          { interval_minutes: 1, last_execution_age_seconds: 60, last_duration_seconds: 0.25, next_execution_in_seconds: 30 },
-        ],
+        ['RefreshMonitoredDownloads', { interval_minutes: 1, last_execution_age_seconds: 60, last_duration_seconds: 0.25, next_execution_in_seconds: 30 }],
         ['RssSync', { interval_minutes: 15, last_execution_age_seconds: 3600, last_duration_seconds: 12.5, next_execution_in_seconds: -2700 }],
         ['Backup', { interval_minutes: 10080, last_duration_seconds: 0, next_execution_in_seconds: 43200 }],
       ]);
@@ -131,9 +161,7 @@ describe.each(services)('$name shared Servarr collectors', (svc) => {
     it('collects wanted and blocklist totals', async () => {
       const [missing, cutoffUnmet, blocklist] = svc.totals;
 
-      expect(ofType(await plugin.collect(), 'Totals')).toEqual([
-        expect.objectContaining({ fields: { missing, cutoff_unmet: cutoffUnmet, blocklist } }),
-      ]);
+      expect(ofType(await plugin.collect(), 'Totals')).toEqual([expect.objectContaining({ fields: { missing, cutoff_unmet: cutoffUnmet, blocklist } })]);
     });
 
     it('requests a single record per total', async () => {

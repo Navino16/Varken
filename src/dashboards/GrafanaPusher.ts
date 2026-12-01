@@ -45,7 +45,7 @@ export class GrafanaPusher implements DashboardPublisher {
     this.queue = this.queue.then(() =>
       this.run(config).catch((error: unknown) => {
         logger.warn(`Grafana push failed: ${formatHttpError(error)}`);
-      })
+      }),
     );
     return this.queue;
   }

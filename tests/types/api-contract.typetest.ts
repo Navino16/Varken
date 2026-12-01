@@ -39,7 +39,10 @@ interface ToyPaths {
   '/write-only': {
     parameters: { query?: never; header?: never; path?: never; cookie?: never };
     get?: never;
-    post: { parameters: { query?: never; header?: never; path?: never; cookie?: never }; responses: { 200: { headers: Record<string, unknown>; content?: never } } };
+    post: {
+      parameters: { query?: never; header?: never; path?: never; cookie?: never };
+      responses: { 200: { headers: Record<string, unknown>; content?: never } };
+    };
   };
 }
 

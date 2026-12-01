@@ -47,7 +47,7 @@ function data(query: Query, source: ResolvedSource): string {
     steps.push(
       'pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")',
       `filter(fn: (r) => ${numberFilters.map(numberFilter).join(' and ')})`,
-      'experimental.unpivot()'
+      'experimental.unpivot()',
     );
   }
   return `data = from(bucket: v.defaultBucket)${pipe(steps)}`;
@@ -89,7 +89,7 @@ function streams(query: Query, source: ResolvedSource, groupBy: string[], name: 
   const { fields } = source.spec;
   const defs = fields.map(
     (field, index) =>
-      `f${index} = data${pipe([`filter(fn: (r) => r._field == ${literal(field.name)})`, `group(columns: ${list(groupBy)})`, 'sort(columns: ["_time"])', ...aggregate(query, field, source.intervalSeconds), ...name(field)])}`
+      `f${index} = data${pipe([`filter(fn: (r) => r._field == ${literal(field.name)})`, `group(columns: ${list(groupBy)})`, 'sort(columns: ["_time"])', ...aggregate(query, field, source.intervalSeconds), ...name(field)])}`,
   );
   const tables = fields.length === 1 ? 'f0' : `union(tables: [${fields.map((_f, index) => `f${index}`).join(', ')}])`;
   return `${defs.join('\n')}\n${tables}`;
@@ -121,12 +121,18 @@ function table(query: Query, source: ResolvedSource): string {
   const back = mixed
     ? fields
         .filter((_field, index) => kinds[index] === 'number')
-        .map((field) => `map(fn: (r) => ({ r with ${literal(alias(field))}: if exists ${column(alias(field))} then float(v: ${column(alias(field))}) else debug.null(type: "float") }))`)
+        .map(
+          (field) =>
+            `map(fn: (r) => ({ r with ${literal(alias(field))}: if exists ${column(alias(field))} then float(v: ${column(alias(field))}) else debug.null(type: "float") }))`,
+        )
     : [];
   const columns = [...(events ? ['Time'] : []), ...tags, ...fields.map(alias)];
   const order = events ? ['rename(columns: {_time: "Time"})', 'sort(columns: ["Time"], desc: true)', `limit(n: ${query.limit})`] : [];
   // A tag missing from some points (written before it existed) would be missing from the pivot's row key.
-  const fill = tags.length > 0 ? [`map(fn: (r) => ({ r with ${tags.map((tag) => `${literal(tag)}: if exists ${column(tag)} then ${column(tag)} else ""`).join(', ')} }))`] : [];
+  const fill =
+    tags.length > 0
+      ? [`map(fn: (r) => ({ r with ${tags.map((tag) => `${literal(tag)}: if exists ${column(tag)} then ${column(tag)} else ""`).join(', ')} }))`]
+      : [];
   return `${body}${pipe([...fill, `group(columns: ${list([...tags, '_start'])})`, `pivot(rowKey: ${list(rowKey)}, columnKey: ["_field"], valueColumn: "_value")`, ...back, 'group()', ...order, `keep(columns: ${list(columns)})`])}`;
 }
 

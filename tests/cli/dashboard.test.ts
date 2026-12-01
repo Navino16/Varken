@@ -10,7 +10,7 @@ import { buildDashboards, type DashboardRequest } from '../../src/dashboards/del
 vi.mock('../../src/dashboards/delivery.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../src/dashboards/delivery.js')>()),
   buildDashboards: vi.fn(async (_config: unknown, requests: DashboardRequest[]) =>
-    requests.map((request) => ({ ...request, dashboard: { uid: `varken-${request.kind}-${request.output}` } }))
+    requests.map((request) => ({ ...request, dashboard: { uid: `varken-${request.kind}-${request.output}` } })),
   ),
 }));
 
@@ -67,9 +67,12 @@ describe('parseDashboardArgs', () => {
     expect(parseDashboardArgs(['--kind', 'all', '-h'])).toEqual({ kinds: ['overview', 'detailed'], help: true });
   });
 
-  it.each([[['--kind', 'weekly']], [['--output']], [['--output', 'mysql']], [['--verbose']], [['--out-dir']], [['--out-dir', '--kind']], [['--output', '-h']]])('rejects %j', (argv) => {
-    expect(() => parseDashboardArgs(argv)).toThrow(UsageError);
-  });
+  it.each([[['--kind', 'weekly']], [['--output']], [['--output', 'mysql']], [['--verbose']], [['--out-dir']], [['--out-dir', '--kind']], [['--output', '-h']]])(
+    'rejects %j',
+    (argv) => {
+      expect(() => parseDashboardArgs(argv)).toThrow(UsageError);
+    },
+  );
 });
 
 describe('runDashboardCommand', () => {
@@ -148,7 +151,7 @@ describe('runDashboardCommand defaults', () => {
     const folder = await fs.mkdtemp(path.join(os.tmpdir(), 'varken-cli-'));
     await fs.writeFile(
       path.join(folder, 'varken.yaml'),
-      'outputs:\n  influxdb1:\n    url: influx\ninputs:\n  sonarr:\n    - id: 1\n      url: http://sonarr.test\n      apiKey: key\n'
+      'outputs:\n  influxdb1:\n    url: influx\ninputs:\n  sonarr:\n    - id: 1\n      url: http://sonarr.test\n      apiKey: key\n',
     );
     const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);

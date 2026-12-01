@@ -224,9 +224,7 @@ describe('JellyfinPlugin', () => {
 
     it('reports the source audio codec while transcoding', async () => {
       const [alice] = sessions();
-      client.override('/Sessions', [
-        { ...alice, NowPlayingItem: { ...alice.NowPlayingItem, MediaStreams: [{ Type: 'Audio', Index: 1, Codec: 'eac3' }] } },
-      ]);
+      client.override('/Sessions', [{ ...alice, NowPlayingItem: { ...alice.NowPlayingItem, MediaStreams: [{ Type: 'Audio', Index: 1, Codec: 'eac3' }] } }]);
 
       const [point] = sessionPoints(await plugin.collect());
 
@@ -235,10 +233,7 @@ describe('JellyfinPlugin', () => {
 
     it('does not count a remux as a transcode', async () => {
       const [alice, bob] = sessions();
-      client.override('/Sessions', [
-        { ...alice, TranscodingInfo: { ...alice.TranscodingInfo, IsVideoDirect: true, IsAudioDirect: true } },
-        bob,
-      ]);
+      client.override('/Sessions', [{ ...alice, TranscodingInfo: { ...alice.TranscodingInfo, IsVideoDirect: true, IsAudioDirect: true } }, bob]);
 
       const summary = (await plugin.collect()).find((p) => p.tags.type === 'current_stream_stats');
 
@@ -417,7 +412,6 @@ describe('JellyfinPlugin', () => {
       expect(movie.fields.paused_seconds).toBe(72);
       expect(episode.fields).not.toHaveProperty('paused_seconds');
     });
-
   });
 
   describe('library details', () => {
@@ -428,7 +422,20 @@ describe('JellyfinPlugin', () => {
     it('counts music videos, programs and trailers', async () => {
       const counts = (await plugin.collect()).find((p) => p.tags.type === 'item_counts');
 
-      expect(counts?.fields).toEqual({ movies: 812, series: 96, episodes: 4370, artists: 214, albums: 487, songs: 6021, books: 15, box_sets: 38, total: 12093, music_videos: 12, programs: 3, trailers: 40 });
+      expect(counts?.fields).toEqual({
+        movies: 812,
+        series: 96,
+        episodes: 4370,
+        artists: 214,
+        albums: 487,
+        songs: 6021,
+        books: 15,
+        box_sets: 38,
+        total: 12093,
+        music_videos: 12,
+        programs: 3,
+        trailers: 40,
+      });
     });
 
     it('reports library refresh state', async () => {

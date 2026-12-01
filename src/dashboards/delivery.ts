@@ -26,7 +26,11 @@ export function configuredOutputs(config: Pick<VarkenConfig, 'outputs'>): Output
 }
 
 /** Generates the requested dashboards with one Tautulli/Plex pairing lookup, in the host time zone. */
-export async function buildDashboards(config: Pick<VarkenConfig, 'inputs' | 'global'>, requests: DashboardRequest[], version: string): Promise<BuiltDashboard[]> {
+export async function buildDashboards(
+  config: Pick<VarkenConfig, 'inputs' | 'global'>,
+  requests: DashboardRequest[],
+  version: string,
+): Promise<BuiltDashboard[]> {
   if (requests.length === 0) {
     return [];
   }

@@ -37,7 +37,7 @@ describe('flux', () => {
         '  |> group()',
         '  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")',
         '  |> rename(columns: {_time: "Time"})',
-      ].join('\n')
+      ].join('\n'),
     );
   });
 
@@ -95,7 +95,9 @@ describe('flux', () => {
   it('gives older points lacking a tag an empty one, since pivot needs every row key column', () => {
     const query = render({ shape: 'latestTable' }, { fields: [num('tv')], tags: ['day', 'rank'] });
 
-    expect(query).toContain('|> map(fn: (r) => ({ r with "day": if exists r["day"] then r["day"] else "", "rank": if exists r["rank"] then r["rank"] else "" }))\n  |> group(columns: ["day", "rank", "_start"])');
+    expect(query).toContain(
+      '|> map(fn: (r) => ({ r with "day": if exists r["day"] then r["day"] else "", "rank": if exists r["rank"] then r["rank"] else "" }))\n  |> group(columns: ["day", "rank", "_start"])',
+    );
   });
 
   it('caps the latest table grace at a minute', () => {
@@ -106,7 +108,9 @@ describe('flux', () => {
     const query = render({ shape: 'eventTable', limit: 10 }, { type: 'RecentlyAdded', fields: [str('title')], tags: ['library_name'] });
 
     expect(query).toContain('|> pivot(rowKey: ["_time", "library_name"], columnKey: ["_field"], valueColumn: "_value")');
-    expect(query).toContain('|> rename(columns: {_time: "Time"})\n  |> sort(columns: ["Time"], desc: true)\n  |> limit(n: 10)\n  |> keep(columns: ["Time", "library_name", "title"])');
+    expect(query).toContain(
+      '|> rename(columns: {_time: "Time"})\n  |> sort(columns: ["Time"], desc: true)\n  |> limit(n: 10)\n  |> keep(columns: ["Time", "library_name", "title"])',
+    );
   });
 
   it('keeps tables without tags on one row', () => {
@@ -124,29 +128,36 @@ describe('flux', () => {
   });
 
   it('filters on another field through a pivot', () => {
-    const query = render({ shape: 'latest', agg: 'last' }, {
-      plugin: 'varken',
-      type: 'Collector',
-      fields: [num('consecutive_errors')],
-      where: [{ key: 'circuit_state', kind: 'number', op: '>', value: 0 }],
-    }, null);
+    const query = render(
+      { shape: 'latest', agg: 'last' },
+      {
+        plugin: 'varken',
+        type: 'Collector',
+        fields: [num('consecutive_errors')],
+        where: [{ key: 'circuit_state', kind: 'number', op: '>', value: 0 }],
+      },
+      null,
+    );
 
     expect(query.startsWith('import "experimental"\n')).toBe(true);
     expect(query).toContain('(r._field == "consecutive_errors" or r._field == "circuit_state")');
     expect(query).toContain(
-      '  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")\n  |> filter(fn: (r) => exists r["circuit_state"] and float(v: r["circuit_state"]) > 0.0)\n  |> experimental.unpivot()'
+      '  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")\n  |> filter(fn: (r) => exists r["circuit_state"] and float(v: r["circuit_state"]) > 0.0)\n  |> experimental.unpivot()',
     );
     expect(query).not.toContain('r["server"]');
   });
 
   it('renders tag filters, keeping points without the tag on inequality', () => {
-    const query = render({ shape: 'latest', agg: 'count' }, {
-      where: [
-        { key: 'tracked_download_status', kind: 'tag', op: '!=', value: 'ok' },
-        { key: 'activity_type', kind: 'tag', op: '=', value: 'VideoPlayback' },
-        { key: 'throttled', kind: 'number', op: '=', value: 1.5 },
-      ],
-    });
+    const query = render(
+      { shape: 'latest', agg: 'count' },
+      {
+        where: [
+          { key: 'tracked_download_status', kind: 'tag', op: '!=', value: 'ok' },
+          { key: 'activity_type', kind: 'tag', op: '=', value: 'VideoPlayback' },
+          { key: 'throttled', kind: 'number', op: '=', value: 1.5 },
+        ],
+      },
+    );
 
     expect(query).toContain('(not exists r["tracked_download_status"] or r["tracked_download_status"] != "ok") and r["activity_type"] == "VideoPlayback"');
     expect(query).toContain('float(v: r["throttled"]) == 1.5)');
@@ -160,7 +171,9 @@ describe('flux', () => {
 
   it('keeps string series as strings and refuses to mix kinds in one series', () => {
     expect(render({ shape: 'latest', agg: 'last' }, { fields: [str('message')] })).not.toContain('toFloat');
-    expect(() => render({ shape: 'latest', agg: 'last' }, { fields: [str('message'), num('size')] })).toThrow('Flux cannot mix string and number series in one target');
+    expect(() => render({ shape: 'latest', agg: 'last' }, { fields: [str('message'), num('size')] })).toThrow(
+      'Flux cannot mix string and number series in one target',
+    );
   });
 
   it('is the InfluxDB 2 translator', () => {

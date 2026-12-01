@@ -119,8 +119,7 @@ describe('SonarrPlugin', () => {
       client.override('/api/v3/calendar', calendarBetween(calendar()));
     });
 
-    const ofType = async (type: string): Promise<DataPoint[]> =>
-      (await plugin.collect()).filter((p) => p.tags.type === type);
+    const ofType = async (type: string): Promise<DataPoint[]> => (await plugin.collect()).filter((p) => p.tags.type === type);
 
     it('enriches queue points with download state', async () => {
       const [point] = await ofType('Queue');

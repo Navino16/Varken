@@ -84,7 +84,12 @@ function seriesPanel(plugin: Plugin, point: PointSpec, key: string): PanelSpec {
     title: point.title,
     width: point.size?.[0] ?? 12,
     height: point.size?.[1] ?? 8,
-    variants: [{ query: { shape: 'timeSeries', agg: point.agg ?? 'mean', bucket: point.bucket ?? 'auto' }, sources: [source(plugin, point, { ...(tags ? { tags } : {}), legend })] }],
+    variants: [
+      {
+        query: { shape: 'timeSeries', agg: point.agg ?? 'mean', bucket: point.bucket ?? 'auto' },
+        sources: [source(plugin, point, { ...(tags ? { tags } : {}), legend })],
+      },
+    ],
     grafana: { ...withTransformations(point.grafana ?? template, names.transformations), ...(point.timeFrom ? { timeFrom: point.timeFrom } : {}) },
   };
 }
@@ -122,7 +127,11 @@ function tablePanel(plugin: Plugin, point: PointSpec, key: string): PanelSpec {
   const numbers = point.fields.filter((field) => field.kind === 'number');
   // VictoriaMetrics drops string fields: it still gets the numbers of the point.
   if (numbers.length > 0 && numbers.length < point.fields.length) {
-    variants.push({ query: { shape: 'latestTable' }, sources: [source(plugin, point, { ...tags, fields: numbers })], grafana: point.grafana ?? tableTemplate({ ...point, fields: numbers }) });
+    variants.push({
+      query: { shape: 'latestTable' },
+      sources: [source(plugin, point, { ...tags, fields: numbers })],
+      grafana: point.grafana ?? tableTemplate({ ...point, fields: numbers }),
+    });
   }
   return { key, title: point.title, width: point.size?.[0] ?? 24, height: point.size?.[1] ?? 8, variants, grafana: point.grafana ?? tableTemplate(point) };
 }
@@ -135,7 +144,12 @@ function eventPanels(plugin: Plugin, point: PointSpec, key: string): PanelSpec[]
       title: `${point.title} per day`,
       width: 12,
       height: 8,
-      variants: [{ query: { shape: 'timeSeries', agg: 'count', bucket: '1d' }, sources: [source(plugin, point, { fields: point.fields.slice(0, 1), tags: [by], legend: `{tag:${by}}` })] }],
+      variants: [
+        {
+          query: { shape: 'timeSeries', agg: 'count', bucket: '1d' },
+          sources: [source(plugin, point, { fields: point.fields.slice(0, 1), tags: [by], legend: `{tag:${by}}` })],
+        },
+      ],
       grafana: timeseries({ bars: true, stacked: true }),
     },
     {

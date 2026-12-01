@@ -30,9 +30,7 @@ class MockInputPlugin extends BaseInputPlugin<BaseInputConfig> {
   }
 
   getSchedules(): ScheduleConfig[] {
-    return [
-      this.createSchedule('mock', 1, true, this.collect),
-    ];
+    return [this.createSchedule('mock', 1, true, this.collect)];
   }
 
   // Override to avoid HTTP requests in tests
@@ -143,18 +141,14 @@ describe('PluginManager', () => {
       pluginManager.registerInputPlugin('sonarr', MockInputPlugin);
       // No output plugin registered
 
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No output plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No output plugins were initialized');
     });
 
     it('should throw if no input plugins initialized', async () => {
       pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
       // No input plugin registered
 
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No input plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No input plugins were initialized');
     });
 
     it('should warn but continue for unknown plugin types', async () => {
@@ -165,14 +159,16 @@ describe('PluginManager', () => {
         ...minimalConfig,
         inputs: {
           ...minimalConfig.inputs,
-          radarr: [{
-            id: 1,
-            url: 'http://localhost:7878',
-            apiKey: 'key',
-            verifySsl: false,
-            queue: { enabled: true, intervalSeconds: 30 },
-            missing: { enabled: false, intervalSeconds: 300 },
-          }],
+          radarr: [
+            {
+              id: 1,
+              url: 'http://localhost:7878',
+              apiKey: 'key',
+              verifySsl: false,
+              queue: { enabled: true, intervalSeconds: 30 },
+              missing: { enabled: false, intervalSeconds: 300 },
+            },
+          ],
         },
       };
 
@@ -303,9 +299,7 @@ describe('PluginManager', () => {
       pluginManager.registerInputPlugin('sonarr', MockInputPlugin);
       pluginManager.registerOutputPlugin('influxdb1', FailingOutputPlugin);
 
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No output plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No output plugins were initialized');
     });
 
     it('should continue startup if some output plugins fail but at least one succeeds', async () => {
@@ -336,9 +330,7 @@ describe('PluginManager', () => {
       pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
       pluginManager.registerOutputPlugin('influxdb2', FailingOutputPlugin);
 
-      await expect(
-        pluginManager.initializeFromConfig(configWithTwoOutputs)
-      ).resolves.toBeUndefined();
+      await expect(pluginManager.initializeFromConfig(configWithTwoOutputs)).resolves.toBeUndefined();
 
       expect(pluginManager.getStats().activeOutputPlugins).toBe(1);
     });
@@ -354,9 +346,7 @@ describe('PluginManager', () => {
       pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
 
       // Should throw because no input plugins were initialized
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No input plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No input plugins were initialized');
     });
 
     it('should handle write errors gracefully', async () => {
@@ -738,9 +728,7 @@ describe('PluginManager', () => {
     it('should not start disabled schedules', async () => {
       class DisabledSchedulePlugin extends MockInputPlugin {
         getSchedules(): ScheduleConfig[] {
-          return [
-            this.createSchedule('disabled', 1, false, this.collect),
-          ];
+          return [this.createSchedule('disabled', 1, false, this.collect)];
         }
       }
 
@@ -1352,9 +1340,7 @@ describe('PluginManager', () => {
       class LongIntervalPlugin extends MockInputPlugin {
         getSchedules(): ScheduleConfig[] {
           // 30 days in seconds = 2,592,000s → 2,592,000,000ms > 2^31-1
-          return [
-            this.createSchedule('libraries', 2_592_000, true, this.collect),
-          ];
+          return [this.createSchedule('libraries', 2_592_000, true, this.collect)];
         }
       }
 
@@ -1365,9 +1351,7 @@ describe('PluginManager', () => {
 
       // Find the setTimeout call with MAX_TIMEOUT_MS (chained timeout)
       const MAX_TIMEOUT_MS = 2_147_483_647;
-      const chainedCall = setTimeoutSpy.mock.calls.find(
-        (call) => call[1] === MAX_TIMEOUT_MS
-      );
+      const chainedCall = setTimeoutSpy.mock.calls.find((call) => call[1] === MAX_TIMEOUT_MS);
       expect(chainedCall).toBeDefined();
 
       setTimeoutSpy.mockRestore();
@@ -1382,9 +1366,7 @@ describe('PluginManager', () => {
       await pluginManager.startSchedulers();
 
       const MAX_TIMEOUT_MS = 2_147_483_647;
-      const chainedCall = setTimeoutSpy.mock.calls.find(
-        (call) => call[1] === MAX_TIMEOUT_MS
-      );
+      const chainedCall = setTimeoutSpy.mock.calls.find((call) => call[1] === MAX_TIMEOUT_MS);
       expect(chainedCall).toBeUndefined();
 
       setTimeoutSpy.mockRestore();
@@ -1446,9 +1428,7 @@ describe('PluginManager', () => {
       await pluginManager.initializeFromConfig(minimalConfig);
       pluginManager.setDryRun(true);
 
-      const output = Array.from(
-        (pluginManager as unknown as { outputPlugins: Map<string, MockOutputPlugin> }).outputPlugins.values()
-      )[0];
+      const output = Array.from((pluginManager as unknown as { outputPlugins: Map<string, MockOutputPlugin> }).outputPlugins.values())[0];
 
       const validPoint: DataPoint = {
         measurement: 'test',
@@ -1456,9 +1436,7 @@ describe('PluginManager', () => {
         fields: { v: 1 },
         timestamp: new Date(),
       };
-      await (
-        pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }
-      ).writeToOutputs([validPoint]);
+      await (pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }).writeToOutputs([validPoint]);
 
       expect(output.writtenPoints).toHaveLength(0);
     });
@@ -1554,14 +1532,10 @@ describe('PluginManager', () => {
         fields: { v: 1 },
         timestamp: new Date(),
       };
-      await (
-        pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }
-      ).writeToOutputs([validPoint]);
+      await (pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }).writeToOutputs([validPoint]);
 
       const output = await metrics.getMetrics();
-      expect(output).toMatch(
-        /varken_data_points_written_total\{[^}]*output="influxdb1"[^}]*status="success"[^}]*\} 1/
-      );
+      expect(output).toMatch(/varken_data_points_written_total\{[^}]*output="influxdb1"[^}]*status="success"[^}]*\} 1/);
     });
 
     it('should record active plugin gauges after initializeFromConfig', async () => {

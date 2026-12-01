@@ -42,7 +42,7 @@ export class InfluxDB1Plugin extends BaseOutputPlugin<InfluxDB1Config> {
     if (this.config.ssl && !this.config.verifySsl) {
       this.logger.warn(
         `SSL verification disabled for ${protocol}://${this.config.url}:${this.config.port}. ` +
-          'This exposes connections to MITM attacks. Do not use in production!'
+          'This exposes connections to MITM attacks. Do not use in production!',
       );
       options.options = {
         agent: new https.Agent({
@@ -56,9 +56,7 @@ export class InfluxDB1Plugin extends BaseOutputPlugin<InfluxDB1Config> {
     // Ensure database exists
     await this.ensureDatabase();
 
-    this.logger.info(
-      `Connected to InfluxDB 1.x at ${protocol}://${this.config.url}:${this.config.port}/${this.config.database}`
-    );
+    this.logger.info(`Connected to InfluxDB 1.x at ${protocol}://${this.config.url}:${this.config.port}/${this.config.database}`);
   }
 
   /**

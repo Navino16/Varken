@@ -175,9 +175,16 @@ describe('OverseerrPlugin collectors', () => {
   describe('totals', () => {
     beforeEach(async () => {
       await plugin.initialize(config({ totals: true }));
-      client.override('/api/v1/request', (params) => ({ pageInfo: { page: 1, pages: 1, results: { failed: 2, unavailable: 5, deleted: 1 }[String(params?.filter)] ?? 0 }, results: [] }));
+      client.override('/api/v1/request', (params) => ({
+        pageInfo: { page: 1, pages: 1, results: { failed: 2, unavailable: 5, deleted: 1 }[String(params?.filter)] ?? 0 },
+        results: [],
+      }));
       client.override('/api/v1/media', (params) => ({
-        pageInfo: { page: 1, pages: 1, results: { all: 118, available: 90, partial: 6, allavailable: 96, processing: 4, pending: 3, deleted: 2 }[String(params?.filter)] ?? 0 },
+        pageInfo: {
+          page: 1,
+          pages: 1,
+          results: { all: 118, available: 90, partial: 6, allavailable: 96, processing: 4, pending: 3, deleted: 2 }[String(params?.filter)] ?? 0,
+        },
         results: [],
       }));
     });

@@ -21,13 +21,19 @@ describe('servarrServerInfo', () => {
   });
 
   it('flags an installable release that is not installed', () => {
-    const updates = [{ installed: false, installable: true }, { installed: true, installable: false }];
+    const updates = [
+      { installed: false, installable: true },
+      { installed: true, installable: false },
+    ];
 
     expect(servarrServerInfo(status, updates, [], now).fields.update_available).toBe(1);
   });
 
   it('reports no update when only installed or older releases are listed', () => {
-    const updates = [{ installed: true, installable: false }, { installed: false, installable: false }];
+    const updates = [
+      { installed: true, installable: false },
+      { installed: false, installable: false },
+    ];
 
     expect(servarrServerInfo(status, updates, [], now).fields.update_available).toBe(0);
   });

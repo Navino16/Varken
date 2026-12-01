@@ -55,7 +55,10 @@ export function healthStat(): PanelTemplate {
     transformations: [
       { id: 'joinByField', options: { byField: 'Time', mode: 'outer' } },
       { id: 'calculateField', options: { mode: 'binary', binary: { left: 'collectors', operator: '-', right: 'collectors_open' }, alias: 'Healthy' } },
-      { id: 'organize', options: { excludeByName: { Time: true, collectors_open: true }, indexByName: { Healthy: 0, collectors: 1 }, renameByName: { collectors: 'Total' } } },
+      {
+        id: 'organize',
+        options: { excludeByName: { Time: true, collectors_open: true }, indexByName: { Healthy: 0, collectors: 1 }, renameByName: { collectors: 'Total' } },
+      },
     ],
   };
 }
@@ -184,14 +187,23 @@ export function geomap(): PanelTemplate {
 export function pie(): PanelTemplate {
   return {
     type: 'piechart',
-    options: { reduceOptions: { values: false, calcs: ['lastNotNull'], fields: '' }, pieType: 'pie', legend: { displayMode: 'list', placement: 'right', showLegend: true, values: ['percent'] } },
+    options: {
+      reduceOptions: { values: false, calcs: ['lastNotNull'], fields: '' },
+      pieType: 'pie',
+      legend: { displayMode: 'list', placement: 'right', showLegend: true, values: ['percent'] },
+    },
     fieldConfig: { defaults: { unit: 'none', color: { mode: 'palette-classic' } }, overrides: [] },
     transformations: [
       { id: 'reduce', options: { mode: 'seriesToRows', reducers: ['sum'] } },
       { id: 'groupBy', options: { fields: { Field: { operation: 'groupby', aggregations: [] }, Total: { operation: 'aggregate', aggregations: ['sum'] } } } },
       {
         id: 'rowsToFields',
-        options: { mappings: [{ fieldName: 'Field', handlerKey: 'field.name' }, { fieldName: 'Total (sum)', handlerKey: 'field.value' }] },
+        options: {
+          mappings: [
+            { fieldName: 'Field', handlerKey: 'field.name' },
+            { fieldName: 'Total (sum)', handlerKey: 'field.value' },
+          ],
+        },
       },
     ],
   };
@@ -201,7 +213,13 @@ export function pie(): PanelTemplate {
 export function categoryBars(xField: string): PanelTemplate {
   return {
     type: 'barchart',
-    options: { xField, stacking: 'normal', orientation: 'vertical', showValue: 'never', legend: { displayMode: 'list', placement: 'bottom', showLegend: true } },
+    options: {
+      xField,
+      stacking: 'normal',
+      orientation: 'vertical',
+      showValue: 'never',
+      legend: { displayMode: 'list', placement: 'bottom', showLegend: true },
+    },
     fieldConfig: { defaults: { color: { mode: 'palette-classic' } }, overrides: [] },
     transformations: [{ id: 'merge', options: {} }, { id: 'sortBy', options: { sort: [{ field: xField }] } }, organize()],
   };
@@ -213,7 +231,13 @@ export const hourBars = (): PanelTemplate => categoryBars('hour');
 export function fieldStats(): PanelTemplate {
   return {
     type: 'stat',
-    options: { reduceOptions: { values: false, calcs: ['lastNotNull'], fields: '' }, graphMode: 'none', colorMode: 'none', textMode: 'value_and_name', justifyMode: 'auto' },
+    options: {
+      reduceOptions: { values: false, calcs: ['lastNotNull'], fields: '' },
+      graphMode: 'none',
+      colorMode: 'none',
+      textMode: 'value_and_name',
+      justifyMode: 'auto',
+    },
     fieldConfig: { defaults: defaults({}), overrides: [] },
   };
 }

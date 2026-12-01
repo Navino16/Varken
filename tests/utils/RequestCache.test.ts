@@ -60,7 +60,7 @@ describe('RequestCache', () => {
         () =>
           new Promise<number>((r) => {
             resolve = r;
-          })
+          }),
       );
 
       const p1 = cache.getOrFetch('a', fetcher);
@@ -77,10 +77,7 @@ describe('RequestCache', () => {
       const cache = new RequestCache<number>({ ttlMs: 1000 });
       const fetcher = vi.fn(async (key: string) => (key === 'a' ? 1 : 2));
 
-      const [a, b] = await Promise.all([
-        cache.getOrFetch('a', () => fetcher('a')),
-        cache.getOrFetch('b', () => fetcher('b')),
-      ]);
+      const [a, b] = await Promise.all([cache.getOrFetch('a', () => fetcher('a')), cache.getOrFetch('b', () => fetcher('b'))]);
 
       expect(a).toBe(1);
       expect(b).toBe(2);
@@ -89,10 +86,7 @@ describe('RequestCache', () => {
 
     it('releases the in-flight slot when the fetcher throws', async () => {
       const cache = new RequestCache<number>({ ttlMs: 1000 });
-      const fetcher = vi
-        .fn()
-        .mockRejectedValueOnce(new Error('boom'))
-        .mockResolvedValue(9);
+      const fetcher = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue(9);
 
       await expect(cache.getOrFetch('a', fetcher)).rejects.toThrow('boom');
       // Second call must be able to retry (in-flight slot cleared)

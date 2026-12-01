@@ -50,17 +50,11 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
   }
 
   getSchedules(): ScheduleConfig[] {
-    return [
-      this.createSchedule('test_schedule', 30, true, this.collect),
-    ];
+    return [this.createSchedule('test_schedule', 30, true, this.collect)];
   }
 
   // Expose protected methods for testing
-  public testCreateDataPoint(
-    measurement: string,
-    tags: Record<string, string | number>,
-    fields: Record<string, string | number | boolean>
-  ): DataPoint {
+  public testCreateDataPoint(measurement: string, tags: Record<string, string | number>, fields: Record<string, string | number | boolean>): DataPoint {
     return this.createDataPoint(measurement, tags, fields);
   }
 
@@ -72,12 +66,7 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
     return this.createPoints(specs);
   }
 
-  public testCreateSchedule(
-    name: string,
-    intervalSeconds: number,
-    enabled: boolean,
-    collector: () => Promise<DataPoint[]>
-  ): ScheduleConfig {
+  public testCreateSchedule(name: string, intervalSeconds: number, enabled: boolean, collector: () => Promise<DataPoint[]>): ScheduleConfig {
     return this.createSchedule(name, intervalSeconds, enabled, collector);
   }
 
@@ -126,7 +115,12 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
   }
 
   public testTakeNewEvents(collector: string, events: readonly { id: number; date: string }[]): Promise<{ id: number; date: string }[]> {
-    return this.takeNewEvents(collector, events, (e) => Date.parse(e.date), (e) => String(e.id));
+    return this.takeNewEvents(
+      collector,
+      events,
+      (e) => Date.parse(e.date),
+      (e) => String(e.id),
+    );
   }
 }
 
@@ -169,7 +163,7 @@ describe('BaseInputPlugin', () => {
       await plugin.initialize(testConfig);
 
       expect(plugin.getHttpClient().getUri({ url: '/x', params: { mediaQuery: { type: 4, 'addedAt>>': '-7d' }, sort: ['a', 'b'] } })).toBe(
-        'http://localhost:8989/x?type=4&addedAt%3E%3E=-7d&sort=a&sort=b'
+        'http://localhost:8989/x?type=4&addedAt%3E%3E=-7d&sort=a&sort=b',
       );
     });
   });
@@ -177,11 +171,7 @@ describe('BaseInputPlugin', () => {
   describe('createDataPoint', () => {
     it('should create a data point with timestamp', async () => {
       await plugin.initialize(testConfig);
-      const point = plugin.testCreateDataPoint(
-        'test_measurement',
-        { tag1: 'value1' },
-        { field1: 42, field2: true }
-      );
+      const point = plugin.testCreateDataPoint('test_measurement', { tag1: 'value1' }, { field1: 42, field2: true });
 
       expect(point.measurement).toBe('test_measurement');
       expect(point.tags).toEqual({ tag1: 'value1' });
@@ -282,7 +272,12 @@ describe('BaseInputPlugin', () => {
     });
 
     describe('settled buckets', () => {
-      const day = (date: string): Bucket => ({ category: date, start: Date.parse(`${date}T00:00:00Z`), end: Date.parse(`${date}T00:00:00Z`) + 86_400_000, fields: { count: 1 } });
+      const day = (date: string): Bucket => ({
+        category: date,
+        start: Date.parse(`${date}T00:00:00Z`),
+        end: Date.parse(`${date}T00:00:00Z`) + 86_400_000,
+        fields: { count: 1 },
+      });
 
       it('returns buckets settled after startup once the day after their end has passed', async () => {
         const buckets = [day('2026-11-23'), day('2026-11-24'), day('2026-11-25')];
@@ -518,7 +513,10 @@ describe('BaseInputPlugin', () => {
 
     it('caches calls with different headers separately', async () => {
       await plugin.initialize(testConfig, { cacheTtlSeconds: 60 } as unknown as GlobalConfig);
-      const get = vi.fn().mockResolvedValueOnce({ data: { total: 3 } }).mockResolvedValueOnce({ data: { total: 0 } });
+      const get = vi
+        .fn()
+        .mockResolvedValueOnce({ data: { total: 3 } })
+        .mockResolvedValueOnce({ data: { total: 0 } });
       plugin.getHttpClient().get = get;
       const client = plugin.testApi();
 
@@ -563,7 +561,10 @@ describe('BaseInputPlugin', () => {
         page: 1,
         pageSize: 2,
         totalRecords: 3,
-        records: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }],
+        records: [
+          { id: 1, name: 'a' },
+          { id: 2, name: 'b' },
+        ],
       };
       const page2: PaginatedResponse<TestRecord> = {
         page: 2,
@@ -572,9 +573,7 @@ describe('BaseInputPlugin', () => {
         records: [{ id: 3, name: 'c' }],
       };
 
-      const getSpy = vi.fn()
-        .mockResolvedValueOnce({ data: page1 })
-        .mockResolvedValueOnce({ data: page2 });
+      const getSpy = vi.fn().mockResolvedValueOnce({ data: page1 }).mockResolvedValueOnce({ data: page2 });
       plugin.getHttpClient().get = getSpy;
 
       const results = await plugin.testFetchAllPages<TestRecord>('/api/test');
@@ -647,18 +646,22 @@ describe('BaseInputPlugin', () => {
         page: 1,
         pageSize: 2,
         totalRecords: 100,
-        records: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }],
+        records: [
+          { id: 1, name: 'a' },
+          { id: 2, name: 'b' },
+        ],
       };
       const page2: PaginatedResponse<TestRecord> = {
         page: 2,
         pageSize: 2,
         totalRecords: 100,
-        records: [{ id: 3, name: 'c' }, { id: 4, name: 'd' }],
+        records: [
+          { id: 3, name: 'c' },
+          { id: 4, name: 'd' },
+        ],
       };
 
-      const getSpy = vi.fn()
-        .mockResolvedValueOnce({ data: page1 })
-        .mockResolvedValueOnce({ data: page2 });
+      const getSpy = vi.fn().mockResolvedValueOnce({ data: page1 }).mockResolvedValueOnce({ data: page2 });
       plugin.getHttpClient().get = getSpy;
 
       const results = await plugin.testFetchAllPages<TestRecord>('/api/test');
@@ -695,28 +698,25 @@ describe('BaseInputPlugin', () => {
     });
 
     it('should throw on HTML response with <!doctype', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse('<!DOCTYPE html><html><body>Login</body></html>')))
-        .toThrow('Expected JSON but received HTML from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse('<!DOCTYPE html><html><body>Login</body></html>'))).toThrow(
+        'Expected JSON but received HTML from /api/test',
+      );
     });
 
     it('should throw on HTML response with <html tag', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse('<html><body>Error</body></html>')))
-        .toThrow('Expected JSON but received HTML from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse('<html><body>Error</body></html>'))).toThrow('Expected JSON but received HTML from /api/test');
     });
 
     it('should throw on non-HTML string response', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse('Not Found')))
-        .toThrow('Expected JSON but received string from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse('Not Found'))).toThrow('Expected JSON but received string from /api/test');
     });
 
     it('should throw on null response', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse(null)))
-        .toThrow('Expected JSON data but received nothing from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse(null))).toThrow('Expected JSON data but received nothing from /api/test');
     });
 
     it('should throw on undefined response', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse(undefined)))
-        .toThrow('Expected JSON data but received nothing from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse(undefined))).toThrow('Expected JSON data but received nothing from /api/test');
     });
 
     it('should pass through valid object response', () => {
@@ -769,7 +769,7 @@ describe('BaseInputPlugin', () => {
       await expect(
         plugin.testSafeFetch('fetch stuff', async () => {
           throw new Error('boom');
-        })
+        }),
       ).rejects.toThrow('boom');
     });
 
@@ -777,7 +777,7 @@ describe('BaseInputPlugin', () => {
       await expect(
         plugin.testSafeFetch('fetch stuff', async () => {
           throw 'string error';
-        })
+        }),
       ).rejects.toBe('string error');
     });
   });
@@ -787,7 +787,10 @@ describe('BaseInputPlugin', () => {
       await plugin.initialize(testConfig);
       let resolveGet: (v: { data: unknown }) => void = () => {};
       const getSpy = vi.fn().mockImplementation(
-        () => new Promise((res) => { resolveGet = res; })
+        () =>
+          new Promise((res) => {
+            resolveGet = res;
+          }),
       );
       plugin.getHttpClient().get = getSpy;
 
@@ -849,7 +852,8 @@ describe('BaseInputPlugin', () => {
     it('does not cache a failed GET', async () => {
       const customGlobal = { cacheTtlSeconds: 60 } as unknown as GlobalConfig;
       await plugin.initialize(testConfig, customGlobal);
-      const getSpy = vi.fn()
+      const getSpy = vi
+        .fn()
         .mockRejectedValueOnce(new Error('boom'))
         .mockResolvedValueOnce({ data: { ok: true } });
       plugin.getHttpClient().get = getSpy;

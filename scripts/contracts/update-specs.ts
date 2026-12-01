@@ -32,8 +32,7 @@ const generatedDir = path.resolve(import.meta.dirname, '../../src/types/generate
 
 async function fetchText(url: string): Promise<string> {
   const token = process.env.GITHUB_TOKEN;
-  const headers: Record<string, string> =
-    token && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${token}` } : {};
+  const headers: Record<string, string> = token && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${token}` } : {};
   const response = await fetch(url, { headers });
   if (!response.ok) {
     throw new Error(`GET ${url} answered ${response.status}`);
@@ -101,9 +100,7 @@ function fileIo(service: ServiceId, entry: ManifestEntry, pinned: PinnedFiles): 
       loadContract(service);
     },
     redundant: () =>
-      fs.existsSync(overlayFile)
-        ? findRedundantPatches(loadPinnedSpec(entry), JSON.parse(fs.readFileSync(overlayFile, 'utf8')) as Overlay)
-        : [],
+      fs.existsSync(overlayFile) ? findRedundantPatches(loadPinnedSpec(entry), JSON.parse(fs.readFileSync(overlayFile, 'utf8')) as Overlay) : [],
     regenerate: () => {
       if (generated?.split('\n')[1] !== `// contract-hash: ${contractHash(service)}`) {
         generateTypes(service);

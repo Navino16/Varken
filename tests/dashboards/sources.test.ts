@@ -61,7 +61,13 @@ describe('resolveSources', () => {
   });
 
   it('requires every extra config flag', () => {
-    const geoip: SourceSpec = { plugin: 'tautulli', collector: 'activity', requires: ['geoip.enabled'], type: 'Session', fields: [{ name: 'lat', kind: 'number' }] };
+    const geoip: SourceSpec = {
+      plugin: 'tautulli',
+      collector: 'activity',
+      requires: ['geoip.enabled'],
+      type: 'Session',
+      fields: [{ name: 'lat', kind: 'number' }],
+    };
     const base = { id: 1, url: 'http://tautulli.test', apiKey: 'key', activity: { enabled: true, intervalSeconds: 30 } };
 
     expect(resolveSources(geoip, context({ tautulli: [base] }))).toEqual([]);
@@ -69,7 +75,13 @@ describe('resolveSources', () => {
   });
 
   it('reads paired Plex from Tautulli only for the data Tautulli collects', () => {
-    const plex = (id: number): object => ({ id, url: `http://plex-${id}.test`, token: 't', sessions: { enabled: true, intervalSeconds: 30 }, history: { enabled: true } });
+    const plex = (id: number): object => ({
+      id,
+      url: `http://plex-${id}.test`,
+      token: 't',
+      sessions: { enabled: true, intervalSeconds: 30 },
+      history: { enabled: true },
+    });
     const tautulli = { id: 7, url: 'http://tautulli.test', apiKey: 'k', activity: { enabled: true } };
     const sessions: SourceSpec = { plugin: 'plex', collector: 'sessions', type: 'current_stream_stats', fields: [{ name: 'stream_count', kind: 'number' }] };
     const plays: SourceSpec = { plugin: 'plex', collector: 'history', streaming: 'history', type: 'Play', fields: [{ name: 'hash', kind: 'string' }] };
@@ -98,9 +110,7 @@ describe('resolveSources', () => {
   it('reads Varken self-metrics while they are enabled', () => {
     const spec: SourceSpec = { plugin: 'varken', type: 'Status', fields: [{ name: 'collectors', kind: 'number' }] };
 
-    expect(resolveSources(spec, context({ sonarr: [sonarr(1, 30)] }))).toEqual([
-      { spec, measurement: 'Varken', intervalSeconds: 60, label: 'Varken' },
-    ]);
+    expect(resolveSources(spec, context({ sonarr: [sonarr(1, 30)] }))).toEqual([{ spec, measurement: 'Varken', intervalSeconds: 60, label: 'Varken' }]);
     expect(resolveSources(spec, context({ sonarr: [sonarr(1, 30)] }, { selfMetrics: false }))).toEqual([]);
   });
 });

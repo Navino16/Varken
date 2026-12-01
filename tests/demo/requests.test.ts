@@ -11,7 +11,9 @@ async function totalsAt(ms: number): Promise<number[]> {
   const ombi = createContractHttpClient('ombi');
   applyDemoVariants('ombi', ombi);
   const counts = (await seerr.get('/api/v1/request/count')).data as { total: number; movie: number; tv: number };
-  const ombiTotals = await Promise.all(['/api/v1/Request/movie/total', '/api/v1/Request/tv/total', '/api/v1/request/music/total'].map(async (path) => (await ombi.get(path)).data as number));
+  const ombiTotals = await Promise.all(
+    ['/api/v1/Request/movie/total', '/api/v1/Request/tv/total', '/api/v1/request/music/total'].map(async (path) => (await ombi.get(path)).data as number),
+  );
   const ombiLists = await Promise.all(['/api/v1/Request/movie', '/api/v1/Request/tv'].map(async (path) => ((await ombi.get(path)).data as unknown[]).length));
   expect(counts.total).toBe(counts.movie + counts.tv);
   return [counts.total, ...ombiTotals, ...ombiLists];

@@ -84,28 +84,12 @@ export class SonarrPlugin extends BaseInputPlugin<SonarrConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.queue.enabled) {
-      schedules.push(
-        this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue)
-      );
+      schedules.push(this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue));
     }
 
     if (this.config.calendar.enabled) {
-      schedules.push(
-        this.createSchedule(
-          'calendar_missing',
-          this.config.calendar.intervalSeconds,
-          true,
-          () => this.collectCalendar('Missing')
-        )
-      );
-      schedules.push(
-        this.createSchedule(
-          'calendar_future',
-          this.config.calendar.intervalSeconds,
-          true,
-          () => this.collectCalendar('Future')
-        )
-      );
+      schedules.push(this.createSchedule('calendar_missing', this.config.calendar.intervalSeconds, true, () => this.collectCalendar('Missing')));
+      schedules.push(this.createSchedule('calendar_future', this.config.calendar.intervalSeconds, true, () => this.collectCalendar('Future')));
     }
 
     if (this.config.status.enabled) {
@@ -180,8 +164,8 @@ export class SonarrPlugin extends BaseInputPlugin<SonarrConfig> {
             },
             { hash: hashId, ...enrichment.fields },
             undefined,
-            enrichment.floatFields
-          )
+            enrichment.floatFields,
+          ),
         );
       }
 
@@ -256,8 +240,8 @@ export class SonarrPlugin extends BaseInputPlugin<SonarrConfig> {
             },
             {
               hash: hashId,
-            }
-          )
+            },
+          ),
         );
       }
 
@@ -311,9 +295,7 @@ export class SonarrPlugin extends BaseInputPlugin<SonarrConfig> {
         this.sonarr.get('/api/v3/wanted/cutoff', { query: wanted }),
         this.sonarr.get('/api/v3/blocklist', { query: { page: 1, pageSize: 1 } }),
       ]);
-      return this.createPoints([
-        totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords }),
-      ]);
+      return this.createPoints([totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords })]);
     });
   }
 
@@ -321,9 +303,14 @@ export class SonarrPlugin extends BaseInputPlugin<SonarrConfig> {
     return this.safeFetch('collect Sonarr history', async () => {
       const date = (await this.eventCursor('history')).toISOString();
       const records = await this.sonarr.get('/api/v3/history/since', { query: { date, includeSeries: false, includeEpisode: false } });
-      const fresh = await this.takeNewEvents('history', records, (r) => Date.parse(r.date ?? ''), (r) => String(r.id));
+      const fresh = await this.takeNewEvents(
+        'history',
+        records,
+        (r) => Date.parse(r.date ?? ''),
+        (r) => String(r.id),
+      );
       return this.createPoints(
-        fresh.flatMap((r) => historyPoint(r, { seriesId: r.seriesId ?? 0, episodeId: r.episodeId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? [])
+        fresh.flatMap((r) => historyPoint(r, { seriesId: r.seriesId ?? 0, episodeId: r.episodeId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? []),
       );
     });
   }

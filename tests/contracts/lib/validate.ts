@@ -74,8 +74,7 @@ function strictify(schema: unknown, compositionMember: boolean): void {
   if (typeof schema.additionalProperties === 'boolean') {
     delete schema.additionalProperties;
   }
-  const composes =
-    COMPOSITION_KEYS.some((key) => Array.isArray(schema[key])) || 'if' in schema || isSchema(schema.dependentSchemas);
+  const composes = COMPOSITION_KEYS.some((key) => Array.isArray(schema[key])) || 'if' in schema || isSchema(schema.dependentSchemas);
   if ((schema.properties || composes || closed || isObjectType(schema)) && !compositionMember && !isMap) {
     schema.unevaluatedProperties = false;
   }
@@ -158,7 +157,7 @@ function getCompiled(contract: Contract): CompiledContract {
         const converted = toJsonSchema(contract, schema);
         strictify(converted, open);
         return [name, converted];
-      })
+      }),
     );
   ajv.addSchema({ $id: contractId(contract), components: { schemas: variant(false), openSchemas: variant(true) } });
 
@@ -186,7 +185,14 @@ export function findOperation(contract: Contract, method: 'get', calledPath: str
   };
 
   // Command-style APIs (Tautulli) key their operations by a fixed query string: `/api/v2?cmd=get_activity`.
-  return (fullPath === path ? undefined : pick(fullPath)) ?? pick(path) ?? Object.keys(paths).filter((p) => matchPathTemplate(p, path)).map(pick).find(Boolean);
+  return (
+    (fullPath === path ? undefined : pick(fullPath)) ??
+    pick(path) ??
+    Object.keys(paths)
+      .filter((p) => matchPathTemplate(p, path))
+      .map(pick)
+      .find(Boolean)
+  );
 }
 
 function isJsonMediaType(mediaType: string): boolean {
@@ -214,12 +220,7 @@ function formatError(error: ErrorObject): string {
   return `${where} ${error.message}${extra}`;
 }
 
-export function validateAgainstContract(
-  contract: Contract,
-  method: 'get',
-  calledPath: string,
-  body: unknown
-): string[] {
+export function validateAgainstContract(contract: Contract, method: 'get', calledPath: string, body: unknown): string[] {
   const match = findOperation(contract, method, calledPath);
   if (!match) {
     return [`no ${method.toUpperCase()} operation for ${stripQuery(calledPath)}`];
@@ -277,7 +278,7 @@ export function validateRequestParams(
   method: 'get',
   calledPath: string,
   params: Record<string, unknown> | undefined,
-  location: 'query' | 'header' = 'query'
+  location: 'query' | 'header' = 'query',
 ): string[] {
   const match = findOperation(contract, method, calledPath);
   if (!match) {
@@ -332,7 +333,7 @@ export function assertRequestMatchesContract(
   method: 'get',
   calledPath: string,
   params: Record<string, unknown> | undefined,
-  headers?: Record<string, unknown>
+  headers?: Record<string, unknown>,
 ): void {
   const contract = loadContract(service);
   const errors = [

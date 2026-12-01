@@ -76,9 +76,7 @@ describe('Logger', () => {
     it('should filter multiple sensitive values', () => {
       const message = 'Config: apikey=abc123, token=xyz789, password=secret';
       const filtered = filterMessage(message);
-      expect(filtered).toBe(
-        'Config: apikey=***REDACTED***, token=***REDACTED***, password=***REDACTED***'
-      );
+      expect(filtered).toBe('Config: apikey=***REDACTED***, token=***REDACTED***, password=***REDACTED***');
     });
 
     it('should not filter non-sensitive data', () => {
@@ -216,9 +214,7 @@ describe('Logger', () => {
     });
 
     it('should handle non-string messages in filter', () => {
-      const SENSITIVE_PATTERNS = [
-        /apikey[=:]\s*["']?[\w-]+["']?/gi,
-      ];
+      const SENSITIVE_PATTERNS = [/apikey[=:]\s*["']?[\w-]+["']?/gi];
 
       const filterSensitiveData = winston.format((info) => {
         if (typeof info.message === 'string') {

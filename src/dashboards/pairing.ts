@@ -28,13 +28,16 @@ export async function resolvePairedPlex(config: Pick<VarkenConfig, 'inputs' | 'g
   }
   try {
     const watched = await Promise.all(
-      tautullis.map(async (instance) => ({ id: instance.id, identifier: await ask(new TautulliPlugin(), instance, config.global, (plugin) => plugin.pmsIdentifier()) }))
+      tautullis.map(async (instance) => ({
+        id: instance.id,
+        identifier: await ask(new TautulliPlugin(), instance, config.global, (plugin) => plugin.pmsIdentifier()),
+      })),
     );
     const pairs = await Promise.all(
       plexes.map(async (instance): Promise<[number, number[]]> => {
         const identifier = await ask(new PlexPlugin(), instance, config.global, (plugin) => plugin.machineIdentifier());
         return [instance.id, watched.filter((tautulli) => tautulli.identifier === identifier).map((tautulli) => tautulli.id)];
-      })
+      }),
     );
     return new Map(pairs.filter(([, watchers]) => watchers.length > 0));
   } catch (error) {

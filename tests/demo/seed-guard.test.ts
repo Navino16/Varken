@@ -25,6 +25,6 @@ const noop: OutputPlugin = {
 
 it('rejects a point dated after the simulated time, which would push event marks ahead', async () => {
   await expect(seedDemo({ outputs: new Map([['noop', noop]]), end: new Date('2026-12-02T12:00:00Z'), days: 1, stepSeconds: 3600 })).rejects.toThrow(
-    /dated after the simulated time/
+    /dated after the simulated time/,
   );
 }, 60_000);

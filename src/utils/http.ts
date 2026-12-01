@@ -1,10 +1,4 @@
-import type {
-  AxiosInstance,
-  AxiosRequestConfig,
-  AxiosResponse,
-  AxiosError,
-  InternalAxiosRequestConfig,
-} from 'axios';
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import axios from 'axios';
 import https from 'node:https';
 import { createLogger } from '../core/Logger.js';
@@ -67,10 +61,7 @@ export function createHttpClient(config: HttpClientConfig): AxiosInstance {
 
   // Handle SSL verification
   if (config.verifySsl === false) {
-    logger.warn(
-      `SSL verification disabled for ${config.baseURL}. ` +
-        'This exposes connections to MITM attacks. Do not use in production!'
-    );
+    logger.warn(`SSL verification disabled for ${config.baseURL}. ` + 'This exposes connections to MITM attacks. Do not use in production!');
     axiosConfig.httpsAgent = new https.Agent({
       rejectUnauthorized: false,
     });
@@ -105,9 +96,7 @@ function addRetryInterceptor(client: AxiosInstance, retryConfig: RetryConfig): v
 
       // Check if we should retry
       const statusCode = error.response?.status;
-      const shouldRetry =
-        config._retryCount < retryConfig.retries &&
-        (statusCode === undefined || retryConfig.retryOn.includes(statusCode));
+      const shouldRetry = config._retryCount < retryConfig.retries && (statusCode === undefined || retryConfig.retryOn.includes(statusCode));
 
       if (!shouldRetry) {
         return Promise.reject(error);
@@ -118,16 +107,14 @@ function addRetryInterceptor(client: AxiosInstance, retryConfig: RetryConfig): v
       // Calculate delay with exponential backoff
       const delay = retryConfig.retryDelay * 2 ** (config._retryCount - 1);
 
-      logger.debug(
-        `Retrying request to ${config.url} (attempt ${config._retryCount}/${retryConfig.retries}) after ${delay}ms`
-      );
+      logger.debug(`Retrying request to ${config.url} (attempt ${config._retryCount}/${retryConfig.retries}) after ${delay}ms`);
 
       // Wait before retrying
       await sleep(delay);
 
       // Retry the request
       return client.request(config);
-    }
+    },
   );
 }
 
@@ -144,27 +131,23 @@ function addLoggingInterceptor(client: AxiosInstance): void {
     (error) => {
       logger.error(`Request error: ${error.message}`);
       return Promise.reject(error);
-    }
+    },
   );
 
   // Response logging
   client.interceptors.response.use(
     (response) => {
-      logger.debug(
-        `${response.config.method?.toUpperCase()} ${response.config.url} - ${response.status}`
-      );
+      logger.debug(`${response.config.method?.toUpperCase()} ${response.config.url} - ${response.status}`);
       return response;
     },
     (error: AxiosError) => {
       if (error.response) {
-        logger.debug(
-          `${error.config?.method?.toUpperCase()} ${error.config?.url} - ${error.response.status}`
-        );
+        logger.debug(`${error.config?.method?.toUpperCase()} ${error.config?.url} - ${error.response.status}`);
       } else if (error.request) {
         logger.debug(`${error.config?.method?.toUpperCase()} ${error.config?.url} - No response`);
       }
       return Promise.reject(error);
-    }
+    },
   );
 }
 
@@ -278,11 +261,7 @@ export function extractResponseData<T>(response: AxiosResponse<T>): T {
 /**
  * Execute a request with timeout
  */
-export async function withTimeout<T>(
-  promise: Promise<T>,
-  timeoutMs: number,
-  message = 'Operation timed out'
-): Promise<T> {
+export async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message = 'Operation timed out'): Promise<T> {
   let timeoutId: NodeJS.Timeout | undefined;
 
   const timeoutPromise = new Promise<never>((_, reject) => {

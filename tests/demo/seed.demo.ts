@@ -28,7 +28,7 @@ it('seeds the demo dataset', async () => {
     });
     console.log(
       `[demo] ${summary.points} points from ${summary.start.toISOString()} to ${summary.end.toISOString()} ` +
-        `written to ${[...outputs.keys()].join(', ')} (${summary.measurements.length} measurements)`
+        `written to ${[...outputs.keys()].join(', ')} (${summary.measurements.length} measurements)`,
     );
   } finally {
     await Promise.all([...outputs.values()].map((output) => output.shutdown()));

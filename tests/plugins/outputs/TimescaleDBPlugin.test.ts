@@ -66,7 +66,7 @@ describe('TimescaleDBPlugin', () => {
 
     it('continues past a missing TimescaleDB extension with a warning', async () => {
       mockClientQuery.mockImplementation((sql: string) =>
-        sql.includes('create_hypertable') ? Promise.reject(new Error('extension not installed')) : Promise.resolve({ rows: [] })
+        sql.includes('create_hypertable') ? Promise.reject(new Error('extension not installed')) : Promise.resolve({ rows: [] }),
       );
 
       await expect(plugin.initialize(testConfig)).resolves.toBeUndefined();
@@ -84,7 +84,7 @@ describe('TimescaleDBPlugin', () => {
 
     it('unlocks and releases the connection when schema setup fails', async () => {
       mockClientQuery.mockImplementation((sql: string) =>
-        sql.includes('CREATE TABLE') ? Promise.reject(new Error('create table failed')) : Promise.resolve({ rows: [] })
+        sql.includes('CREATE TABLE') ? Promise.reject(new Error('create table failed')) : Promise.resolve({ rows: [] }),
       );
 
       await expect(plugin.initialize(testConfig)).rejects.toThrow('create table failed');
@@ -95,7 +95,9 @@ describe('TimescaleDBPlugin', () => {
 
   describe('initialize lock', () => {
     it('releases the connection when the lock cannot be taken', async () => {
-      mockClientQuery.mockImplementation((sql: string) => (sql.includes('pg_advisory_lock(') ? Promise.reject(new Error('lock failed')) : Promise.resolve({ rows: [] })));
+      mockClientQuery.mockImplementation((sql: string) =>
+        sql.includes('pg_advisory_lock(') ? Promise.reject(new Error('lock failed')) : Promise.resolve({ rows: [] }),
+      );
 
       await expect(plugin.initialize(testConfig)).rejects.toThrow('lock failed');
       expect(mockRelease).toHaveBeenCalled();
@@ -128,9 +130,7 @@ describe('TimescaleDBPlugin', () => {
     });
 
     it('serializes tags/fields as JSON', async () => {
-      await plugin.write([
-        { measurement: 'm', tags: { host: 'a' }, fields: { v: 1 }, timestamp: new Date() },
-      ]);
+      await plugin.write([{ measurement: 'm', tags: { host: 'a' }, fields: { v: 1 }, timestamp: new Date() }]);
 
       const [, values] = mockQuery.mock.calls[0];
       expect(values[2]).toBe('{"host":"a"}');
@@ -145,11 +145,7 @@ describe('TimescaleDBPlugin', () => {
     it('propagates write errors for the circuit breaker', async () => {
       mockQuery.mockRejectedValueOnce(new Error('db unreachable'));
 
-      await expect(
-        plugin.write([
-          { measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() },
-        ])
-      ).rejects.toThrow('db unreachable');
+      await expect(plugin.write([{ measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() }])).rejects.toThrow('db unreachable');
     });
   });
 

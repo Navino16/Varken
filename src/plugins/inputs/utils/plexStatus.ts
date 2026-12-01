@@ -68,7 +68,7 @@ export function resourcesPoint(container: Container<'/statistics/resources'> | u
     .filter((row) => isNumber(row.at))
     .reduce<NonNullable<Container<'/statistics/resources'>['StatisticsResources']>[number] | undefined>(
       (best, row) => (best === undefined || (row.at as number) > (best.at as number) ? row : best),
-      undefined
+      undefined,
     );
   if (!latest) {
     return undefined;

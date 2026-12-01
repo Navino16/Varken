@@ -32,7 +32,7 @@ describe('mapLimit', () => {
           throw new Error('boom');
         }
         return n;
-      })
+      }),
     ).rejects.toThrow('boom');
   });
 });

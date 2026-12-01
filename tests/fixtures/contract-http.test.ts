@@ -34,7 +34,7 @@ describe('createContractHttpClient', () => {
       data: loadFixture('tautulli/get-libraries'),
     });
     await expect(client.get('/api/v2?cmd=get_users', { params: { apikey: 'k' } })).rejects.toThrow(
-      /No contract route for GET \/api\/v2\?cmd=get_users \(tautulli\)/
+      /No contract route for GET \/api\/v2\?cmd=get_users \(tautulli\)/,
     );
     expect(client.takeViolations()).toHaveLength(1);
   });
@@ -137,9 +137,7 @@ describe('createContractHttpClient', () => {
   it('accepts declared query parameters', async () => {
     const client = createContractHttpClient('radarr');
 
-    await expect(
-      client.get('/api/v3/queue', { params: { page: 1, pageSize: 10, includeMovie: true } })
-    ).resolves.toMatchObject({ data: { page: 1 } });
+    await expect(client.get('/api/v3/queue', { params: { page: 1, pageSize: 10, includeMovie: true } })).resolves.toMatchObject({ data: { page: 1 } });
   });
 
   it('records calls for assertions', async () => {

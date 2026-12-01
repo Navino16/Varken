@@ -19,7 +19,7 @@ describe('Servarr schedule keys', () => {
       expect(config.totals).toEqual({ enabled: false, intervalSeconds: 900 });
       expect(config.history).toEqual({ enabled: false, intervalSeconds: 300 });
       expect(config.library).toEqual({ enabled: false, intervalDays: 1 });
-    }
+    },
   );
 
   it('defaults prowlarr status/history/inventory to disabled', () => {

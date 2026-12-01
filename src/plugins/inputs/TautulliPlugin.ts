@@ -66,14 +66,10 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
 
     // Log deprecation warnings for old config options
     if (this.config.geoip?.licenseKey) {
-      this.logger.warn(
-        'geoip.licenseKey is deprecated and ignored. GeoIP is now handled by Tautulli API.'
-      );
+      this.logger.warn('geoip.licenseKey is deprecated and ignored. GeoIP is now handled by Tautulli API.');
     }
     if (this.config.fallbackIp) {
-      this.logger.warn(
-        'fallbackIp is deprecated and ignored. Use geoip.localCoordinates for LAN streams.'
-      );
+      this.logger.warn('fallbackIp is deprecated and ignored. Use geoip.localCoordinates for LAN streams.');
     }
   }
 
@@ -147,28 +143,17 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.activity.enabled) {
-      schedules.push(
-        this.createSchedule(
-          'activity',
-          this.config.activity.intervalSeconds,
-          true,
-          this.collectActivity
-        )
-      );
+      schedules.push(this.createSchedule('activity', this.config.activity.intervalSeconds, true, this.collectActivity));
     }
 
     if (this.config.stats.enabled) {
-      schedules.push(
-        this.createSchedule('stats', this.config.stats.intervalSeconds, true, this.collectStats)
-      );
+      schedules.push(this.createSchedule('stats', this.config.stats.intervalSeconds, true, this.collectStats));
     }
 
     if (this.config.libraries.enabled) {
       // Libraries are collected less frequently (days instead of seconds)
       const intervalSeconds = this.config.libraries.intervalDays * 24 * 60 * 60;
-      schedules.push(
-        this.createSchedule('libraries', intervalSeconds, true, this.collectLibraries)
-      );
+      schedules.push(this.createSchedule('libraries', intervalSeconds, true, this.collectLibraries));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -232,8 +217,8 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
             transcode_streams: activity.stream_count_transcode || 0,
             direct_play_streams: activity.stream_count_direct_play || 0,
             direct_streams: activity.stream_count_direct_stream || 0,
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info(`Collected ${sessions.length} sessions from Tautulli`);
@@ -385,9 +370,7 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
       productVersion = productVersion.split('-')[0];
     }
 
-    const hashId = this.hashit(
-      `${session.session_id}${session.session_key}${session.username}${session.full_title}`
-    );
+    const hashId = this.hashit(`${session.session_id}${session.session_key}${session.username}${session.full_title}`);
 
     const tags: Record<string, string | number> = {
       type: 'Session',
@@ -431,12 +414,8 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
     return this.createDataPoint('Tautulli', tags, fields, undefined, ['lat', 'lon', 'transcode_speed', 'transcode_progress']);
   }
 
-  private sessionDetails(
-    session: TautulliSession,
-    geoData: GeoIPInfo | null
-  ): { tags: Record<string, string | number>; fields: Record<string, number> } {
-    const decision = (value: string | undefined): string =>
-      this.titleCase(value === 'copy' ? 'direct stream' : value || '') || 'unknown';
+  private sessionDetails(session: TautulliSession, geoData: GeoIPInfo | null): { tags: Record<string, string | number>; fields: Record<string, number> } {
+    const decision = (value: string | undefined): string => this.titleCase(value === 'copy' ? 'direct stream' : value || '') || 'unknown';
     const year = numberOf(session.year);
     const tags: Record<string, string | number> = {
       network: session.location === 'lan' || session.location === 'wan' ? session.location : 'unknown',
@@ -479,7 +458,7 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
       put('transcode_throttled', numberOf(session.transcode_throttled) === undefined ? undefined : Number(Boolean(session.transcode_throttled)));
       put(
         'transcode_hw_full_pipeline',
-        numberOf(session.transcode_hw_full_pipeline) === undefined ? undefined : Number(Boolean(session.transcode_hw_full_pipeline))
+        numberOf(session.transcode_hw_full_pipeline) === undefined ? undefined : Number(Boolean(session.transcode_hw_full_pipeline)),
       );
     }
     return { tags, fields };
@@ -536,8 +515,8 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
               section_type: sectionType,
               name: sectionName, // Legacy compatibility
             },
-            fields
-          )
+            fields,
+          ),
         );
       }
 
@@ -682,7 +661,7 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
       const watchTimes = await mapLimit(users, TautulliPlugin.FAN_OUT, (user) =>
         tautulli.get('/api/v2?cmd=get_user_watch_time_stats', {
           query: { apikey: this.config.apiKey, user_id: String(user.user_id), query_days: WATCH_TIME_DAYS },
-        })
+        }),
       );
       const now = new Date();
       const lastSeen = users.map((user) => ageSeconds(typeof user.last_seen === 'number' ? user.last_seen * 1000 : undefined, now));
@@ -693,7 +672,12 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
       }));
       specs.push({
         tags: { type: 'Users' },
-        fields: { users: users.length, active: users.filter((user) => user.is_active === 1).length, seen_24h: seenWithin(DAY_SECONDS), seen_30d: seenWithin(30 * DAY_SECONDS) },
+        fields: {
+          users: users.length,
+          active: users.filter((user) => user.is_active === 1).length,
+          seen_24h: seenWithin(DAY_SECONDS),
+          seen_30d: seenWithin(30 * DAY_SECONDS),
+        },
       });
       return this.createPoints(specs);
     });
@@ -736,8 +720,15 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
       const specs: PointSpec[] = [];
       for (const [index, section] of sections.entries()) {
         const { watchTime, media } = details[index];
-        const tags = { section_id: section.section_id ?? 'unknown', section_name: section.section_name || 'unknown', section_type: section.section_type || 'unknown' };
-        specs.push({ tags: { type: 'Library', ...tags }, fields: { ...this.libraryFields(section, now), ...watchTimeFields(watchTime), ...this.mediaTotals(media, now) } });
+        const tags = {
+          section_id: section.section_id ?? 'unknown',
+          section_name: section.section_name || 'unknown',
+          section_type: section.section_type || 'unknown',
+        };
+        specs.push({
+          tags: { type: 'Library', ...tags },
+          fields: { ...this.libraryFields(section, now), ...watchTimeFields(watchTime), ...this.mediaTotals(media, now) },
+        });
         if (media?.last_refreshed !== null && media?.last_refreshed !== undefined) {
           specs.push(...mediaInfoPoints(tags, media.data ?? []));
         }
@@ -761,7 +752,9 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
     try {
       return (await tautulli.get('/api/v2?cmd=get_library_media_info', { query: { ...query, refresh: 'true' } })).response.data;
     } catch (error) {
-      this.logger.debug(`Tautulli media info refresh of section ${sectionId} failed, using the cache: ${error instanceof Error ? error.message : String(error)}`);
+      this.logger.debug(
+        `Tautulli media info refresh of section ${sectionId} failed, using the cache: ${error instanceof Error ? error.message : String(error)}`,
+      );
       return cached;
     }
   }
@@ -807,7 +800,9 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
    * Convert string to Title Case
    */
   private titleCase(str: string): string {
-    if (!str) {return '';}
+    if (!str) {
+      return '';
+    }
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   }
 
@@ -837,7 +832,7 @@ export class TautulliPlugin extends BaseInputPlugin<TautulliConfig> {
             branch: tautulliInfo.tautulli_branch || 'unknown',
             pms_version: pms.pms_version || 'unknown',
           },
-          fields
+          fields,
         ),
       ];
     });

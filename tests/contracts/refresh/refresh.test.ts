@@ -1,12 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import {
-  finalizeRefresh,
-  parseArgs,
-  refreshService,
-  renderReport,
-  type FinalizeIo,
-  type RefreshDeps,
-} from '../../../scripts/contracts/refresh/refresh.js';
+import { finalizeRefresh, parseArgs, refreshService, renderReport, type FinalizeIo, type RefreshDeps } from '../../../scripts/contracts/refresh/refresh.js';
 import type { ManifestEntry } from '../lib/spec.js';
 import { canonicalJson } from '../../../scripts/contracts/refresh/sources.js';
 
@@ -95,10 +88,20 @@ describe('refreshService', () => {
   });
 
   it('runtime: a rebuilt image tag with the same spec is unchanged', async () => {
-    const bazarr = entry({ kind: 'runtime', repo: 'linuxserver/docker-bazarr', image: 'lscr.io/linuxserver/bazarr:{tag}', port: 6767, path: '/api/swagger.json' });
+    const bazarr = entry({
+      kind: 'runtime',
+      repo: 'linuxserver/docker-bazarr',
+      image: 'lscr.io/linuxserver/bazarr:{tag}',
+      port: 6767,
+      path: '/api/swagger.json',
+    });
     const body = '{"swagger":"2.0","paths":{}}';
 
-    const result = await refreshService(bazarr, { spec: '{\n  "paths": {},\n  "swagger": "2.0"\n}\n' }, deps({ 'http://localhost:6767/api/swagger.json': body }));
+    const result = await refreshService(
+      bazarr,
+      { spec: '{\n  "paths": {},\n  "swagger": "2.0"\n}\n' },
+      deps({ 'http://localhost:6767/api/swagger.json': body }),
+    );
 
     expect(result).toEqual({ status: 'unchanged', version: 'v1' });
   });

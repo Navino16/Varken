@@ -35,9 +35,7 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
 
   private readonly jellyfin = this.api<paths>();
 
-  async initialize(
-    ...args: Parameters<BaseInputPlugin<JellyfinConfig>['initialize']>
-  ): Promise<void> {
+  async initialize(...args: Parameters<BaseInputPlugin<JellyfinConfig>['initialize']>): Promise<void> {
     await super.initialize(...args);
     this.httpClient.defaults.headers.common['X-Emby-Token'] = this.config.apiKey;
   }
@@ -84,15 +82,11 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.sessions.enabled) {
-      schedules.push(
-        this.createSchedule('sessions', this.config.sessions.intervalSeconds, true, this.collectSessions)
-      );
+      schedules.push(this.createSchedule('sessions', this.config.sessions.intervalSeconds, true, this.collectSessions));
     }
 
     if (this.config.libraries.enabled) {
-      schedules.push(
-        this.createSchedule('libraries', this.config.libraries.intervalSeconds, true, this.collectLibraries)
-      );
+      schedules.push(this.createSchedule('libraries', this.config.libraries.intervalSeconds, true, this.collectLibraries));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -140,8 +134,8 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
             stream_count: active.length,
             transcode_streams: active.filter((s) => isTranscoding(s.TranscodingInfo)).length,
             ...streamSummary(sessions ?? []),
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info(`Collected ${active.length} Jellyfin sessions`);
@@ -153,10 +147,7 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
     return this.safeFetch('collect Jellyfin libraries', async () => {
       const points: DataPoint[] = [];
 
-      const [libraries, counts] = await Promise.all([
-        this.jellyfin.get('/Library/VirtualFolders'),
-        this.fetchItemCounts(),
-      ]);
+      const [libraries, counts] = await Promise.all([this.jellyfin.get('/Library/VirtualFolders'), this.fetchItemCounts()]);
 
       for (const library of libraries ?? []) {
         points.push(
@@ -176,8 +167,8 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
               ...pickNumbers(library, { RefreshProgress: 'refresh_progress' }),
             },
             undefined,
-            ['refresh_progress']
-          )
+            ['refresh_progress'],
+          ),
         );
       }
 
@@ -200,8 +191,8 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
               box_sets: counts.BoxSetCount ?? 0,
               total: counts.ItemCount ?? 0,
               ...pickNumbers(counts, { MusicVideoCount: 'music_videos', ProgramCount: 'programs', TrailerCount: 'trailers' }),
-            }
-          )
+            },
+          ),
         );
       }
 
@@ -274,7 +265,7 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
         ...enrichment.fields,
       },
       undefined,
-      enrichment.floatFields
+      enrichment.floatFields,
     );
   }
 
@@ -288,7 +279,7 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
           booleanFlags({
             restart_pending: info?.HasPendingRestart,
             shutting_down: info?.IsShuttingDown,
-          })
+          }),
         ),
       ];
     });
@@ -310,7 +301,12 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
     return this.safeFetch('collect Jellyfin activity log', async () => {
       const minDate = (await this.eventCursor('history')).toISOString();
       const log = await this.jellyfin.get('/System/ActivityLog/Entries', { query: { minDate } });
-      const entries = await this.takeNewEvents('history', log.Items ?? [], (e) => Date.parse(e.Date ?? ''), (e) => String(e.Id));
+      const entries = await this.takeNewEvents(
+        'history',
+        log.Items ?? [],
+        (e) => Date.parse(e.Date ?? ''),
+        (e) => String(e.Id),
+      );
       return this.createPoints(entries.flatMap((e) => activityPoint(e, this.hashit(`${this.config.id}${e.Id}`)) ?? []));
     });
   }
@@ -331,10 +327,7 @@ export class JellyfinPlugin extends BaseInputPlugin<JellyfinConfig> {
         this.jellyfin.get('/LiveTv/Timers'),
       ]);
       return this.createPoints([
-        liveTvPoint(
-          { recordings: recordings.TotalRecordCount, recordingsInProgress: inProgress.TotalRecordCount, timers: timers.Items ?? [] },
-          new Date()
-        ),
+        liveTvPoint({ recordings: recordings.TotalRecordCount, recordingsInProgress: inProgress.TotalRecordCount, timers: timers.Items ?? [] }, new Date()),
       ]);
     });
   }

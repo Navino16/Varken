@@ -109,8 +109,7 @@ describe('LidarrPlugin', () => {
       await plugin.initialize(testConfig);
     });
 
-    const ofType = async (type: string): Promise<DataPoint[]> =>
-      (await plugin.collect()).filter((p) => p.tags.type === type);
+    const ofType = async (type: string): Promise<DataPoint[]> => (await plugin.collect()).filter((p) => p.tags.type === type);
 
     it('enriches queue points with download state', async () => {
       vi.useFakeTimers({ toFake: ['Date'] });
@@ -168,11 +167,7 @@ describe('LidarrPlugin', () => {
 
       const [point] = await ofType('Queue');
 
-      expect([point.tags.quality, point.tags.protocol, point.tags.protocol_id]).toEqual([
-        'Unknown',
-        'UNKNOWN',
-        PROTOCOL_ID.TORRENT,
-      ]);
+      expect([point.tags.quality, point.tags.protocol, point.tags.protocol_id]).toEqual(['Unknown', 'UNKNOWN', PROTOCOL_ID.TORRENT]);
     });
 
     it('handles an empty queue', async () => {
@@ -202,11 +197,7 @@ describe('LidarrPlugin', () => {
       expect(client.get).toHaveBeenCalledWith('/api/v1/wanted/missing', {
         params: expect.objectContaining({ includeArtist: true, monitored: true }),
       });
-      expect(points.map((p) => p.tags.name)).toEqual([
-        'Flight b741 - King Gizzard & the Lizard Wizard',
-        'Discovery - Daft Punk',
-        'Kid A - Radiohead',
-      ]);
+      expect(points.map((p) => p.tags.name)).toEqual(['Flight b741 - King Gizzard & the Lizard Wizard', 'Discovery - Daft Punk', 'Kid A - Radiohead']);
       expect(points[2].tags).toMatchObject({ albumId: 12, foreignAlbumId: 'b8f5a4d0-6b0c-3d5e-9c7f-6f4a1e2b3c4d' });
     });
 

@@ -1,13 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import {
-  canonicalJson,
-  captureRuntimeSpec,
-  extractDocstrings,
-  extractRedocSpec,
-  latestRelease,
-} from '../../../scripts/contracts/refresh/sources.js';
+import { canonicalJson, captureRuntimeSpec, extractDocstrings, extractRedocSpec, latestRelease } from '../../../scripts/contracts/refresh/sources.js';
 
 const fixture = (name: string): string => fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name), 'utf8');
 
@@ -59,7 +53,13 @@ describe('captureRuntimeSpec', () => {
     vi.restoreAllMocks();
   });
 
-  const source = { kind: 'runtime', repo: 'linuxserver/docker-bazarr', image: 'lscr.io/linuxserver/bazarr:{tag}', port: 6767, path: '/api/swagger.json' } as const;
+  const source = {
+    kind: 'runtime',
+    repo: 'linuxserver/docker-bazarr',
+    image: 'lscr.io/linuxserver/bazarr:{tag}',
+    port: 6767,
+    path: '/api/swagger.json',
+  } as const;
   const docker = (): { run: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> } => ({
     run: vi.fn(async () => 'container-1'),
     stop: vi.fn(async () => undefined),
@@ -97,7 +97,7 @@ describe('captureRuntimeSpec', () => {
         fetchText: async () => '{"openapi":"3.0.1","paths":{}}',
         sleep: async () => undefined,
         timeoutMs: 1000,
-      })
+      }),
     ).resolves.toBe('{"openapi":"3.0.1","paths":{}}');
   });
 
@@ -116,7 +116,7 @@ describe('captureRuntimeSpec', () => {
           now += ms;
         },
         timeoutMs: 6_000,
-      })
+      }),
     ).rejects.toThrow('lscr.io/linuxserver/bazarr:v1 not ready after 6 s');
     expect(runner.stop).toHaveBeenCalledWith('container-1');
   });

@@ -70,8 +70,14 @@ describe('SelfMetrics', () => {
     const outputs = ofType(metrics.snapshot([], ['influxdb2', 'questdb'], now), 'Output');
 
     expect(outputs.map((p) => [p.tags, p.fields])).toEqual([
-      [{ type: 'Output', output: 'influxdb2' }, { writes: 1, write_errors: 1, points: 10 }],
-      [{ type: 'Output', output: 'questdb' }, { writes: 0, write_errors: 0, points: 0 }],
+      [
+        { type: 'Output', output: 'influxdb2' },
+        { writes: 1, write_errors: 1, points: 10 },
+      ],
+      [
+        { type: 'Output', output: 'questdb' },
+        { writes: 0, write_errors: 0, points: 0 },
+      ],
     ]);
   });
 

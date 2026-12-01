@@ -213,10 +213,7 @@ export function devicePoints(devices: readonly EmbyDeviceLike[], now: Date): Poi
   return [...points, { tags: { type: 'Devices' }, fields: { devices: devices.length, active_24h: activeWithin(lastActivity, DAY_SECONDS, now) } }];
 }
 
-export function liveTvPoint(
-  input: { recordings?: number; recordingsInProgress?: number; timers: readonly EmbyTimerLike[] },
-  now: Date
-): PointSpec {
+export function liveTvPoint(input: { recordings?: number; recordingsInProgress?: number; timers: readonly EmbyTimerLike[] }, now: Date): PointSpec {
   const { timers } = input;
   const fields: Record<string, number> = {};
   if (isNumber(input.recordings)) {
@@ -275,7 +272,7 @@ export function storagePoints(storage: JellyfinStorageLike): PointSpec[] {
     return folder ? [storagePoint(folder, kind, 'none')] : [];
   });
   const libraries = (storage.Libraries ?? []).flatMap((library) =>
-    (library.Folders ?? []).map((folder) => storagePoint(folder, 'library', label(library.Name)))
+    (library.Folders ?? []).map((folder) => storagePoint(folder, 'library', label(library.Name))),
   );
   return [...system, ...libraries];
 }

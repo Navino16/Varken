@@ -102,28 +102,16 @@ export class OverseerrPlugin extends BaseInputPlugin<OverseerrConfig> {
 
     if (this.config.requestCounts.enabled) {
       schedules.push(
-        this.createSchedule(
-          'request_counts',
-          this.config.requestCounts.intervalSeconds,
-          true,
-          async () => {
-            const requestCounts = await this.collectRequestCounts();
-            const issueCounts = await this.collectIssueCounts();
-            return [...requestCounts, ...issueCounts];
-          }
-        )
+        this.createSchedule('request_counts', this.config.requestCounts.intervalSeconds, true, async () => {
+          const requestCounts = await this.collectRequestCounts();
+          const issueCounts = await this.collectIssueCounts();
+          return [...requestCounts, ...issueCounts];
+        }),
       );
     }
 
     if (this.config.latestRequests.enabled) {
-      schedules.push(
-        this.createSchedule(
-          'latest_requests',
-          this.config.latestRequests.intervalSeconds,
-          true,
-          this.collectLatestRequests
-        )
-      );
+      schedules.push(this.createSchedule('latest_requests', this.config.latestRequests.intervalSeconds, true, this.collectLatestRequests));
     }
 
     if (this.config.serverInfo.enabled) {
@@ -170,8 +158,8 @@ export class OverseerrPlugin extends BaseInputPlugin<OverseerrConfig> {
             tv: counts.tv ?? 0,
             declined: counts.declined ?? 0,
             ...pickNumbers(counts, { completed: 'completed' }),
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info('Collected request counts from Overseerr');
@@ -202,8 +190,8 @@ export class OverseerrPlugin extends BaseInputPlugin<OverseerrConfig> {
             others: issues.others ?? 0,
             open: issues.open ?? 0,
             closed: issues.closed ?? 0,
-          }
-        )
+          },
+        ),
       );
 
       this.logger.info('Collected issue counts from Overseerr');
@@ -254,7 +242,7 @@ export class OverseerrPlugin extends BaseInputPlugin<OverseerrConfig> {
         media_type: normalizeMediaType(request.type),
         media_status_4k: media?.status4k ?? 'unknown',
       },
-      fields
+      fields,
     );
   }
 
@@ -355,7 +343,7 @@ export class OverseerrPlugin extends BaseInputPlugin<OverseerrConfig> {
             ...pickNumbers(about, { totalRequests: 'total_requests', totalMediaItems: 'total_media_items' }),
             ...booleanFlags({ appdata: appdata?.appData, appdata_permissions: appdata?.appDataPermissions }),
           },
-        }
+        },
       );
       return this.createPoints(specs);
     });
@@ -396,7 +384,12 @@ export class OverseerrPlugin extends BaseInputPlugin<OverseerrConfig> {
 
   private quotaFields(prefix: string, quota: Quota['movie']): Record<string, number> {
     return {
-      ...pickNumbers(quota, { limit: `${prefix}_quota_limit`, days: `${prefix}_quota_days`, used: `${prefix}_quota_used`, remaining: `${prefix}_quota_remaining` }),
+      ...pickNumbers(quota, {
+        limit: `${prefix}_quota_limit`,
+        days: `${prefix}_quota_days`,
+        used: `${prefix}_quota_used`,
+        remaining: `${prefix}_quota_remaining`,
+      }),
       ...booleanFlags({ [`${prefix}_quota_restricted`]: quota?.restricted }),
     };
   }

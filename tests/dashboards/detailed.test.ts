@@ -33,7 +33,16 @@ describe('pointPanels', () => {
   });
 
   it('names gauge series by tag and field', () => {
-    const one = pointPanels('plex', { type: 'Bandwidth', title: 'Bandwidth', collector: 'status', view: 'series', agg: 'sum', by: 'network', fields: [num('bytes')], units: { bytes: 'bytes' } })[0];
+    const one = pointPanels('plex', {
+      type: 'Bandwidth',
+      title: 'Bandwidth',
+      collector: 'status',
+      view: 'series',
+      agg: 'sum',
+      by: 'network',
+      fields: [num('bytes')],
+      units: { bytes: 'bytes' },
+    })[0];
     const two = pointPanels('sonarr', { ...health, by: 'level' })[0];
 
     expect(one.variants[0].query).toMatchObject({ agg: 'sum' });
@@ -49,7 +58,14 @@ describe('pointPanels', () => {
   });
 
   it('gives a gauge its own time window when its points are sparser than the dashboard range', () => {
-    const [panel] = pointPanels('tautulli', { type: 'PlaysByMonth', title: 'Plays per month', collector: 'stats', view: 'series', fields: [num('tv')], timeFrom: '1y' });
+    const [panel] = pointPanels('tautulli', {
+      type: 'PlaysByMonth',
+      title: 'Plays per month',
+      collector: 'stats',
+      view: 'series',
+      fields: [num('tv')],
+      timeFrom: '1y',
+    });
     const dashboard = full('influxdb1');
     const rendered = rows(dashboard)
       .flatMap(([, panels]) => panels)
@@ -68,7 +84,16 @@ describe('pointPanels', () => {
   });
 
   it('sums sparse counts per day as bars', () => {
-    const [panel] = pointPanels('plex', { type: 'Bandwidth', title: 'Bandwidth', collector: 'status', view: 'series', agg: 'sum', bucket: '1d', by: 'network', fields: [num('bytes')] });
+    const [panel] = pointPanels('plex', {
+      type: 'Bandwidth',
+      title: 'Bandwidth',
+      collector: 'status',
+      view: 'series',
+      agg: 'sum',
+      bucket: '1d',
+      by: 'network',
+      fields: [num('bytes')],
+    });
     const [bars] = pointPanels('tautulli', { type: 'PlaysByMonth', title: 'Plays', collector: 'stats', view: 'series', bars: true, fields: [num('tv')] });
 
     expect(panel.variants[0].query).toEqual({ shape: 'timeSeries', agg: 'sum', bucket: '1d' });
@@ -77,7 +102,14 @@ describe('pointPanels', () => {
   });
 
   it('reads points another collector also writes through a later variant', () => {
-    const [panel] = pointPanels('tautulli', { type: 'library_stats', title: 'Libraries', collector: 'stats', alsoCollector: 'libraries', view: 'table', fields: [num('total'), str('libraries')] });
+    const [panel] = pointPanels('tautulli', {
+      type: 'library_stats',
+      title: 'Libraries',
+      collector: 'stats',
+      alsoCollector: 'libraries',
+      view: 'table',
+      fields: [num('total'), str('libraries')],
+    });
 
     expect(panel.variants.map((v) => [v.sources[0].collector, v.sources[0].fields.length])).toEqual([
       ['stats', 2],
@@ -88,13 +120,25 @@ describe('pointPanels', () => {
   });
 
   it('shows slow counts as named stats', () => {
-    const [panel] = pointPanels('sonarr', { type: 'Library', title: 'Library', collector: 'library', view: 'stats', fields: [num('series'), num('size_on_disk')], units: { size_on_disk: 'bytes' } });
+    const [panel] = pointPanels('sonarr', {
+      type: 'Library',
+      title: 'Library',
+      collector: 'library',
+      view: 'stats',
+      fields: [num('series'), num('size_on_disk')],
+      units: { size_on_disk: 'bytes' },
+    });
 
     expect(panel.variants[0].query).toEqual({ shape: 'latest', agg: 'last' });
     expect(panel.grafana).toMatchObject({ type: 'stat', options: { textMode: 'value_and_name' } });
     expect([panel.width, panel.height]).toEqual([12, 4]);
     expect(overrides(panel.grafana.fieldConfig)[0].matcher.options).toBe('Size on disk');
-    expect(panel.grafana.transformations).toEqual([{ id: 'renameByRegex', options: { regex: '^size_on_disk$', renamePattern: 'Size on disk' } }, { id: 'renameByRegex', options: { regex: '^series$', renamePattern: 'Series' } }].reverse());
+    expect(panel.grafana.transformations).toEqual(
+      [
+        { id: 'renameByRegex', options: { regex: '^size_on_disk$', renamePattern: 'Size on disk' } },
+        { id: 'renameByRegex', options: { regex: '^series$', renamePattern: 'Series' } },
+      ].reverse(),
+    );
   });
 
   it('lists labelled points as a table with readable columns and no hash', () => {
@@ -125,7 +169,16 @@ describe('pointPanels', () => {
   });
 
   it('sorts a table by a hidden column', () => {
-    const [panel] = pointPanels('tautulli', { type: 'PlaysByDayOfWeek', title: 'Weekdays', collector: 'stats', view: 'table', tags: ['day', 'rank'], sortBy: 'rank', hide: ['rank'], fields: [num('tv')] });
+    const [panel] = pointPanels('tautulli', {
+      type: 'PlaysByDayOfWeek',
+      title: 'Weekdays',
+      collector: 'stats',
+      view: 'table',
+      tags: ['day', 'rank'],
+      sortBy: 'rank',
+      hide: ['rank'],
+      fields: [num('tv')],
+    });
     const steps = panel.grafana.transformations as { id: string; options: { sort?: { field: string }[] } }[];
 
     expect(steps.find((t) => t.id === 'sortBy')?.options.sort).toEqual([{ field: 'rank', desc: false }]);
@@ -134,13 +187,28 @@ describe('pointPanels', () => {
   });
 
   it('keeps one variant when no number field is left without strings', () => {
-    const [panel] = pointPanels('sonarr', { type: 'HealthIssue', title: 'Issues', collector: 'status', view: 'table', tags: ['level'], fields: [str('message')] });
+    const [panel] = pointPanels('sonarr', {
+      type: 'HealthIssue',
+      title: 'Issues',
+      collector: 'status',
+      view: 'table',
+      tags: ['level'],
+      fields: [str('message')],
+    });
 
     expect(panel.variants).toHaveLength(1);
   });
 
   it('counts events per day and lists the latest ones', () => {
-    const point: PointSpec = { type: 'History', title: 'History', collector: 'history', view: 'events', by: 'event_type', tags: ['event_type', 'quality'], fields: [str('hash'), num('size')] };
+    const point: PointSpec = {
+      type: 'History',
+      title: 'History',
+      collector: 'history',
+      view: 'events',
+      by: 'event_type',
+      tags: ['event_type', 'quality'],
+      fields: [str('hash'), num('size')],
+    };
     const [perDay, latest] = pointPanels('radarr', point);
 
     expect(perDay.title).toBe('History per day');
@@ -161,7 +229,9 @@ describe('pointPanels', () => {
 });
 
 describe('DETAILED', () => {
-  const ombi = InputsConfigSchema.parse({ ombi: [{ id: 3, url: 'http://ombi.test', apiKey: 'k', requestCounts: { enabled: true }, issueCounts: { enabled: false } }] });
+  const ombi = InputsConfigSchema.parse({
+    ombi: [{ id: 3, url: 'http://ombi.test', apiKey: 'k', requestCounts: { enabled: true }, issueCounts: { enabled: false } }],
+  });
   const global = GlobalConfigSchema.parse({ selfMetrics: { enabled: false } });
   const nested = (row: GrafanaPanel): GrafanaPanel[] => row.panels as GrafanaPanel[];
 
@@ -219,15 +289,9 @@ const rows = (dashboard: GrafanaDashboard): [GrafanaPanel, GrafanaPanel[]][] => 
 
 describe('columnLabel', () => {
   it('leaves the unit suffix to the unit', () => {
-    expect(['duration_seconds', 'last_seen_age_seconds', 'next_execution_in_seconds', 'free_bytes', 'used_percent', 'seconds', 'percent_of_books'].map(columnLabel)).toEqual([
-      'Duration',
-      'Last seen',
-      'Next execution in',
-      'Free',
-      'Used',
-      'Seconds',
-      'Percent of books',
-    ]);
+    expect(
+      ['duration_seconds', 'last_seen_age_seconds', 'next_execution_in_seconds', 'free_bytes', 'used_percent', 'seconds', 'percent_of_books'].map(columnLabel),
+    ).toEqual(['Duration', 'Last seen', 'Next execution in', 'Free', 'Used', 'Seconds', 'Percent of books']);
   });
 });
 
@@ -277,14 +341,18 @@ describe('Detailed', () => {
 
   it('gives a second instance only the panels of its own collectors', () => {
     const inputs = demoInputs();
-    inputs.sonarr?.push(InputsConfigSchema.parse({ sonarr: [{ id: 2, url: 'http://sonarr-2.test', apiKey: 'k', queue: { enabled: true } }] }).sonarr?.[0] as never);
+    inputs.sonarr?.push(
+      InputsConfigSchema.parse({ sonarr: [{ id: 2, url: 'http://sonarr-2.test', apiKey: 'k', queue: { enabled: true } }] }).sonarr?.[0] as never,
+    );
     const second = rows(full('influxdb1', inputs)).find(([row]) => row.title === 'Sonarr 2');
 
     expect(second?.[1].map((p) => p.title)).toEqual(['Download queue']);
   });
 
   it('reads Tautulli libraries from either collector writing them', () => {
-    const inputs = InputsConfigSchema.parse({ tautulli: [{ id: 1, url: 'http://t.test', apiKey: 'k', activity: { enabled: false }, stats: { enabled: false }, libraries: { enabled: true } }] });
+    const inputs = InputsConfigSchema.parse({
+      tautulli: [{ id: 1, url: 'http://t.test', apiKey: 'k', activity: { enabled: false }, stats: { enabled: false }, libraries: { enabled: true } }],
+    });
     const panels = rows(full('influxdb1', inputs))[0]?.[1];
 
     expect(panels?.map((p) => p.title)).toEqual(['Libraries']);
@@ -293,13 +361,24 @@ describe('Detailed', () => {
   it('leaves out of QuestDB the panels of points a healthy or idle server never writes', () => {
     const titles = rows(full('questdb')).flatMap(([row, panels]) => panels.map((p) => `${row.title}/${p.title}`));
 
-    for (const title of ['Sonarr 1/Health issues', 'Prowlarr 1/Indexer failures', 'Plex 1/Running activities', 'Plex 1/Running background transcodes', 'Plex 1/Recordings', 'Jellyfin 1/Storage']) {
+    for (const title of [
+      'Sonarr 1/Health issues',
+      'Prowlarr 1/Indexer failures',
+      'Plex 1/Running activities',
+      'Plex 1/Running background transcodes',
+      'Plex 1/Recordings',
+      'Jellyfin 1/Storage',
+    ]) {
       expect(titles, title).not.toContain(title);
     }
     expect(titles).toContain('Sonarr 1/Health checks');
   });
 
   it('ends with the Varken row', () => {
-    expect(full('influxdb1').panels.map((p) => p.title).at(-1)).toBe('Varken');
+    expect(
+      full('influxdb1')
+        .panels.map((p) => p.title)
+        .at(-1),
+    ).toBe('Varken');
   });
 });

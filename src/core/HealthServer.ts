@@ -2,12 +2,7 @@ import http from 'node:http';
 import { createLogger } from './Logger.js';
 import type { Metrics } from './Metrics.js';
 import type { PluginManager } from './PluginManager.js';
-import type {
-  HealthStatus,
-  HealthResponse,
-  HealthPluginsResponse,
-  StatusResponse,
-} from '../types/health.types.js';
+import type { HealthStatus, HealthResponse, HealthPluginsResponse, StatusResponse } from '../types/health.types.js';
 
 const logger = createLogger('HealthServer');
 
@@ -284,14 +279,13 @@ export class HealthServer {
     const someInputsHealthy = inputHealthValues.length === 0 || inputHealthValues.some((h) => h);
 
     // Check if any scheduler has consecutive errors (3+ = failing) or circuit is open
-    const schedulersHealthy = schedulerStatuses.length === 0 ||
-      schedulerStatuses.every((s) => s.consecutiveErrors < SCHEDULER_FAILURE_THRESHOLD && s.circuitState === 'closed');
-    const someSchedulersHealthy = schedulerStatuses.length === 0 ||
-      schedulerStatuses.some((s) => s.consecutiveErrors < SCHEDULER_FAILURE_THRESHOLD && s.circuitState !== 'open');
+    const schedulersHealthy =
+      schedulerStatuses.length === 0 || schedulerStatuses.every((s) => s.consecutiveErrors < SCHEDULER_FAILURE_THRESHOLD && s.circuitState === 'closed');
+    const someSchedulersHealthy =
+      schedulerStatuses.length === 0 || schedulerStatuses.some((s) => s.consecutiveErrors < SCHEDULER_FAILURE_THRESHOLD && s.circuitState !== 'open');
 
     // Check if all schedulers have open circuits (all disabled)
-    const allSchedulersDisabled = schedulerStatuses.length > 0 &&
-      schedulerStatuses.every((s) => s.circuitState === 'open');
+    const allSchedulersDisabled = schedulerStatuses.length > 0 && schedulerStatuses.every((s) => s.circuitState === 'open');
 
     // All schedulers disabled = unhealthy
     if (allSchedulersDisabled) {

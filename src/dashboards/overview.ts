@@ -1,4 +1,15 @@
-import { type BandSpec, type DashboardSpec, type FieldRef, num, type PanelSpec, type PanelTemplate, type Query, type SourceSpec, str, type Variant } from './model.js';
+import {
+  type BandSpec,
+  type DashboardSpec,
+  type FieldRef,
+  num,
+  type PanelSpec,
+  type PanelTemplate,
+  type Query,
+  type SourceSpec,
+  str,
+  type Variant,
+} from './model.js';
 import {
   barGauge,
   geomap,
@@ -49,8 +60,23 @@ const STAT: [number, number] = [3, 4];
 const queue = (where?: SourceSpec['where']): SourceSpec[] => servarr('queue', { type: 'Queue', fields: [num('size')], ...(where ? { where } : {}) });
 
 const plays: SourceSpec[] = [
-  { plugin: 'tautulli', collector: 'history', type: 'Play', fields: [num('play_duration_seconds')], tags: ['media_type'], legend: '{tag:media_type} · {source}' },
-  { plugin: 'plex', collector: 'history', streaming: 'history', type: 'Play', fields: [str('hash')], tags: ['media_type'], legend: '{tag:media_type} · {source}' },
+  {
+    plugin: 'tautulli',
+    collector: 'history',
+    type: 'Play',
+    fields: [num('play_duration_seconds')],
+    tags: ['media_type'],
+    legend: '{tag:media_type} · {source}',
+  },
+  {
+    plugin: 'plex',
+    collector: 'history',
+    streaming: 'history',
+    type: 'Play',
+    fields: [str('hash')],
+    tags: ['media_type'],
+    legend: '{tag:media_type} · {source}',
+  },
   ...(['jellyfin', 'emby'] as const).map(
     (plugin): SourceSpec => ({
       plugin,
@@ -58,7 +84,7 @@ const plays: SourceSpec[] = [
       type: 'Activity',
       where: [{ key: 'activity_type', kind: 'tag', op: '=', value: 'VideoPlayback' }],
       fields: [str('hash')],
-    })
+    }),
   ),
 ];
 
@@ -84,7 +110,7 @@ function healthAlerts(message: FieldRef): SourceSpec[] {
         fields: [message],
         tags: ['level', 'source'],
         legend: '{source} · {tag:level} · {tag:source}',
-      })
+      }),
     ),
     {
       plugin: 'bazarr',
@@ -119,7 +145,7 @@ const NOW: BandSpec = {
       STAT,
       LATEST_LAST,
       mediaServers([num('total_bandwidth')]).filter((s) => s.plugin === 'tautulli' || s.plugin === 'plex'),
-      stat({ unit: 'Kbits' })
+      stat({ unit: 'Kbits' }),
     ),
     panel('downloads', 'Downloads', STAT, LATEST_COUNT, queue(), stat()),
     panel(
@@ -131,7 +157,12 @@ const NOW: BandSpec = {
         { key: 'tracked_download_status', kind: 'tag', op: '!=', value: 'ok' },
         { key: 'tracked_download_status', kind: 'tag', op: '!=', value: 'unknown' },
       ]),
-      stat({ thresholds: [{ color: 'green', value: null }, { color: 'red', value: 1 }] })
+      stat({
+        thresholds: [
+          { color: 'green', value: null },
+          { color: 'red', value: 1 },
+        ],
+      }),
     ),
     panel(
       'pending-requests',
@@ -139,7 +170,7 @@ const NOW: BandSpec = {
       STAT,
       LATEST_LAST,
       (['overseerr', 'ombi'] as const).map((plugin) => ({ plugin, collector: 'requestCounts', type: 'Request_Counts', fields: [num('pending')] })),
-      stat()
+      stat(),
     ),
     panel(
       'missing-subtitles',
@@ -147,7 +178,7 @@ const NOW: BandSpec = {
       STAT,
       LATEST_LAST,
       [{ plugin: 'bazarr', collector: 'wanted', type: 'WantedTotal', fields: [num('movies'), num('episodes')] }],
-      stat()
+      stat(),
     ),
     panel(
       'healthy',
@@ -155,7 +186,7 @@ const NOW: BandSpec = {
       STAT,
       LATEST_LAST,
       [{ plugin: 'varken', type: 'Status', fields: [num('collectors'), num('collectors_open')], legend: '{field}' }],
-      healthStat()
+      healthStat(),
     ),
     panel(
       'now-playing',
@@ -172,21 +203,30 @@ const NOW: BandSpec = {
             type: 'Session',
             fields: [num('progress_percent', 'progress')],
             tags: SESSION_TAGS,
-          })
+          }),
         ),
       ],
       rowsTable({
         rename: { username: 'User', title: 'Title', video_decision: 'Decision', quality: 'Quality', progress: 'Progress' },
         overrides: [unitOverride('Progress', 'percent')],
-      })
+      }),
     ),
     panel(
       'geoip',
       'Where from',
       [8, 8],
       { shape: 'latestTable' },
-      [{ plugin: 'tautulli', collector: 'activity', requires: ['geoip.enabled'], type: 'Session', fields: [num('lat'), num('lon')], tags: ['full_location', 'username'] }],
-      geomap()
+      [
+        {
+          plugin: 'tautulli',
+          collector: 'activity',
+          requires: ['geoip.enabled'],
+          type: 'Session',
+          fields: [num('lat'), num('lon')],
+          tags: ['full_location', 'username'],
+        },
+      ],
+      geomap(),
     ),
     panel('streams-24h', 'Streams · 24 h', [8, 7], SERIES_MEAN, mediaServers([num('stream_count')]), timeseries({ stacked: true })),
     panel(
@@ -195,7 +235,7 @@ const NOW: BandSpec = {
       [8, 7],
       SERIES_MEAN,
       mediaServers([num('lan_bandwidth', 'LAN'), num('wan_bandwidth', 'WAN')]).filter((s) => s.plugin === 'tautulli' || s.plugin === 'plex'),
-      timeseries({ unit: 'Kbits' })
+      timeseries({ unit: 'Kbits' }),
     ),
     panel(
       'media-server',
@@ -203,7 +243,7 @@ const NOW: BandSpec = {
       [8, 7],
       SERIES_MEAN,
       [{ plugin: 'plex', collector: 'status', type: 'Resources', fields: [num('process_cpu_percent', 'CPU'), num('process_memory_percent', 'RAM')] }],
-      timeseries({ unit: 'percent' })
+      timeseries({ unit: 'percent' }),
     ),
     panel(
       'download-queue',
@@ -220,7 +260,7 @@ const NOW: BandSpec = {
       rowsTable({
         rename: { name: 'Title', sxe: 'Episode', tracked_download_status: 'Status', progress: 'Progress', sizeleft: 'Left' },
         overrides: [unitOverride('Progress', 'percent'), unitOverride('Left', 'bytes')],
-      })
+      }),
     ),
     panel(
       'calendar',
@@ -239,7 +279,7 @@ const NOW: BandSpec = {
         sortBy: { field: 'airsUTC' },
         rename: { airsUTC: 'Airs', name: 'Series', sxe: 'Episode', downloaded: 'Downloaded' },
         overrides: [mappingOverride('Downloaded', { '0': 'no', '1': 'yes' })],
-      })
+      }),
     ),
     variants(
       'latest-requests',
@@ -257,7 +297,7 @@ const NOW: BandSpec = {
           grafana: requestsTable({ '0': 'denied', '1': 'approved', '2': 'completed', '3': 'pending' }),
         },
       ],
-      { type: 'table' }
+      { type: 'table' },
     ),
     panel(
       'free-space',
@@ -265,7 +305,7 @@ const NOW: BandSpec = {
       [8, 7],
       LATEST_LAST,
       servarr('status', { type: 'RootFolder', fields: [num('free_bytes')], tags: ['path'], legend: '{source} {tag:path}' }),
-      barGauge('bytes')
+      barGauge('bytes'),
     ),
     variants(
       'health-alerts',
@@ -277,7 +317,7 @@ const NOW: BandSpec = {
         // SQL cannot return strings as series: the alert is still listed, its detail is a count.
         { query: LATEST_LAST, sources: healthAlerts({ ...str('message'), agg: 'count', optional: true }) },
       ],
-      namedTable({ Field: 'Alert', 'Last *': 'Detail' })
+      namedTable({ Field: 'Alert', 'Last *': 'Detail' }),
     ),
   ],
 };
@@ -296,7 +336,7 @@ const PERIOD: BandSpec = {
         { plugin: 'tautulli', collector: 'history', type: 'Play', fields: [num('play_duration_seconds', 'plays')], tags: ['username'] },
         { plugin: 'plex', collector: 'history', streaming: 'history', type: 'Play', fields: [str('hash', 'plays')], tags: ['username'] },
       ],
-      topTable(['username'], 'plays', { username: 'User', plays: 'Plays' })
+      topTable(['username'], 'plays', { username: 'User', plays: 'Plays' }),
     ),
     variants(
       'plays-by-hour',
@@ -320,7 +360,7 @@ const PERIOD: BandSpec = {
           grafana: { ...hourBars(), title: 'Plays by hour of day (last 30 days)' },
         },
       ],
-      weekdayHourMatrix()
+      weekdayHourMatrix(),
     ),
     panel(
       'most-watched',
@@ -335,10 +375,10 @@ const PERIOD: BandSpec = {
           type: 'Play',
           fields: [str('hash', 'plays'), { ...str('title'), agg: 'last' }],
           tags: ['rating_key'],
-        })
+        }),
       ),
       // Plex titles episodes by their own name: grouping by item too keeps same-named episodes of different shows apart.
-      topTable(['rating_key', 'title'], 'plays', { title: 'Title', plays: 'Plays' }, ['rating_key'])
+      topTable(['rating_key', 'title'], 'plays', { title: 'Title', plays: 'Plays' }, ['rating_key']),
     ),
     panel(
       'direct-vs-transcode',
@@ -346,7 +386,7 @@ const PERIOD: BandSpec = {
       [8, 8],
       { shape: 'proportion' },
       mediaServers([num('direct_play_streams', 'Direct play'), num('direct_streams', 'Direct stream'), num('transcode_streams', 'Transcode')], '{field}'),
-      pie()
+      pie(),
     ),
     panel(
       'recently-added',
@@ -354,7 +394,7 @@ const PERIOD: BandSpec = {
       [8, 8],
       { shape: 'eventTable', limit: 10 },
       [{ plugin: 'tautulli', collector: 'stats', throttleSeconds: 300, type: 'RecentlyAdded', fields: [str('title')], tags: ['library_name', 'media_type'] }],
-      rowsTable({ sortBy: { field: 'Time', desc: true }, limit: 10, rename: { Time: 'Added', title: 'Title', library_name: 'Library', media_type: 'Type' } })
+      rowsTable({ sortBy: { field: 'Time', desc: true }, limit: 10, rename: { Time: 'Added', title: 'Title', library_name: 'Library', media_type: 'Type' } }),
     ),
     panel(
       'requests-per-day',
@@ -365,7 +405,7 @@ const PERIOD: BandSpec = {
         { plugin: 'overseerr', collector: 'requestCounts', type: 'Request_Counts', fields: [num('total')] },
         { plugin: 'ombi', collector: 'requestCounts', type: 'Request_Total', fields: [num('total')] },
       ],
-      timeseries({ bars: true, stacked: true })
+      timeseries({ bars: true, stacked: true }),
     ),
     variants(
       'subtitles-per-day',
@@ -374,14 +414,16 @@ const PERIOD: BandSpec = {
       [
         {
           query: { shape: 'timeSeries', agg: 'sum', bucket: '1d' },
-          sources: [{ plugin: 'bazarr', collector: 'stats', type: 'HistoryStats', fields: [num('movies', 'Movies'), num('episodes', 'Episodes')], legend: '{field}' }],
+          sources: [
+            { plugin: 'bazarr', collector: 'stats', type: 'HistoryStats', fields: [num('movies', 'Movies'), num('episodes', 'Episodes')], legend: '{field}' },
+          ],
         },
         {
           query: DAILY_COUNT,
           sources: [{ plugin: 'bazarr', collector: 'history', type: 'History', fields: [num('upgradable')], tags: ['media_type'], legend: '{tag:media_type}' }],
         },
       ],
-      timeseries({ bars: true, stacked: true })
+      timeseries({ bars: true, stacked: true }),
     ),
   ],
 };

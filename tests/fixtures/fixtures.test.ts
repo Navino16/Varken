@@ -1,12 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { VarkenConfigSchema } from '../../src/config/schemas/config.schema.js';
-import {
-  createMockHttpClient,
-  createMockAxios,
-  createMockVarkenConfig,
-  createMockGlobalConfig,
-  loggerMock,
-} from './index.js';
+import { createMockHttpClient, createMockAxios, createMockVarkenConfig, createMockGlobalConfig, loggerMock } from './index.js';
 
 describe('test fixtures', () => {
   describe('createMockHttpClient', () => {

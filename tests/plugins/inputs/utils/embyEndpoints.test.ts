@@ -78,9 +78,18 @@ describe('activityPoint', () => {
   it('maps an activity log entry', () => {
     expect(
       activityPoint(
-        { Id: 1234, Type: 'VideoPlayback', Severity: 'Information', UserId: 'u1', ItemId: 'i1', Name: 'alice is playing Arrival', Overview: 'IP address: 10.0.0.2', Date: '2026-11-25T09:00:00Z' },
-        'h'
-      )
+        {
+          Id: 1234,
+          Type: 'VideoPlayback',
+          Severity: 'Information',
+          UserId: 'u1',
+          ItemId: 'i1',
+          Name: 'alice is playing Arrival',
+          Overview: 'IP address: 10.0.0.2',
+          Date: '2026-11-25T09:00:00Z',
+        },
+        'h',
+      ),
     ).toEqual({
       tags: { type: 'Activity', activity_type: 'VideoPlayback', severity: 'Information', user_id: 'u1', item_id: 'i1' },
       fields: { hash: 'h', name: 'alice is playing Arrival' },
@@ -99,8 +108,21 @@ describe('activityPoint', () => {
 
 describe('userPoints', () => {
   const users = [
-    { Id: 'a', Name: 'admin', HasPassword: true, LastActivityDate: '2026-11-25T09:00:00Z', LastLoginDate: '2026-11-20T10:00:00Z', Policy: { IsAdministrator: true, IsDisabled: false, IsHidden: true } },
-    { Id: 'b', Name: 'bob', HasPassword: false, LastActivityDate: '2026-11-10T10:00:00Z', Policy: { IsAdministrator: false, IsDisabled: true, IsHidden: false } },
+    {
+      Id: 'a',
+      Name: 'admin',
+      HasPassword: true,
+      LastActivityDate: '2026-11-25T09:00:00Z',
+      LastLoginDate: '2026-11-20T10:00:00Z',
+      Policy: { IsAdministrator: true, IsDisabled: false, IsHidden: true },
+    },
+    {
+      Id: 'b',
+      Name: 'bob',
+      HasPassword: false,
+      LastActivityDate: '2026-11-10T10:00:00Z',
+      Policy: { IsAdministrator: false, IsDisabled: true, IsHidden: false },
+    },
     { Id: 'c', Name: 'carol', LastActivityDate: '0001-01-01T00:00:00Z' },
   ];
 
@@ -124,10 +146,18 @@ describe('devicePoints', () => {
   it('maps each device and the summary', () => {
     const points = devicePoints(
       [
-        { Id: 'd1', Name: 'iPhone', CustomName: 'Alice phone', AppName: 'Swiftfin', AppVersion: '1.2', LastUserName: 'alice', DateLastActivity: '2026-11-25T09:30:00Z' },
+        {
+          Id: 'd1',
+          Name: 'iPhone',
+          CustomName: 'Alice phone',
+          AppName: 'Swiftfin',
+          AppVersion: '1.2',
+          LastUserName: 'alice',
+          DateLastActivity: '2026-11-25T09:30:00Z',
+        },
         { Id: 'd2', Name: 'TV', AppName: 'Jellyfin Android TV', AppVersion: '0.18', LastUserName: 'bob', DateLastActivity: '2026-11-01T00:00:00Z' },
       ],
-      now
+      now,
     );
 
     expect(points[0]).toEqual({
@@ -160,8 +190,8 @@ describe('liveTvPoint', () => {
             { Status: 'ConflictedNotOk', StartDate: '2026-11-25T13:00:00Z' },
           ],
         },
-        now
-      )
+        now,
+      ),
     ).toEqual({
       tags: { type: 'LiveTv' },
       fields: { recordings: 12, recordings_in_progress: 1, timers: 4, recordings_scheduled: 2, recordings_failed: 2, next_recording_in_seconds: 3600 },

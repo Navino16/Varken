@@ -84,10 +84,7 @@ export function parseTimeSpan(span: string | null | undefined): number | undefin
   return Number(days ?? 0) * 86400 + Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds) + Number(fraction ?? 0);
 }
 
-export function queueEnrichment(
-  item: ServarrQueueLike,
-  now: Date
-): { tags: Record<string, string>; fields: Record<string, number>; floatFields: string[] } {
+export function queueEnrichment(item: ServarrQueueLike, now: Date): { tags: Record<string, string>; fields: Record<string, number>; floatFields: string[] } {
   const fields: Record<string, number> = {};
   if (isNumber(item.size)) {
     fields.size = Math.round(item.size);

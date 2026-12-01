@@ -60,22 +60,14 @@ const textConsoleFormat = winston.format.combine(
   filterSensitiveData(),
   winston.format.printf(({ timestamp, level, message, module, ...rest }) => {
     const modulePrefix = module ? `[${module}]` : '';
-    const extraKeys = Object.keys(rest).filter(
-      (k) => k !== 'level' && k !== 'timestamp' && k !== 'message' && k !== 'module'
-    );
-    const extras = extraKeys.length > 0
-      ? ` ${extraKeys.map((k) => `${k}=${JSON.stringify(rest[k])}`).join(' ')}`
-      : '';
+    const extraKeys = Object.keys(rest).filter((k) => k !== 'level' && k !== 'timestamp' && k !== 'message' && k !== 'module');
+    const extras = extraKeys.length > 0 ? ` ${extraKeys.map((k) => `${k}=${JSON.stringify(rest[k])}`).join(' ')}` : '';
     return `${timestamp} ${level} ${modulePrefix} ${message}${extras}`;
-  })
+  }),
 );
 
 // Structured JSON format — for production/log aggregators (ELK, Loki, Datadog)
-const jsonFormat = winston.format.combine(
-  winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
-  filterSensitiveData(),
-  winston.format.json()
-);
+const jsonFormat = winston.format.combine(winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), filterSensitiveData(), winston.format.json());
 
 // File output stays JSON regardless of LOG_FORMAT (always structured on disk)
 const fileFormat: winston.Logform.Format = jsonFormat;
@@ -131,10 +123,7 @@ export function createLogger(moduleName: string): winston.Logger {
  *   const instanceLog = withContext(log, { pluginId: this.config.id });
  *   instanceLog.info('Collected queue'); // → { module: 'Sonarr', pluginId: 1, message: ... }
  */
-export function withContext(
-  parent: winston.Logger,
-  context: Record<string, unknown>
-): winston.Logger {
+export function withContext(parent: winston.Logger, context: Record<string, unknown>): winston.Logger {
   return parent.child(context);
 }
 

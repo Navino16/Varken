@@ -50,12 +50,29 @@ const SERVER_INFO_SIZE: [number, number] = [12, 5];
 
 /** `optionalFields`: omitted when the service does not report them. */
 function serverInfo(collector: string, tags: string[], fields: string[], units: Record<string, string> = {}, optionalFields: string[] = []): PointSpec {
-  return { type: 'ServerInfo', title: 'Server', collector, view: 'table', tags, fields: [num('reachable'), ...nums(...fields), ...optionals(...optionalFields)], units, size: SERVER_INFO_SIZE };
+  return {
+    type: 'ServerInfo',
+    title: 'Server',
+    collector,
+    view: 'table',
+    tags,
+    fields: [num('reachable'), ...nums(...fields), ...optionals(...optionalFields)],
+    units,
+    size: SERVER_INFO_SIZE,
+  };
 }
 
 const healthPoints = (): PointSpec[] => [
   { type: 'Health', title: 'Health checks', collector: 'status', view: 'series', fields: nums('errors', 'warnings', 'notices') },
-  { type: 'HealthIssue', title: 'Health issues', collector: 'status', view: 'table', tags: ['level', 'source'], fields: [optional(str('message'))], size: [24, 6] },
+  {
+    type: 'HealthIssue',
+    title: 'Health issues',
+    collector: 'status',
+    view: 'table',
+    tags: ['level', 'source'],
+    fields: [optional(str('message'))],
+    size: [24, 6],
+  },
   {
     type: 'Task',
     title: 'Scheduled tasks',
@@ -67,7 +84,12 @@ const healthPoints = (): PointSpec[] => [
   },
 ];
 
-const SERVARR_SERVER_INFO = serverInfo('serverInfo', ['version', 'branch'], ['update_available', 'uptime_seconds', 'health_errors', 'health_warnings', 'health_notices'], seconds('uptime_seconds'));
+const SERVARR_SERVER_INFO = serverInfo(
+  'serverInfo',
+  ['version', 'branch'],
+  ['update_available', 'uptime_seconds', 'health_errors', 'health_warnings', 'health_notices'],
+  seconds('uptime_seconds'),
+);
 
 const QUEUE_TAGS = ['quality', 'protocol', 'download_client', 'indexer', 'status', 'tracked_download_state', 'tracked_download_status'];
 
@@ -85,7 +107,15 @@ const SERVARR: Record<Servarr, ServarrShape> = {
     queueTags: ['name', 'sxe'],
     missing: [
       { type: 'Missing', title: 'Missing episodes', collector: 'calendar', view: 'table', tags: ['name', 'sxe', 'epname', 'airsUTC'], fields: [HASH] },
-      { type: 'Future', title: 'Upcoming episodes', collector: 'calendar', view: 'table', tags: ['airsUTC', 'name', 'sxe', 'epname', 'downloaded'], fields: [HASH], mappings: { downloaded: { '0': 'no', '1': 'yes' } } },
+      {
+        type: 'Future',
+        title: 'Upcoming episodes',
+        collector: 'calendar',
+        view: 'table',
+        tags: ['airsUTC', 'name', 'sxe', 'epname', 'downloaded'],
+        fields: [HASH],
+        mappings: { downloaded: { '0': 'no', '1': 'yes' } },
+      },
     ],
     rootFolder: ['accessible', 'free_bytes', 'unmapped_folders'],
     rootFolderTags: ['path'],
@@ -100,7 +130,17 @@ const SERVARR: Record<Servarr, ServarrShape> = {
   },
   radarr: {
     queueTags: ['name'],
-    missing: [{ type: 'Missing', title: 'Missing movies', collector: 'missing', view: 'table', tags: ['name', 'Missing_Available'], fields: [HASH], mappings: { Missing_Available: { '0': 'no', '1': 'yes' } } }],
+    missing: [
+      {
+        type: 'Missing',
+        title: 'Missing movies',
+        collector: 'missing',
+        view: 'table',
+        tags: ['name', 'Missing_Available'],
+        fields: [HASH],
+        mappings: { Missing_Available: { '0': 'no', '1': 'yes' } },
+      },
+    ],
     rootFolder: ['accessible', 'free_bytes', 'unmapped_folders'],
     rootFolderTags: ['path'],
     library: ['movies', 'movies_monitored', 'movies_with_file', 'size_on_disk', 'collections'],
@@ -244,7 +284,15 @@ const callers = (type: string, tag: string, title: string): PointSpec => ({
 
 const PROWLARR: PointSpec[] = [
   { type: 'IndexerStats', title: 'Indexers', collector: 'indexerStats', view: 'table', tags: INDEXER_TAGS, fields: INDEXER_FIELDS, units: INDEXER_UNITS },
-  { type: 'IndexerStatsWindow', title: 'Indexers · 24 h', collector: 'indexerStats', view: 'table', tags: INDEXER_TAGS, fields: INDEXER_FIELDS, units: INDEXER_UNITS },
+  {
+    type: 'IndexerStatsWindow',
+    title: 'Indexers · 24 h',
+    collector: 'indexerStats',
+    view: 'table',
+    tags: INDEXER_TAGS,
+    fields: INDEXER_FIELDS,
+    units: INDEXER_UNITS,
+  },
   callers('UserAgentStats', 'user_agent', 'Applications'),
   callers('HostStats', 'host', 'Hosts'),
   {
@@ -270,14 +318,34 @@ const PROWLARR: PointSpec[] = [
   },
   ...healthPoints().slice(1),
   { type: 'IndexerStatusSummary', title: 'Disabled indexers', collector: 'status', view: 'series', fields: nums('disabled_indexers'), size: [12, 6] },
-  { type: 'Application', title: 'Synced applications', collector: 'inventory', view: 'table', tags: ['application', 'implementation', 'sync_level'], fields: [HASH], size: [12, 6] },
-  { type: 'Inventory', title: 'Inventory', collector: 'inventory', view: 'stats', fields: nums('indexers', 'indexers_enabled', 'applications', 'applications_syncing') },
+  {
+    type: 'Application',
+    title: 'Synced applications',
+    collector: 'inventory',
+    view: 'table',
+    tags: ['application', 'implementation', 'sync_level'],
+    fields: [HASH],
+    size: [12, 6],
+  },
+  {
+    type: 'Inventory',
+    title: 'Inventory',
+    collector: 'inventory',
+    view: 'stats',
+    fields: nums('indexers', 'indexers_enabled', 'applications', 'applications_syncing'),
+  },
   SERVARR_SERVER_INFO,
 ];
 
 const BAZARR: PointSpec[] = [
   { type: 'WantedTotal', title: 'Missing subtitles', collector: 'wanted', view: 'series', fields: nums('movies', 'episodes') },
-  { type: 'Badges', title: 'Badges', collector: 'status', view: 'series', fields: nums('wanted_episodes', 'wanted_movies', 'throttled_providers', 'health_issues', 'announcements', 'sonarr_signalr', 'radarr_signalr') },
+  {
+    type: 'Badges',
+    title: 'Badges',
+    collector: 'status',
+    view: 'series',
+    fields: nums('wanted_episodes', 'wanted_movies', 'throttled_providers', 'health_issues', 'announcements', 'sonarr_signalr', 'radarr_signalr'),
+  },
   {
     type: 'Wanted',
     title: 'Wanted subtitles',
@@ -311,7 +379,15 @@ const BAZARR: PointSpec[] = [
     size: [24, 5],
   },
   { type: 'Languages', title: 'Languages', collector: 'stats', view: 'stats', fields: nums('enabled', 'total') },
-  { type: 'Releases', title: 'Releases', collector: 'status', view: 'table', tags: ['latest'], fields: [num('releases'), ...optionals('releases_behind')], size: SERVER_INFO_SIZE },
+  {
+    type: 'Releases',
+    title: 'Releases',
+    collector: 'status',
+    view: 'table',
+    tags: ['latest'],
+    fields: [num('releases'), ...optionals('releases_behind')],
+    size: SERVER_INFO_SIZE,
+  },
   serverInfo('serverInfo', ['version', 'sonarr_version', 'radarr_version'], ['uptime_seconds', 'health_issues'], seconds('uptime_seconds')),
 ];
 
@@ -319,8 +395,20 @@ const REQUEST_COLUMNS = ['requested_date', 'title', 'media_type', 'requested_use
 const quotas = (...kinds: string[]): string[] => kinds.flatMap((kind) => [`${kind}_quota_limit`, `${kind}_quota_remaining`]);
 
 const OMBI: PointSpec[] = [
-  { type: 'Request_Counts', title: 'Request counts', collector: 'requestCounts', view: 'series', fields: [...nums('pending', 'approved', 'available'), ...optionals('denied')] },
-  { type: 'Request_Total', title: 'Request totals', collector: 'requestCounts', view: 'series', fields: nums('total', 'movies', 'tv_shows', 'tv_requests', 'music') },
+  {
+    type: 'Request_Counts',
+    title: 'Request counts',
+    collector: 'requestCounts',
+    view: 'series',
+    fields: [...nums('pending', 'approved', 'available'), ...optionals('denied')],
+  },
+  {
+    type: 'Request_Total',
+    title: 'Request totals',
+    collector: 'requestCounts',
+    view: 'series',
+    fields: nums('total', 'movies', 'tv_shows', 'tv_requests', 'music'),
+  },
   {
     type: 'Requests',
     title: 'Requests',
@@ -332,8 +420,23 @@ const OMBI: PointSpec[] = [
     mappings: { status: { '0': 'denied', '1': 'approved', '2': 'completed', '3': 'pending' } },
   },
   { type: 'Issues_Counts', title: 'Issues', collector: 'issueCounts', view: 'series', fields: nums('pending', 'in_progress', 'resolved') },
-  { type: 'Stats', title: 'Last 30 days', collector: 'totals', view: 'series', fields: nums('movie_requests_30d', 'tv_requests_30d', 'completed_tv_30d'), size: [12, 6] },
-  { type: 'Totals', title: 'Requests by status', collector: 'totals', view: 'table', tags: ['media_type'], fields: nums('total', 'available', 'processing', 'pending', 'denied', 'unavailable'), size: [12, 6] },
+  {
+    type: 'Stats',
+    title: 'Last 30 days',
+    collector: 'totals',
+    view: 'series',
+    fields: nums('movie_requests_30d', 'tv_requests_30d', 'completed_tv_30d'),
+    size: [12, 6],
+  },
+  {
+    type: 'Totals',
+    title: 'Requests by status',
+    collector: 'totals',
+    view: 'table',
+    tags: ['media_type'],
+    fields: nums('total', 'available', 'processing', 'pending', 'denied', 'unavailable'),
+    size: [12, 6],
+  },
   { type: 'Users', title: 'Users', collector: 'users', view: 'series', fields: nums('users', 'logged_in_30d') },
   {
     type: 'User',
@@ -349,9 +452,21 @@ const OMBI: PointSpec[] = [
 ];
 
 const OVERSEERR: PointSpec[] = [
-  { type: 'Request_Counts', title: 'Requests by status', collector: 'requestCounts', view: 'series', fields: [...nums('pending', 'approved', 'processing', 'available', 'declined'), ...optionals('completed')] },
+  {
+    type: 'Request_Counts',
+    title: 'Requests by status',
+    collector: 'requestCounts',
+    view: 'series',
+    fields: [...nums('pending', 'approved', 'processing', 'available', 'declined'), ...optionals('completed')],
+  },
   { type: 'Request_Counts', title: 'Requests by type', collector: 'requestCounts', view: 'series', fields: nums('total', 'movies', 'tv') },
-  { type: 'Issues_Counts', title: 'Issues', collector: 'requestCounts', view: 'series', fields: nums('open', 'closed', 'video', 'audio', 'subtitles', 'others') },
+  {
+    type: 'Issues_Counts',
+    title: 'Issues',
+    collector: 'requestCounts',
+    view: 'series',
+    fields: nums('open', 'closed', 'video', 'audio', 'subtitles', 'others'),
+  },
   { type: 'RequestTotals', title: 'Request problems', collector: 'totals', view: 'series', fields: nums('failed', 'unavailable', 'deleted') },
   {
     type: 'Requests',
@@ -362,7 +477,13 @@ const OVERSEERR: PointSpec[] = [
     fields: [HASH, num('seasons')],
     mappings: { status: { '1': 'pending', '2': 'approved', '3': 'declined', '4': 'failed', '5': 'completed' }, is_4k: { '0': 'no', '1': 'yes' } },
   },
-  { type: 'MediaTotals', title: 'Media', collector: 'totals', view: 'series', fields: nums('total', 'available', 'partially_available', 'all_available', 'processing', 'pending') },
+  {
+    type: 'MediaTotals',
+    title: 'Media',
+    collector: 'totals',
+    view: 'series',
+    fields: nums('total', 'available', 'partially_available', 'all_available', 'processing', 'pending'),
+  },
   { type: 'Cache', title: 'DNS cache', collector: 'status', view: 'series', fields: nums('dns_hits', 'dns_misses', 'dns_failures', 'dns_ipv4_fallbacks') },
   {
     type: 'Job',
@@ -392,7 +513,13 @@ const OVERSEERR: PointSpec[] = [
     fields: nums('tmdb_images', 'tmdb_image_size', 'avatar_images', 'avatar_image_size', 'dns_size', 'dns_max_size', 'dns_hit_rate'),
     units: { tmdb_image_size: 'bytes', avatar_image_size: 'bytes', dns_hit_rate: 'percentunit' },
   },
-  { type: 'Status', title: 'Status', collector: 'status', view: 'stats', fields: nums('total_requests', 'total_media_items', 'appdata', 'appdata_permissions') },
+  {
+    type: 'Status',
+    title: 'Status',
+    collector: 'status',
+    view: 'stats',
+    fields: nums('total_requests', 'total_media_items', 'appdata', 'appdata_permissions'),
+  },
   { type: 'Users', title: 'Users', collector: 'users', view: 'series', fields: nums('users') },
   serverInfo('serverInfo', ['version'], [], {}, ['update_available', 'commits_behind', 'restart_pending']),
   {
@@ -401,7 +528,10 @@ const OVERSEERR: PointSpec[] = [
     collector: 'users',
     view: 'table',
     tags: ['display_name', 'user_type'],
-    fields: [num('requests'), ...optionals(...['movie', 'tv'].flatMap((kind) => ['limit', 'days', 'used', 'remaining', 'restricted'].map((part) => `${kind}_quota_${part}`)))],
+    fields: [
+      num('requests'),
+      ...optionals(...['movie', 'tv'].flatMap((kind) => ['limit', 'days', 'used', 'remaining', 'restricted'].map((part) => `${kind}_quota_${part}`))),
+    ],
   },
 ];
 
@@ -414,8 +544,21 @@ const STATS_THROTTLE = 300;
 
 function streams(collector: string, extra: string[]): PointSpec[] {
   return [
-    { type: 'current_stream_stats', title: 'Streams', collector, view: 'series', fields: nums('stream_count', 'transcode_streams', 'direct_play_streams', 'direct_streams', ...extra) },
-    { type: 'current_stream_stats', title: 'Bandwidth', collector, view: 'series', fields: nums('total_bandwidth', 'lan_bandwidth', 'wan_bandwidth'), units: KBITS('total_bandwidth', 'lan_bandwidth', 'wan_bandwidth') },
+    {
+      type: 'current_stream_stats',
+      title: 'Streams',
+      collector,
+      view: 'series',
+      fields: nums('stream_count', 'transcode_streams', 'direct_play_streams', 'direct_streams', ...extra),
+    },
+    {
+      type: 'current_stream_stats',
+      title: 'Bandwidth',
+      collector,
+      view: 'series',
+      fields: nums('total_bandwidth', 'lan_bandwidth', 'wan_bandwidth'),
+      units: KBITS('total_bandwidth', 'lan_bandwidth', 'wan_bandwidth'),
+    },
   ];
 }
 
@@ -453,7 +596,14 @@ const TAUTULLI: PointSpec[] = [
   { type: 'PlaysByDate', title: 'Plays per day (Tautulli graphs)', collector: 'stats', view: 'series', fields: [...PLAYS, num('total')], bars: true },
   { type: 'PlaysByMonth', title: 'Plays per month (last 12 months)', collector: 'stats', view: 'series', fields: PLAYS, timeFrom: '1y', bars: true },
   { type: 'PlaysByStreamType', title: 'Plays by stream type', collector: 'stats', view: 'series', fields: nums(...STREAM_TYPES), bars: true },
-  { type: 'ConcurrentStreams', title: 'Concurrent streams', collector: 'stats', view: 'series', fields: nums(...STREAM_TYPES, 'max_concurrent_streams'), bars: true },
+  {
+    type: 'ConcurrentStreams',
+    title: 'Concurrent streams',
+    collector: 'stats',
+    view: 'series',
+    fields: nums(...STREAM_TYPES, 'max_concurrent_streams'),
+    bars: true,
+  },
   {
     type: 'PlaysByHourOfDay',
     title: 'Plays by hour of day (30 days)',
@@ -466,9 +616,38 @@ const TAUTULLI: PointSpec[] = [
     grafana: categoryBars('hour'),
   },
   // `rank` is a tag, compared as text: fine for 7 weekdays, wrong for a top 10.
-  { type: 'PlaysByDayOfWeek', title: 'Plays by weekday (30 days)', collector: 'stats', throttleSeconds: STATS_THROTTLE, view: 'table', tags: ['day', 'rank'], sortBy: 'rank', hide: ['rank'], fields: PLAYS, size: [12, 8] },
-  { type: 'StreamTypeByPlatform', title: 'Stream types by platform (30 days)', collector: 'stats', throttleSeconds: STATS_THROTTLE, view: 'table', tags: ['platform'], fields: nums(...STREAM_TYPES), size: [12, 8] },
-  { type: 'StreamTypeByUser', title: 'Stream types by user (30 days)', collector: 'stats', throttleSeconds: STATS_THROTTLE, view: 'table', tags: ['user'], fields: nums(...STREAM_TYPES), size: [12, 8] },
+  {
+    type: 'PlaysByDayOfWeek',
+    title: 'Plays by weekday (30 days)',
+    collector: 'stats',
+    throttleSeconds: STATS_THROTTLE,
+    view: 'table',
+    tags: ['day', 'rank'],
+    sortBy: 'rank',
+    hide: ['rank'],
+    fields: PLAYS,
+    size: [12, 8],
+  },
+  {
+    type: 'StreamTypeByPlatform',
+    title: 'Stream types by platform (30 days)',
+    collector: 'stats',
+    throttleSeconds: STATS_THROTTLE,
+    view: 'table',
+    tags: ['platform'],
+    fields: nums(...STREAM_TYPES),
+    size: [12, 8],
+  },
+  {
+    type: 'StreamTypeByUser',
+    title: 'Stream types by user (30 days)',
+    collector: 'stats',
+    throttleSeconds: STATS_THROTTLE,
+    view: 'table',
+    tags: ['user'],
+    fields: nums(...STREAM_TYPES),
+    size: [12, 8],
+  },
   {
     type: 'HomeStat',
     title: 'Home stats (30 days)',
@@ -515,7 +694,16 @@ const TAUTULLI: PointSpec[] = [
     collector: 'libraryMedia',
     view: 'table',
     tags: ['section_name', 'section_type'],
-    fields: nums('plays', 'duration_seconds', 'last_accessed_age_seconds', 'plays_30d', 'watch_seconds_30d', 'media_items', 'file_size', 'media_info_age_seconds'),
+    fields: nums(
+      'plays',
+      'duration_seconds',
+      'last_accessed_age_seconds',
+      'plays_30d',
+      'watch_seconds_30d',
+      'media_items',
+      'file_size',
+      'media_info_age_seconds',
+    ),
     units: { ...seconds('duration_seconds', 'last_accessed_age_seconds', 'watch_seconds_30d', 'media_info_age_seconds'), file_size: 'bytes' },
   },
   serverInfo('serverInfo', ['version', 'branch', 'pms_version'], ['pms_plexpass'], {}, ['update_available', 'pms_update_available']),
@@ -532,7 +720,15 @@ const PLEX: PointSpec[] = [
     fields: [num('progress_percent', 'progress'), num('bandwidth')],
     units: { progress: 'percent', bandwidth: 'Kbits' },
   },
-  { type: 'Play', title: 'Plays', collector: 'history', view: 'events', by: 'media_type', tags: ['username', 'media_type', 'device_name', 'platform'], fields: [HASH, str('title')] },
+  {
+    type: 'Play',
+    title: 'Plays',
+    collector: 'history',
+    view: 'events',
+    by: 'media_type',
+    tags: ['username', 'media_type', 'device_name', 'platform'],
+    fields: [HASH, str('title')],
+  },
   {
     type: 'Resources',
     title: 'CPU / RAM',
@@ -541,11 +737,44 @@ const PLEX: PointSpec[] = [
     fields: nums('host_cpu_percent', 'host_memory_percent', 'process_cpu_percent', 'process_memory_percent'),
     units: { host_cpu_percent: 'percent', host_memory_percent: 'percent', process_cpu_percent: 'percent', process_memory_percent: 'percent' },
   },
-  { type: 'Bandwidth', title: 'Bandwidth per day', collector: 'status', view: 'series', agg: 'sum', bucket: '1d', by: 'network', fields: nums('bytes'), units: { bytes: 'bytes' } },
-  { type: 'TranscodeSessions', title: 'Transcoder', collector: 'status', view: 'series', fields: nums('count', 'video_transcodes', 'audio_transcodes', 'hw_decoding', 'hw_encoding', 'throttled') },
-  { type: 'ButlerTask', title: 'Butler tasks', collector: 'status', view: 'table', tags: ['task'], fields: nums('enabled', 'randomized', 'interval_days'), size: [12, 8] },
+  {
+    type: 'Bandwidth',
+    title: 'Bandwidth per day',
+    collector: 'status',
+    view: 'series',
+    agg: 'sum',
+    bucket: '1d',
+    by: 'network',
+    fields: nums('bytes'),
+    units: { bytes: 'bytes' },
+  },
+  {
+    type: 'TranscodeSessions',
+    title: 'Transcoder',
+    collector: 'status',
+    view: 'series',
+    fields: nums('count', 'video_transcodes', 'audio_transcodes', 'hw_decoding', 'hw_encoding', 'throttled'),
+  },
+  {
+    type: 'ButlerTask',
+    title: 'Butler tasks',
+    collector: 'status',
+    view: 'table',
+    tags: ['task'],
+    fields: nums('enabled', 'randomized', 'interval_days'),
+    size: [12, 8],
+  },
   { type: 'Activities', title: 'Server activities', collector: 'status', view: 'series', fields: nums('count'), size: [12, 6] },
-  { type: 'Activity', title: 'Running activities', collector: 'status', view: 'table', tags: ['activity_type'], fields: optionals('present', 'progress', 'cancellable'), units: { progress: 'percent' }, size: [12, 6] },
+  {
+    type: 'Activity',
+    title: 'Running activities',
+    collector: 'status',
+    view: 'table',
+    tags: ['activity_type'],
+    fields: optionals('present', 'progress', 'cancellable'),
+    units: { progress: 'percent' },
+    size: [12, 6],
+  },
   { type: 'BackgroundTranscodes', title: 'Background transcodes', collector: 'status', view: 'series', fields: nums('count'), size: [12, 6] },
   {
     type: 'BackgroundTranscode',
@@ -557,7 +786,16 @@ const PLEX: PointSpec[] = [
     units: { progress: 'percent', remaining_seconds: 's', size: 'bytes' },
     size: [12, 6],
   },
-  { type: 'Updater', title: 'Updates', collector: 'status', view: 'table', tags: ['state', 'version'], fields: nums('can_install', 'checked_age_seconds', 'releases'), units: seconds('checked_age_seconds'), size: [12, 8] },
+  {
+    type: 'Updater',
+    title: 'Updates',
+    collector: 'status',
+    view: 'table',
+    tags: ['state', 'version'],
+    fields: nums('can_install', 'checked_age_seconds', 'releases'),
+    units: seconds('checked_age_seconds'),
+    size: [12, 8],
+  },
   serverInfo('serverInfo', ['version', 'platform', 'remote_access'], ['update_available'], {}, ['active_transcodes']),
   {
     type: 'library_stats',
@@ -568,8 +806,23 @@ const PLEX: PointSpec[] = [
     fields: [...nums('total', 'added_7d', 'locations', 'refreshing', 'scanned_age_seconds'), ...optionals('seasons', 'episodes', 'albums', 'tracks')],
     units: seconds('scanned_age_seconds'),
   },
-  { type: 'LiveTv', title: 'Live TV', collector: 'liveTv', view: 'series', fields: [num('sessions'), ...optionals('recordings_scheduled', 'recordings_in_progress', 'recordings_failed')] },
-  { type: 'Recording', title: 'Recordings', collector: 'liveTv', view: 'table', tags: ['grab_id', 'provider'], fields: optionals('present', 'percent'), units: { percent: 'percent' }, size: [12, 8] },
+  {
+    type: 'LiveTv',
+    title: 'Live TV',
+    collector: 'liveTv',
+    view: 'series',
+    fields: [num('sessions'), ...optionals('recordings_scheduled', 'recordings_in_progress', 'recordings_failed')],
+  },
+  {
+    type: 'Recording',
+    title: 'Recordings',
+    collector: 'liveTv',
+    view: 'table',
+    tags: ['grab_id', 'provider'],
+    fields: optionals('present', 'percent'),
+    units: { percent: 'percent' },
+    size: [12, 8],
+  },
   { type: 'Inventory', title: 'Inventory', collector: 'inventory', view: 'stats', fields: nums('accounts', 'devices') },
   { type: 'Device', title: 'Devices', collector: 'inventory', view: 'table', tags: ['device_name', 'platform'], fields: nums('present', 'created_age_days') },
 ];
@@ -577,20 +830,50 @@ const PLEX: PointSpec[] = [
 function mediaServerPoints(plugin: 'jellyfin' | 'emby'): PointSpec[] {
   const jellyfin = plugin === 'jellyfin';
   return [
-    { type: 'current_stream_stats', title: 'Streams', collector: 'sessions', view: 'series', fields: nums('stream_count', 'transcode_streams', 'direct_play_streams', 'direct_streams', 'lan_streams', 'wan_streams') },
-    { type: 'current_stream_stats', title: 'Clients', collector: 'sessions', view: 'series', fields: nums('connected_clients', 'connected_users', 'streaming_users') },
+    {
+      type: 'current_stream_stats',
+      title: 'Streams',
+      collector: 'sessions',
+      view: 'series',
+      fields: nums('stream_count', 'transcode_streams', 'direct_play_streams', 'direct_streams', 'lan_streams', 'wan_streams'),
+    },
+    {
+      type: 'current_stream_stats',
+      title: 'Clients',
+      collector: 'sessions',
+      view: 'series',
+      fields: nums('connected_clients', 'connected_users', 'streaming_users'),
+    },
     {
       type: 'Session',
       title: 'Now playing',
       collector: 'sessions',
       view: 'table',
       tags: [...SESSION_TAGS, 'video_decision', 'play_method', 'network', 'transcode_reasons', ...(jellyfin ? ['hw_acceleration'] : [])],
-      fields: [num('progress_percent', 'progress'), ...optionals('stream_bitrate'), ...(jellyfin ? [] : [optional(num('transcode_cpu_percent', 'transcoder_cpu')), ...optionals('video_decoder_hw', 'video_encoder_hw')])],
+      fields: [
+        num('progress_percent', 'progress'),
+        ...optionals('stream_bitrate'),
+        ...(jellyfin ? [] : [optional(num('transcode_cpu_percent', 'transcoder_cpu')), ...optionals('video_decoder_hw', 'video_encoder_hw')]),
+      ],
       units: { progress: 'percent', stream_bitrate: 'Kbits', transcoder_cpu: 'percent' },
     },
-    { type: 'Activity', title: 'Activity', collector: 'history', view: 'events', by: 'activity_type', tags: ['activity_type', 'severity', 'user_id'], fields: [HASH, str('name')] },
+    {
+      type: 'Activity',
+      title: 'Activity',
+      collector: 'history',
+      view: 'events',
+      by: 'activity_type',
+      tags: ['activity_type', 'severity', 'user_id'],
+      fields: [HASH, str('name')],
+    },
     { type: 'Tasks', title: 'Tasks', collector: 'status', view: 'series', fields: nums('running', 'failed') },
-    { type: 'Plugins', title: 'Plugins', collector: 'status', view: 'series', fields: nums('plugins', ...(jellyfin ? ['plugins_active', 'plugins_failing'] : [])) },
+    {
+      type: 'Plugins',
+      title: 'Plugins',
+      collector: 'status',
+      view: 'series',
+      fields: nums('plugins', ...(jellyfin ? ['plugins_active', 'plugins_failing'] : [])),
+    },
     {
       type: 'Task',
       title: 'Scheduled tasks',
@@ -600,7 +883,15 @@ function mediaServerPoints(plugin: 'jellyfin' | 'emby'): PointSpec[] {
       fields: nums('progress', 'last_execution_age_seconds', 'last_duration_seconds'),
       units: { progress: 'percent', ...seconds('last_execution_age_seconds', 'last_duration_seconds') },
     },
-    { type: 'Plugin', title: 'Installed plugins', collector: 'status', view: 'table', tags: ['plugin', 'version', ...(jellyfin ? ['status'] : [])], fields: nums('installed'), size: [12, 8] },
+    {
+      type: 'Plugin',
+      title: 'Installed plugins',
+      collector: 'status',
+      view: 'table',
+      tags: ['plugin', 'version', ...(jellyfin ? ['status'] : [])],
+      fields: nums('installed'),
+      size: [12, 8],
+    },
     ...(jellyfin
       ? [
           {
@@ -630,11 +921,25 @@ function mediaServerPoints(plugin: 'jellyfin' | 'emby'): PointSpec[] {
       title: 'Live TV',
       collector: 'liveTv',
       view: 'series',
-      fields: [...nums('recordings', 'recordings_in_progress', 'timers', 'recordings_scheduled', 'recordings_failed'), ...optionals('next_recording_in_seconds')],
+      fields: [
+        ...nums('recordings', 'recordings_in_progress', 'timers', 'recordings_scheduled', 'recordings_failed'),
+        ...optionals('next_recording_in_seconds'),
+      ],
       units: { next_recording_in_seconds: 's' },
     },
-    serverInfo('serverInfo', ['version'], [], {}, [...(jellyfin ? [] : ['update_available']), 'restart_pending', 'shutting_down', ...(jellyfin ? [] : ['maintenance_mode'])]),
-    { type: 'item_counts', title: 'Items', collector: 'libraries', view: 'stats', fields: nums('movies', 'series', 'episodes', 'artists', 'albums', 'songs', 'books', 'box_sets', 'total') },
+    serverInfo('serverInfo', ['version'], [], {}, [
+      ...(jellyfin ? [] : ['update_available']),
+      'restart_pending',
+      'shutting_down',
+      ...(jellyfin ? [] : ['maintenance_mode']),
+    ]),
+    {
+      type: 'item_counts',
+      title: 'Items',
+      collector: 'libraries',
+      view: 'stats',
+      fields: nums('movies', 'series', 'episodes', 'artists', 'albums', 'songs', 'books', 'box_sets', 'total'),
+    },
     { type: 'Users', title: 'User counts', collector: 'inventory', view: 'stats', fields: nums('users', 'admins', 'disabled', 'active_24h', 'active_30d') },
     { type: 'Devices', title: 'Device counts', collector: 'inventory', view: 'stats', fields: nums('devices', 'active_24h') },
     {
@@ -663,7 +968,13 @@ function mediaServerPoints(plugin: 'jellyfin' | 'emby'): PointSpec[] {
 const COLLECTOR_TAGS = ['plugin', 'server', 'collector'];
 
 const VARKEN: PointSpec[] = [
-  { type: 'Status', title: 'Varken', view: 'stats', fields: nums('uptime_seconds', 'collectors', 'collectors_open', 'outputs'), units: seconds('uptime_seconds') },
+  {
+    type: 'Status',
+    title: 'Varken',
+    view: 'stats',
+    fields: nums('uptime_seconds', 'collectors', 'collectors_open', 'outputs'),
+    units: seconds('uptime_seconds'),
+  },
   {
     type: 'Collector',
     title: 'Collectors',

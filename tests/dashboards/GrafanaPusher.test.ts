@@ -36,7 +36,7 @@ vi.mock('../../src/dashboards/delivery.js', async (importOriginal) => ({
         tags: ['varken'],
         panels: [{ id: 1, type: 'stat', title: 'A', gridPos: { x: 0, y: 0, w: 1, h: 1 }, datasource: { type: 'influxdb', uid: '${DS_VARKEN}' } }],
       },
-    }))
+    })),
   ),
 }));
 
@@ -64,7 +64,7 @@ class FakeGrafana {
   postGate?: Promise<void>;
 
   client: GrafanaClient = {
-    get: async <T,>(url: string, config?: AxiosRequestConfig): Promise<{ status: number; data: T }> => {
+    get: async <T>(url: string, config?: AxiosRequestConfig): Promise<{ status: number; data: T }> => {
       this.calls.push(`GET ${url}`);
       this.getConfigs.push(config);
       if (url === '/api/search') {
@@ -89,7 +89,7 @@ class FakeGrafana {
       const dashboard = this.dashboards.get(uid);
       return dashboard ? { status: 200, data: { dashboard } as T } : { status: 404, data: { message: 'Dashboard not found' } as T };
     },
-    post: async <T,>(url: string, body: unknown): Promise<{ data: T }> => {
+    post: async <T>(url: string, body: unknown): Promise<{ data: T }> => {
       this.calls.push(`POST ${url}`);
       const payload = body as Record<string, unknown>;
       if (url === '/api/folders') {
@@ -192,14 +192,17 @@ describe('GrafanaPusher', () => {
     await pusher().sync(config());
     expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
     expect(log.warn).toHaveBeenCalledWith(
-      'Grafana push of varken-overview-influxdb1 skipped: dashboard users-own in the same folder is already titled "Varken overview"'
+      'Grafana push of varken-overview-influxdb1 skipped: dashboard users-own in the same folder is already titled "Varken overview"',
     );
     const search = grafana.getConfigs.find((cfg) => cfg?.params?.type === 'dash-db');
     expect(search?.params).toMatchObject({ query: 'Varken overview', type: 'dash-db' });
   });
 
   it('checks titles in General without a folder', async () => {
-    grafana.foreign = [{ uid: 'users-own', title: 'Varken overview' }, { uid: 'in-folder', title: 'Varken detailed', folderUid: 'x' }];
+    grafana.foreign = [
+      { uid: 'users-own', title: 'Varken overview' },
+      { uid: 'in-folder', title: 'Varken detailed', folderUid: 'x' },
+    ];
     await pusher().sync(config({ folder: undefined }));
     expect(dashboardPosts().map(({ body }) => (body.dashboard as { uid: string }).uid)).toEqual(['varken-detailed-influxdb1']);
   });
@@ -295,7 +298,11 @@ describe('GrafanaPusher', () => {
     expect([200, 404, 401, 500].map((status) => validateStatus(status))).toEqual([true, true, false, false]);
   });
 
-  it.each([['an array', '[]'], ['null', 'null'], ['a non-string hash', '{"varken-overview-influxdb1":1}']])('ignores a state file holding %s', async (_name, content) => {
+  it.each([
+    ['an array', '[]'],
+    ['null', 'null'],
+    ['a non-string hash', '{"varken-overview-influxdb1":1}'],
+  ])('ignores a state file holding %s', async (_name, content) => {
     await fs.writeFile(path.join(stateFolder, 'grafana-dashboards.json'), content);
     await pusher().sync(config());
     expect(dashboardPosts()).toHaveLength(2);

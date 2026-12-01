@@ -40,7 +40,7 @@ describe.each(contractRoutes)('$service GET $path', (route) => {
 
 describe('pinned spec files', () => {
   const canonical = Object.entries(loadManifest()).filter(
-    ([, entry]) => entry.refresh !== false && ['url', 'redoc-page', 'runtime'].includes(entry.refresh.kind)
+    ([, entry]) => entry.refresh !== false && ['url', 'redoc-page', 'runtime'].includes(entry.refresh.kind),
   );
 
   const files = [

@@ -241,11 +241,7 @@ describe('Orchestrator', () => {
       await orchestrator.start();
 
       // Call stop multiple times simultaneously
-      const stopPromises = [
-        orchestrator.stop(),
-        orchestrator.stop(),
-        orchestrator.stop(),
-      ];
+      const stopPromises = [orchestrator.stop(), orchestrator.stop(), orchestrator.stop()];
 
       await Promise.all(stopPromises);
 

@@ -28,7 +28,10 @@ describe('grafana section', () => {
   });
 
   it('keeps a folder and explicit kinds', () => {
-    const parsed = VarkenConfigSchema.parse({ ...base, grafana: { ...grafana, folder: 'Varken', dashboards: [{ output: 'influxdb1', datasource: 'ds', kinds: ['detailed'] }] } });
+    const parsed = VarkenConfigSchema.parse({
+      ...base,
+      grafana: { ...grafana, folder: 'Varken', dashboards: [{ output: 'influxdb1', datasource: 'ds', kinds: ['detailed'] }] },
+    });
     expect(parsed.grafana?.folder).toBe('Varken');
     expect(parsed.grafana?.dashboards[0].kinds).toEqual(['detailed']);
   });

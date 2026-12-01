@@ -83,15 +83,11 @@ export class RadarrPlugin extends BaseInputPlugin<RadarrConfig> {
     const schedules: ScheduleConfig[] = [];
 
     if (this.config.queue.enabled) {
-      schedules.push(
-        this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue)
-      );
+      schedules.push(this.createSchedule('queue', this.config.queue.intervalSeconds, true, this.collectQueue));
     }
 
     if (this.config.missing.enabled) {
-      schedules.push(
-        this.createSchedule('missing', this.config.missing.intervalSeconds, true, this.collectMissing)
-      );
+      schedules.push(this.createSchedule('missing', this.config.missing.intervalSeconds, true, this.collectMissing));
     }
 
     if (this.config.status.enabled) {
@@ -164,8 +160,8 @@ export class RadarrPlugin extends BaseInputPlugin<RadarrConfig> {
             },
             { hash: hashId, ...enrichment.fields },
             undefined,
-            enrichment.floatFields
-          )
+            enrichment.floatFields,
+          ),
         );
       }
 
@@ -212,8 +208,8 @@ export class RadarrPlugin extends BaseInputPlugin<RadarrConfig> {
             },
             {
               hash: hashId,
-            }
-          )
+            },
+          ),
         );
       }
 
@@ -255,9 +251,7 @@ export class RadarrPlugin extends BaseInputPlugin<RadarrConfig> {
         this.radarr.get('/api/v3/wanted/cutoff', { query: wanted }),
         this.radarr.get('/api/v3/blocklist', { query: { page: 1, pageSize: 1 } }),
       ]);
-      return this.createPoints([
-        totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords }),
-      ]);
+      return this.createPoints([totalsPoint({ missing: missing.totalRecords, cutoff_unmet: cutoff.totalRecords, blocklist: blocklist.totalRecords })]);
     });
   }
 
@@ -265,10 +259,13 @@ export class RadarrPlugin extends BaseInputPlugin<RadarrConfig> {
     return this.safeFetch('collect Radarr history', async () => {
       const date = (await this.eventCursor('history')).toISOString();
       const records = await this.radarr.get('/api/v3/history/since', { query: { date, includeMovie: false } });
-      const fresh = await this.takeNewEvents('history', records, (r) => Date.parse(r.date ?? ''), (r) => String(r.id));
-      return this.createPoints(
-        fresh.flatMap((r) => historyPoint(r, { movieId: r.movieId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? [])
+      const fresh = await this.takeNewEvents(
+        'history',
+        records,
+        (r) => Date.parse(r.date ?? ''),
+        (r) => String(r.id),
       );
+      return this.createPoints(fresh.flatMap((r) => historyPoint(r, { movieId: r.movieId ?? 0 }, this.hashit(`${this.config.id}${r.id}`)) ?? []));
     });
   }
 
