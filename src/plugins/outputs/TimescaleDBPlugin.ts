@@ -1,8 +1,8 @@
 import { Pool, type PoolConfig } from 'pg';
 import type { z } from 'zod';
-import { createLogger } from '../../core/Logger';
-import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types';
-import type { TimescaleDBConfigSchema } from '../../config/schemas/config.schema';
+import { createLogger } from '../../core/Logger.js';
+import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types.js';
+import type { TimescaleDBConfigSchema } from '../../config/schemas/config.schema.js';
 
 export type TimescaleDBConfig = z.infer<typeof TimescaleDBConfigSchema>;
 

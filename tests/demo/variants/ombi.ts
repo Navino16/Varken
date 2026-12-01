@@ -1,8 +1,8 @@
-import type { JsonResponse } from '../../../src/types/api-contract';
-import type { paths } from '../../../src/types/generated/ombi';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { cumulative } from '../timeline';
-import { cycle, fixtureOf } from './fixtures';
+import type { JsonResponse } from '../../../src/types/api-contract.js';
+import type { paths } from '../../../src/types/generated/ombi.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { cumulative } from '../timeline.js';
+import { cycle, fixtureOf } from './fixtures.js';
 
 type MovieRequests = JsonResponse<paths, '/api/v1/Request/movie'>;
 type TvRequests = JsonResponse<paths, '/api/v1/Request/tv'>;

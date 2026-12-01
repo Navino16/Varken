@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { ConfigLoader, ConfigMigrator } from '../../src/config';
-import { GlobalConfigSchema } from '../../src/config/schemas/config.schema';
+import { ConfigLoader, ConfigMigrator } from '../../src/config/index.js';
+import { GlobalConfigSchema } from '../../src/config/schemas/config.schema.js';
 
 describe('Config Index', () => {
   describe('exports', () => {

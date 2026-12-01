@@ -1,4 +1,4 @@
-import type { PanelTemplate } from './model';
+import type { PanelTemplate } from './model.js';
 
 /** Grafana-side combination of the per-source targets: translators never merge measurements (plan 04). */
 const REDUCE_LAST = { id: 'reduce', options: { mode: 'seriesToRows', reducers: ['lastNotNull'] } };

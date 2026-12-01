@@ -1,8 +1,8 @@
-import type { PointSpec } from '../../../types/plugin.types';
-import type { components } from '../../../types/generated/tautulli';
-import { numberOf } from './numbers';
-import { ageSeconds } from './time';
-import { bucketRange, type Bucket } from './buckets';
+import type { PointSpec } from '../../../types/plugin.types.js';
+import type { components } from '../../../types/generated/tautulli.js';
+import { numberOf } from './numbers.js';
+import { ageSeconds } from './time.js';
+import { bucketRange, type Bucket } from './buckets.js';
 
 type Graph = components['schemas']['Graph'];
 type HomeStat = components['schemas']['HomeStat'];

@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { VictoriaMetricsPlugin } from '../../../src/plugins/outputs/VictoriaMetricsPlugin';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { VictoriaMetricsPlugin } from '../../../src/plugins/outputs/VictoriaMetricsPlugin.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', () => ({
+vi.mock('../../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -15,9 +15,9 @@ vi.mock('../../../src/core/Logger', () => ({
 const mockPost = vi.fn().mockResolvedValue({ status: 204 });
 const mockGet = vi.fn().mockResolvedValue({ status: 200 });
 
-vi.mock('../../../src/utils/http', async () => {
+vi.mock('../../../src/utils/http.js', async () => {
   const actual = await vi.importActual<typeof import('../../../src/utils/http')>(
-    '../../../src/utils/http'
+    '../../../src/utils/http.js'
   );
   return {
     ...actual,

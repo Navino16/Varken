@@ -1,13 +1,13 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import { normalizeMediaType } from './utils/mediaType';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { PlexConfig } from '../../types/inputs/plex.types';
-import type { paths } from '../../types/generated/plex';
-import { booleanFlags } from './utils/flags';
-import { isNumber, pickNumbers } from './utils/numbers';
-import { resolutionBucket, resolutionLabel } from './utils/mediaStreams';
-import { ageSeconds } from './utils/time';
-import { eventTimestamp } from './utils/events';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import { normalizeMediaType } from './utils/mediaType.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { PlexConfig } from '../../types/inputs/plex.types.js';
+import type { paths } from '../../types/generated/plex.js';
+import { booleanFlags } from './utils/flags.js';
+import { isNumber, pickNumbers } from './utils/numbers.js';
+import { resolutionBucket, resolutionLabel } from './utils/mediaStreams.js';
+import { ageSeconds } from './utils/time.js';
+import { eventTimestamp } from './utils/events.js';
 import {
   activityPoints,
   backgroundTranscodePoints,
@@ -15,7 +15,7 @@ import {
   resourcesPoint,
   transcodeSessionsPoint,
   updaterPoint,
-} from './utils/plexStatus';
+} from './utils/plexStatus.js';
 
 type Sessions = paths['/status/sessions']['get']['responses'][200]['content']['application/json'];
 type PlexSession = NonNullable<NonNullable<Sessions['MediaContainer']>['Metadata']>[number];

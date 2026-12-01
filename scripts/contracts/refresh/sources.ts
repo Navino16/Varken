@@ -1,4 +1,4 @@
-import type { RefreshSource } from '../../../tests/contracts/lib/spec';
+import type { RefreshSource } from '../../../tests/contracts/lib/spec.js';
 
 export type FetchText = (url: string) => Promise<string>;
 export type FetchJson = (url: string) => Promise<unknown>;

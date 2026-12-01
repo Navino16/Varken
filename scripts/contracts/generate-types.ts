@@ -9,9 +9,9 @@ import {
   loadManifest,
   OPENAPI_TYPESCRIPT_VERSION,
   type ServiceId,
-} from '../../tests/contracts/lib/spec';
+} from '../../tests/contracts/lib/spec.js';
 
-const outputDir = path.resolve(__dirname, '../../src/types/generated');
+const outputDir = path.resolve(import.meta.dirname, '../../src/types/generated');
 
 export function generateTypes(service: ServiceId): void {
   const { entry, spec } = loadContract(service);
@@ -38,7 +38,7 @@ export function generateTypes(service: ServiceId): void {
   }
 }
 
-if (require.main === module) {
+if (import.meta.main) {
   const requested = process.argv.slice(2) as ServiceId[];
   const manifest = loadManifest();
   const services = requested.length > 0 ? requested : (Object.keys(manifest) as ServiceId[]);

@@ -1,6 +1,6 @@
-import { findRoute, loadFixture } from '../../contracts/registry';
-import type { ServiceId } from '../../contracts/lib/spec';
-import { activity, eventsIn, random, type DemoEvent } from '../timeline';
+import { findRoute, loadFixture } from '../../contracts/registry.js';
+import type { ServiceId } from '../../contracts/lib/spec.js';
+import { activity, eventsIn, random, type DemoEvent } from '../timeline.js';
 
 export const HOUR = 3_600_000;
 const LOOKBACK = 24 * HOUR;

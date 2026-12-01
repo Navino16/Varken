@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as yaml from 'yaml';
-import { createLogger } from '../core/Logger';
+import { createLogger } from '../core/Logger.js';
 
 const logger = createLogger('ConfigMigrator');
 

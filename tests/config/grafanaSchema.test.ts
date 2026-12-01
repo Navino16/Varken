@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { VarkenConfigSchema } from '../../src/config/schemas/config.schema';
+import { VarkenConfigSchema } from '../../src/config/schemas/config.schema.js';
 
 const base = {
   outputs: { influxdb1: { url: 'influx' } },

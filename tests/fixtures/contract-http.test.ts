@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createContractHttpClient } from './contract-http';
-import { loadFixture } from '../contracts/registry';
+import { createContractHttpClient } from './contract-http.js';
+import { loadFixture } from '../contracts/registry.js';
 
 type Movie = { title: string };
 

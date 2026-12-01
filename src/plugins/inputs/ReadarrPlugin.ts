@@ -1,12 +1,12 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import { PROTOCOL_ID } from './constants';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { ReadarrConfig } from '../../types/inputs/readarr.types';
-import type { paths } from '../../types/generated/readarr';
-import { servarrServerInfo } from './utils/servarrServerInfo';
-import { queueEnrichment, statusPoints, totalsPoint, historyPoint, releaseAgeDays, sumFields } from './utils/servarr';
-import { pickNumbers } from './utils/numbers';
-import { booleanFlags } from './utils/flags';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import { PROTOCOL_ID } from './constants.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { ReadarrConfig } from '../../types/inputs/readarr.types.js';
+import type { paths } from '../../types/generated/readarr.js';
+import { servarrServerInfo } from './utils/servarrServerInfo.js';
+import { queueEnrichment, statusPoints, totalsPoint, historyPoint, releaseAgeDays, sumFields } from './utils/servarr.js';
+import { pickNumbers } from './utils/numbers.js';
+import { booleanFlags } from './utils/flags.js';
 
 /**
  * Readarr input plugin

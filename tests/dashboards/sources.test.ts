@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { GlobalConfigSchema, InputsConfigSchema } from '../../src/config/schemas/config.schema';
-import type { SourceSpec } from '../../src/dashboards/model';
-import { MEASUREMENTS, resolveSources, type SourceContext } from '../../src/dashboards/sources';
-import { getInputPluginRegistry } from '../../src/plugins/inputs';
+import { GlobalConfigSchema, InputsConfigSchema } from '../../src/config/schemas/config.schema.js';
+import type { SourceSpec } from '../../src/dashboards/model.js';
+import { MEASUREMENTS, resolveSources, type SourceContext } from '../../src/dashboards/sources.js';
+import { getInputPluginRegistry } from '../../src/plugins/inputs/index.js';
 
 function context(inputs: Record<string, unknown>, options: { selfMetrics?: boolean; pairedPlex?: [number, number[]][] } = {}): SourceContext {
   return {

@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { contractHash, loadManifest, type ServiceId } from './lib/spec';
+import { contractHash, loadManifest, type ServiceId } from './lib/spec.js';
 
-const generatedDir = path.resolve(__dirname, '../../src/types/generated');
+const generatedDir = path.resolve(import.meta.dirname, '../../src/types/generated');
 
 describe.each(Object.keys(loadManifest()) as ServiceId[])('generated types for %s', (service) => {
   const file = path.join(generatedDir, `${service}.ts`);

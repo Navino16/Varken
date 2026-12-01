@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { OverseerrPlugin } from '../../../src/plugins/inputs/OverseerrPlugin';
-import type { OverseerrConfig } from '../../../src/types/inputs/overseerr.types';
-import type { components, paths } from '../../../src/types/generated/seerr';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
+import { OverseerrPlugin } from '../../../src/plugins/inputs/OverseerrPlugin.js';
+import type { OverseerrConfig } from '../../../src/types/inputs/overseerr.types.js';
+import type { components, paths } from '../../../src/types/generated/seerr.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

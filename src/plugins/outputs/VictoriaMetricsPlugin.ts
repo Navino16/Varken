@@ -1,10 +1,10 @@
 import type { AxiosInstance } from 'axios';
 import type { z } from 'zod';
-import { BaseOutputPlugin } from './BaseOutputPlugin';
-import type { DataPoint, PluginMetadata } from '../../types/plugin.types';
-import type { VictoriaMetricsConfigSchema } from '../../config/schemas/config.schema';
-import { createHttpClient, withTimeout } from '../../utils/http';
-import { formatHelpfulError } from '../../utils/errors';
+import { BaseOutputPlugin } from './BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata } from '../../types/plugin.types.js';
+import type { VictoriaMetricsConfigSchema } from '../../config/schemas/config.schema.js';
+import { createHttpClient, withTimeout } from '../../utils/http.js';
+import { formatHelpfulError } from '../../utils/errors.js';
 
 export type VictoriaMetricsConfig = z.infer<typeof VictoriaMetricsConfigSchema>;
 

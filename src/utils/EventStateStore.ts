@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createLogger } from '../core/Logger';
+import { createLogger } from '../core/Logger.js';
 
 const logger = createLogger('EventStateStore');
 

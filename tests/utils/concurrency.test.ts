@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mapLimit } from '../../src/utils/concurrency';
+import { mapLimit } from '../../src/utils/concurrency.js';
 
 describe('mapLimit', () => {
   it('keeps the input order', async () => {

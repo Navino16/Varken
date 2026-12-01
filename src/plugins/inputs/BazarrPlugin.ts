@@ -1,12 +1,12 @@
-import { BaseInputPlugin } from './BaseInputPlugin';
-import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types';
-import type { BazarrConfig } from '../../types/inputs/bazarr.types';
-import type { components, paths } from '../../types/generated/bazarr';
-import { uptimeSeconds } from './utils/uptime';
-import { booleanFlags } from './utils/flags';
-import { pickNumbers } from './utils/numbers';
-import { eventTimestamp } from './utils/events';
-import { bucketRange, type Bucket } from './utils/buckets';
+import { BaseInputPlugin } from './BaseInputPlugin.js';
+import type { PluginMetadata, DataPoint, PointSpec, ScheduleConfig } from '../../types/plugin.types.js';
+import type { BazarrConfig } from '../../types/inputs/bazarr.types.js';
+import type { components, paths } from '../../types/generated/bazarr.js';
+import { uptimeSeconds } from './utils/uptime.js';
+import { booleanFlags } from './utils/flags.js';
+import { pickNumbers } from './utils/numbers.js';
+import { eventTimestamp } from './utils/events.js';
+import { bucketRange, type Bucket } from './utils/buckets.js';
 
 const SCORE_FLOAT_FIELDS = ['score_percent'];
 const HISTORY_PAGE_SIZE = 100;

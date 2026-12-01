@@ -2,7 +2,7 @@ import axios from 'axios';
 import { InfluxDB as Influx1 } from 'influx';
 import { InfluxDB as Influx2 } from '@influxdata/influxdb-client';
 import { Client } from 'pg';
-import { testOutputConfigs, type OutputType } from './setup';
+import { testOutputConfigs, type OutputType } from './setup.js';
 
 async function influx1Measurements(): Promise<string[]> {
   const { url, port, username, password, database } = testOutputConfigs().influxdb1;

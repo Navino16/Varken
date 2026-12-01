@@ -1,17 +1,17 @@
 import { performance } from 'node:perf_hooks';
 import type { AxiosInstance } from 'axios';
 import { vi } from 'vitest';
-import { version } from '../../package.json';
-import { GlobalConfigSchema } from '../../src/config/schemas/config.schema';
-import { validDataPoints } from '../../src/core/dataPoints';
-import { SelfMetrics, type SchedulerSnapshot } from '../../src/core/SelfMetrics';
-import { getInputPluginRegistry } from '../../src/plugins/inputs';
-import type { DataPoint, InputPlugin, OutputPlugin, ScheduleConfig } from '../../src/types/plugin.types';
-import { useEventStateFolder } from '../../src/utils/EventStateStore';
-import type { ServiceId } from '../contracts/lib/spec';
-import { createContractHttpClient, type ContractHttpClient } from '../fixtures/contract-http';
-import { demoInputs } from './config';
-import { applyDemoVariants } from './variants';
+import packageJson from '../../package.json' with { type: 'json' };
+import { GlobalConfigSchema } from '../../src/config/schemas/config.schema.js';
+import { validDataPoints } from '../../src/core/dataPoints.js';
+import { SelfMetrics, type SchedulerSnapshot } from '../../src/core/SelfMetrics.js';
+import { getInputPluginRegistry } from '../../src/plugins/inputs/index.js';
+import type { DataPoint, InputPlugin, OutputPlugin, ScheduleConfig } from '../../src/types/plugin.types.js';
+import { useEventStateFolder } from '../../src/utils/EventStateStore.js';
+import type { ServiceId } from '../contracts/lib/spec.js';
+import { createContractHttpClient, type ContractHttpClient } from '../fixtures/contract-http.js';
+import { demoInputs } from './config.js';
+import { applyDemoVariants } from './variants/index.js';
 
 const DAY_MS = 86_400_000;
 /** Consecutive errors after which a demo schedule reports an open circuit (simplified PluginManager breaker). */
@@ -151,7 +151,7 @@ export async function seedDemo(options: SeedOptions): Promise<SeedSummary> {
     const schedules: DemoSchedule[] = plugins.flatMap((plugin) =>
       plugin.getSchedules().filter((schedule) => schedule.enabled).map((schedule) => ({ schedule, consecutiveErrors: 0 }))
     );
-    const selfMetrics = new SelfMetrics(version, new Date(start));
+    const selfMetrics = new SelfMetrics(packageJson.version, new Date(start));
     let lastSnapshot = start;
     const pending: DataPoint[] = [];
 

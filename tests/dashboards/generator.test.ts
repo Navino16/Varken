@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { GlobalConfigSchema, InputsConfigSchema } from '../../src/config/schemas/config.schema';
-import { generateDashboard, MIN_GRAFANA_VERSION, type GrafanaPanel } from '../../src/dashboards/generator';
-import type { DashboardSpec, PanelSpec, SourceSpec } from '../../src/dashboards/model';
-import { influxql } from '../../src/dashboards/translators/influxql';
+import { GlobalConfigSchema, InputsConfigSchema } from '../../src/config/schemas/config.schema.js';
+import { generateDashboard, MIN_GRAFANA_VERSION, type GrafanaPanel } from '../../src/dashboards/generator.js';
+import type { DashboardSpec, PanelSpec, SourceSpec } from '../../src/dashboards/model.js';
+import { influxql } from '../../src/dashboards/translators/influxql.js';
 
 const queue: SourceSpec = { plugin: 'sonarr', collector: 'queue', type: 'Queue', fields: [{ name: 'size', kind: 'number' }] };
 const requests: SourceSpec = { plugin: 'ombi', collector: 'requestCounts', type: 'Request_Counts', fields: [{ name: 'pending', kind: 'number' }] };

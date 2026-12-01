@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { Contract, OpenApiDocument } from './spec';
-import { findOperation, validateAgainstContract, validateRequestParams, validateResponse } from './validate';
+import type { Contract, OpenApiDocument } from './spec.js';
+import { findOperation, validateAgainstContract, validateRequestParams, validateResponse } from './validate.js';
 
 function contract(
   paths: OpenApiDocument['paths'],

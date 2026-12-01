@@ -1,6 +1,6 @@
-import { isTranscoding, sourceAudioCodec, sourceVideoCodec, type StreamLike, type TranscodeLike } from './mediaStreams';
-import { networkOf } from './network';
-import { isNumber } from './numbers';
+import { isTranscoding, sourceAudioCodec, sourceVideoCodec, type StreamLike, type TranscodeLike } from './mediaStreams.js';
+import { networkOf } from './network.js';
+import { isNumber } from './numbers.js';
 
 export interface EmbyItemLike {
   Height?: number | null;

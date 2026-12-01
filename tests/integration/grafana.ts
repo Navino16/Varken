@@ -1,6 +1,6 @@
 import axios from 'axios';
-import type { GrafanaTarget } from '../../src/dashboards/translators';
-import type { OutputType } from './setup';
+import type { GrafanaTarget } from '../../src/dashboards/translators/index.js';
+import type { OutputType } from './setup.js';
 
 export const GRAFANA = { url: process.env.GRAFANA_URL || 'http://localhost:3000', user: 'admin', password: 'admin' };
 

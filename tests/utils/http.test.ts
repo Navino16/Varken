@@ -11,10 +11,10 @@ import {
   extractResponseData,
   serializeQuery,
   responseStatus,
-} from '../../src/utils/http';
+} from '../../src/utils/http.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),

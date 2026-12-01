@@ -1,8 +1,8 @@
-import type { PointSpec } from '../../../types/plugin.types';
-import type { paths } from '../../../types/generated/plex';
-import { booleanFlags } from './flags';
-import { isNumber, pickNumbers } from './numbers';
-import { ageSeconds } from './time';
+import type { PointSpec } from '../../../types/plugin.types.js';
+import type { paths } from '../../../types/generated/plex.js';
+import { booleanFlags } from './flags.js';
+import { isNumber, pickNumbers } from './numbers.js';
+import { ageSeconds } from './time.js';
 
 type Json<P extends keyof paths> = paths[P] extends { get: { responses: { 200: { content: { 'application/json': infer R } } } } } ? R : never;
 type Container<P extends keyof paths> = NonNullable<Json<P> extends { MediaContainer?: infer C } ? C : never>;

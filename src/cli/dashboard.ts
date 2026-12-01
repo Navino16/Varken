@@ -1,11 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { ConfigLoader } from '../config/ConfigLoader';
-import { ConfigurationMissingError } from '../config/errors';
-import { OUTPUT_KEYS, type VarkenConfig } from '../config/schemas/config.schema';
-import { buildDashboards, configuredOutputs, type DashboardKind, type DashboardRequest, KINDS } from '../dashboards/delivery';
-import type { OutputKey } from '../dashboards/model';
-import { version as VERSION } from '../../package.json';
+import { ConfigLoader } from '../config/ConfigLoader.js';
+import { ConfigurationMissingError } from '../config/errors.js';
+import { OUTPUT_KEYS, type VarkenConfig } from '../config/schemas/config.schema.js';
+import { buildDashboards, configuredOutputs, type DashboardKind, type DashboardRequest, KINDS } from '../dashboards/delivery.js';
+import type { OutputKey } from '../dashboards/model.js';
+import packageJson from '../../package.json' with { type: 'json' };
+
+const VERSION: string = packageJson.version;
 
 const OUTPUTS: readonly OutputKey[] = OUTPUT_KEYS;
 

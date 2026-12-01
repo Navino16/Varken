@@ -1,5 +1,5 @@
-import { type Agg, type FieldRef, type Filter, type Query, type ResolvedSource, TABLE_SHAPES } from '../model';
-import { DATASOURCE_UID, type GrafanaTarget, type TargetContext, type Translator } from './types';
+import { type Agg, type FieldRef, type Filter, type Query, type ResolvedSource, TABLE_SHAPES } from '../model.js';
+import { DATASOURCE_UID, type GrafanaTarget, type TargetContext, type Translator } from './types.js';
 
 const literal = (value: string): string => `'${value.replaceAll("'", "''")}'`;
 const identifier = (name: string): string => `"${name.replaceAll('"', '""')}"`;

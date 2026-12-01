@@ -1,17 +1,17 @@
 import axios from 'axios';
 import { describe, it, expect, vi } from 'vitest';
-import { GlobalConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema';
-import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../../src/dashboards';
-import { CATALOG } from '../../src/dashboards/catalog';
-import { columnLabel } from '../../src/dashboards/detailed';
-import type { GrafanaTarget } from '../../src/dashboards/translators';
-import { demoInputsAtStep } from '../demo/config';
-import { seedDemo } from '../demo/seed';
-import { ensureDatasource, grafanaAddress, runTarget } from './grafana';
-import { createOutputs, isServiceReachable, reachableOutputs, testOutputConfigs, type OutputType } from './setup';
+import { GlobalConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema.js';
+import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../../src/dashboards/index.js';
+import { CATALOG } from '../../src/dashboards/catalog.js';
+import { columnLabel } from '../../src/dashboards/detailed.js';
+import type { GrafanaTarget } from '../../src/dashboards/translators/index.js';
+import { demoInputsAtStep } from '../demo/config.js';
+import { seedDemo } from '../demo/seed.js';
+import { ensureDatasource, grafanaAddress, runTarget } from './grafana.js';
+import { createOutputs, isServiceReachable, reachableOutputs, testOutputConfigs, type OutputType } from './setup.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 

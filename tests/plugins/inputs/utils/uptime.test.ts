@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { uptimeSeconds } from '../../../../src/plugins/inputs/utils/uptime';
+import { uptimeSeconds } from '../../../../src/plugins/inputs/utils/uptime.js';
 
 const now = new Date('2026-11-25T10:05:00Z');
 

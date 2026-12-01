@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { Orchestrator } from '../../src/core/Orchestrator';
-import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin';
-import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin';
-import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types';
-import { VarkenConfig } from '../../src/config/schemas/config.schema';
+import { Orchestrator } from '../../src/core/Orchestrator.js';
+import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin.js';
+import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin.js';
+import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
+import { VarkenConfig } from '../../src/config/schemas/config.schema.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),

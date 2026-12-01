@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { GlobalConfigSchema, InputsConfigSchema } from '../../src/config/schemas/config.schema';
-import { bindDatasource, buildDashboards, configuredOutputs, hostTimezone, KINDS } from '../../src/dashboards/delivery';
-import { generateDashboard } from '../../src/dashboards/generator';
-import { resolvePairedPlex } from '../../src/dashboards/pairing';
+import { GlobalConfigSchema, InputsConfigSchema } from '../../src/config/schemas/config.schema.js';
+import { bindDatasource, buildDashboards, configuredOutputs, hostTimezone, KINDS } from '../../src/dashboards/delivery.js';
+import { generateDashboard } from '../../src/dashboards/generator.js';
+import { resolvePairedPlex } from '../../src/dashboards/pairing.js';
 
-vi.mock('../../src/dashboards/pairing', () => ({ resolvePairedPlex: vi.fn(async () => new Map()) }));
+vi.mock('../../src/dashboards/pairing.js', () => ({ resolvePairedPlex: vi.fn(async () => new Map()) }));
 
 const config = {
   inputs: InputsConfigSchema.parse({

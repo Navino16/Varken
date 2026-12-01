@@ -7,8 +7,8 @@ import type {
 } from 'axios';
 import axios from 'axios';
 import https from 'node:https';
-import { createLogger } from '../core/Logger';
-import type { HttpClientConfig, RetryConfig } from '../types/http.types';
+import { createLogger } from '../core/Logger.js';
+import type { HttpClientConfig, RetryConfig } from '../types/http.types.js';
 
 const logger = createLogger('HTTP');
 

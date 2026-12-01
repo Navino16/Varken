@@ -1,4 +1,4 @@
-import { type BandSpec, type DashboardSpec, type FieldRef, num, type PanelSpec, type PanelTemplate, type Query, type SourceSpec, str, type Variant } from './model';
+import { type BandSpec, type DashboardSpec, type FieldRef, num, type PanelSpec, type PanelTemplate, type Query, type SourceSpec, str, type Variant } from './model.js';
 import {
   barGauge,
   geomap,
@@ -13,7 +13,7 @@ import {
   topTable,
   unitOverride,
   weekdayHourMatrix,
-} from './panels';
+} from './panels.js';
 
 const SERVARR = ['sonarr', 'radarr', 'lidarr', 'readarr'] as const;
 

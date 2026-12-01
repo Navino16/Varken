@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { RadarrPlugin } from '../../../src/plugins/inputs/RadarrPlugin';
-import { PROTOCOL_ID } from '../../../src/plugins/inputs/constants';
-import type { RadarrConfig } from '../../../src/types/inputs/radarr.types';
-import type { components } from '../../../src/types/generated/radarr';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
+import { RadarrPlugin } from '../../../src/plugins/inputs/RadarrPlugin.js';
+import { PROTOCOL_ID } from '../../../src/plugins/inputs/constants.js';
+import type { RadarrConfig } from '../../../src/types/inputs/radarr.types.js';
+import type { components } from '../../../src/types/generated/radarr.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

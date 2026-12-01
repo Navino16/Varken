@@ -1,8 +1,8 @@
-import type { JsonResponse } from '../../../src/types/api-contract';
-import type { paths } from '../../../src/types/generated/tautulli';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { utcDays, utcMonths } from '../timeline';
-import { around, cycle, epochSeconds, fixtureOf, liveCount, recentEvents } from './fixtures';
+import type { JsonResponse } from '../../../src/types/api-contract.js';
+import type { paths } from '../../../src/types/generated/tautulli.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { utcDays, utcMonths } from '../timeline.js';
+import { around, cycle, epochSeconds, fixtureOf, liveCount, recentEvents } from './fixtures.js';
 
 type Activity = JsonResponse<paths, '/api/v2?cmd=get_activity'>;
 type History = JsonResponse<paths, '/api/v2?cmd=get_history'>;

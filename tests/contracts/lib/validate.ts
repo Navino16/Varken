@@ -1,8 +1,8 @@
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import { openapiSchemaToJsonSchema } from '@openapi-contrib/openapi-schema-to-json-schema';
-import { matchPathTemplate, stripQuery } from './paths';
-import { loadContract, type Contract, type ServiceId } from './spec';
+import { matchPathTemplate, stripQuery } from './paths.js';
+import { loadContract, type Contract, type ServiceId } from './spec.js';
 
 type Schema = Record<string, unknown>;
 

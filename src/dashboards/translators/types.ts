@@ -1,4 +1,4 @@
-import type { OutputKey, Query, ResolvedSource, Shape } from '../model';
+import type { OutputKey, Query, ResolvedSource, Shape } from '../model.js';
 
 export interface TargetContext {
   timezone: string;

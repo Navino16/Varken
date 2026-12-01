@@ -1,4 +1,4 @@
-import { OUTPUT_TYPES, type OutputType } from '../integration/setup';
+import { OUTPUT_TYPES, type OutputType } from '../integration/setup.js';
 
 /** Outputs named by DEMO_OUTPUTS (comma-separated), every output when unset. */
 export function selectedOutputs(): OutputType[] {

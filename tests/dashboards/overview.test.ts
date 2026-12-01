@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { GlobalConfigSchema, InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema';
-import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../../src/dashboards';
-import type { OutputKey } from '../../src/dashboards/model';
-import { OVERVIEW } from '../../src/dashboards/overview';
-import { demoInputs } from '../demo/config';
+import { GlobalConfigSchema, InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema.js';
+import { generateDashboard, type GrafanaDashboard, type GrafanaPanel } from '../../src/dashboards/index.js';
+import type { OutputKey } from '../../src/dashboards/model.js';
+import { OVERVIEW } from '../../src/dashboards/overview.js';
+import { demoInputs } from '../demo/config.js';
 
 const global = GlobalConfigSchema.parse({});
 

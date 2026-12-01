@@ -1,22 +1,22 @@
-import { createLogger } from './Logger';
-import type { Metrics } from './Metrics';
-import { SelfMetrics } from './SelfMetrics';
-import { version } from '../../package.json';
-import { withTimeout } from '../utils/http';
+import { createLogger } from './Logger.js';
+import type { Metrics } from './Metrics.js';
+import { SelfMetrics } from './SelfMetrics.js';
+import packageJson from '../../package.json' with { type: 'json' };
+import { withTimeout } from '../utils/http.js';
 import type {
   InputPlugin,
   OutputPlugin,
   DataPoint,
   ScheduleConfig,
-} from '../types/plugin.types';
+} from '../types/plugin.types.js';
 import type {
   SchedulerStatus,
   PluginStatus,
   CircuitBreakerState,
   CircuitBreakerConfig,
-} from '../types/health.types';
-import type { VarkenConfig } from '../config/schemas/config.schema';
-import { validDataPoints } from './dataPoints';
+} from '../types/health.types.js';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
+import { validDataPoints } from './dataPoints.js';
 
 const logger = createLogger('PluginManager');
 
@@ -84,7 +84,7 @@ export class PluginManager {
   private config?: VarkenConfig;
   private dryRun = false;
   private metrics: Metrics | null = null;
-  private selfMetrics = new SelfMetrics(version);
+  private selfMetrics = new SelfMetrics(packageJson.version);
   private selfMetricsTimer: NodeJS.Timeout | null = null;
   private selfMetricsWrite: Promise<void> = Promise.resolve();
 

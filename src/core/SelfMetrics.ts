@@ -1,5 +1,5 @@
-import type { DataPoint, ScheduleTags } from '../types/plugin.types';
-import type { CircuitBreakerState } from '../types/health.types';
+import type { DataPoint, ScheduleTags } from '../types/plugin.types.js';
+import type { CircuitBreakerState } from '../types/health.types.js';
 
 export interface SchedulerSnapshot {
   name: string;

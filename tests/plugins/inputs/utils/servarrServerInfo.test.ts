@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { servarrServerInfo } from '../../../../src/plugins/inputs/utils/servarrServerInfo';
+import { servarrServerInfo } from '../../../../src/plugins/inputs/utils/servarrServerInfo.js';
 
 const now = new Date('2026-11-24T10:00:00Z');
 const status = { version: '4.0.20.3014', branch: 'main', startTime: '2026-11-24T08:00:00Z' };

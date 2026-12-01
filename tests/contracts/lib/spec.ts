@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { upgradeFromTwoToThree } from '@scalar/openapi-upgrader/2.0-to-3.0';
 import { parse as parseYaml } from 'yaml';
-import { applyOverlay, type FormatOverride, type Overlay } from './overlay';
+import { applyOverlay, type FormatOverride, type Overlay } from './overlay.js';
 
 export type ServiceId = 'radarr' | 'bazarr' | 'sonarr' | 'lidarr' | 'readarr' | 'prowlarr' | 'seerr' | 'ombi' | 'plex' | 'jellyfin' | 'emby' | 'tautulli';
 
@@ -41,7 +41,7 @@ export interface Contract {
 
 export const OPENAPI_TYPESCRIPT_VERSION = '7.13.0';
 
-const contractsDir = path.resolve(__dirname, '..');
+const contractsDir = path.resolve(import.meta.dirname, '..');
 const cache = new Map<ServiceId, Contract>();
 
 function readJson<T>(file: string): T {

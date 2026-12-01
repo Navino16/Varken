@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { TautulliPlugin } from '../../../src/plugins/inputs/TautulliPlugin';
-import type { TautulliConfig } from '../../../src/types/inputs/tautulli.types';
-import type { components } from '../../../src/types/generated/tautulli';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { TautulliPlugin } from '../../../src/plugins/inputs/TautulliPlugin.js';
+import type { TautulliConfig } from '../../../src/types/inputs/tautulli.types.js';
+import type { components } from '../../../src/types/generated/tautulli.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

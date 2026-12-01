@@ -2,13 +2,13 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
-import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema';
-import { GrafanaPusher } from '../../src/dashboards/GrafanaPusher';
-import { createForeignDashboard, createServiceAccountToken, deleteDashboard, deleteFolder, ensureDatasource, GRAFANA, getDashboard, grafanaAddress } from './grafana';
-import { isServiceReachable, testOutputConfigs } from './setup';
+import { VarkenConfigSchema, type VarkenConfig } from '../../src/config/schemas/config.schema.js';
+import { GrafanaPusher } from '../../src/dashboards/GrafanaPusher.js';
+import { createForeignDashboard, createServiceAccountToken, deleteDashboard, deleteFolder, ensureDatasource, GRAFANA, getDashboard, grafanaAddress } from './grafana.js';
+import { isServiceReachable, testOutputConfigs } from './setup.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 

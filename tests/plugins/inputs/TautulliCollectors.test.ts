@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { TautulliPlugin } from '../../../src/plugins/inputs/TautulliPlugin';
-import { TautulliConfigSchema } from '../../../src/config/schemas/config.schema';
-import type { TautulliConfig } from '../../../src/types/inputs/tautulli.types';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { useEventStateFolder } from '../../../src/utils/EventStateStore';
+import { TautulliPlugin } from '../../../src/plugins/inputs/TautulliPlugin.js';
+import { TautulliConfigSchema } from '../../../src/config/schemas/config.schema.js';
+import type { TautulliConfig } from '../../../src/types/inputs/tautulli.types.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

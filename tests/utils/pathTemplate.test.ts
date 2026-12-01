@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { expandPathTemplate } from '../../src/utils/pathTemplate';
+import { expandPathTemplate } from '../../src/utils/pathTemplate.js';
 
 describe('expandPathTemplate', () => {
   it('returns paths without placeholders unchanged', () => {

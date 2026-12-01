@@ -1,6 +1,6 @@
-import { InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema';
-import type { PlexPairing } from '../../src/dashboards/model';
-import { getInputPluginRegistry } from '../../src/plugins/inputs';
+import { InputsConfigSchema, type InputsConfig } from '../../src/config/schemas/config.schema.js';
+import type { PlexPairing } from '../../src/dashboards/model.js';
+import { getInputPluginRegistry } from '../../src/plugins/inputs/index.js';
 
 function enableAll(value: unknown): void {
   if (Array.isArray(value)) {

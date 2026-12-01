@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activity, cumulative, eventsIn, random, utcDays, utcMonths } from './timeline';
+import { activity, cumulative, eventsIn, random, utcDays, utcMonths } from './timeline.js';
 
 const HOUR = 3_600_000;
 

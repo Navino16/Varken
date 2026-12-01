@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { JellyfinPlugin } from '../../../src/plugins/inputs/JellyfinPlugin';
-import type { JellyfinConfig } from '../../../src/types/inputs/jellyfin.types';
-import type { components } from '../../../src/types/generated/jellyfin';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { JellyfinPlugin } from '../../../src/plugins/inputs/JellyfinPlugin.js';
+import type { JellyfinConfig } from '../../../src/types/inputs/jellyfin.types.js';
+import type { components } from '../../../src/types/generated/jellyfin.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

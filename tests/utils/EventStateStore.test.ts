@@ -4,12 +4,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({ info: vi.fn(), debug: vi.fn(), warn, error: vi.fn() }),
   withContext: (logger: unknown) => logger,
 }));
 
-import { EventStateStore, getEventStateStore, useEventStateFolder } from '../../src/utils/EventStateStore';
+import { EventStateStore, getEventStateStore, useEventStateFolder } from '../../src/utils/EventStateStore.js';
 
 describe('EventStateStore', () => {
   let folder: string;

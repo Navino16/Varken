@@ -7,7 +7,7 @@ import {
   VictoriaMetricsPlugin,
   QuestDBPlugin,
   TimescaleDBPlugin,
-} from '../../../src/plugins/outputs';
+} from '../../../src/plugins/outputs/index.js';
 
 describe('Output Plugins Index', () => {
   describe('getOutputPluginRegistry', () => {

@@ -1,10 +1,10 @@
 import { it, vi } from 'vitest';
-import { createOutputs } from '../integration/setup';
-import { positiveNumber, selectedOutputs } from './env';
-import { seedDemo } from './seed';
+import { createOutputs } from '../integration/setup.js';
+import { positiveNumber, selectedOutputs } from './env.js';
+import { seedDemo } from './seed.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 

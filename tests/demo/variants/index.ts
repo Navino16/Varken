@@ -1,12 +1,12 @@
-import type { ServiceId } from '../../contracts/lib/spec';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { bazarrVariants } from './bazarr';
-import { jellyfinEmbyVariants } from './jellyfinEmby';
-import { ombiVariants } from './ombi';
-import { plexVariants } from './plex';
-import { seerrVariants } from './seerr';
-import { servarrVariants } from './servarr';
-import { tautulliVariants } from './tautulli';
+import type { ServiceId } from '../../contracts/lib/spec.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { bazarrVariants } from './bazarr.js';
+import { jellyfinEmbyVariants } from './jellyfinEmby.js';
+import { ombiVariants } from './ombi.js';
+import { plexVariants } from './plex.js';
+import { seerrVariants } from './seerr.js';
+import { servarrVariants } from './servarr.js';
+import { tautulliVariants } from './tautulli.js';
 
 /** Fixture overrides that follow the simulated clock: events inside the window, live data varying with the hour. */
 export function applyDemoVariants(service: ServiceId, client: ContractHttpClient): void {

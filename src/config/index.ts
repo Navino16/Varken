@@ -1,4 +1,4 @@
-export { ConfigLoader } from './ConfigLoader';
-export { ConfigMigrator } from './ConfigMigrator';
-export { ConfigurationMissingError } from './errors';
-export * from './schemas/config.schema';
+export { ConfigLoader } from './ConfigLoader.js';
+export { ConfigMigrator } from './ConfigMigrator.js';
+export { ConfigurationMissingError } from './errors.js';
+export * from './schemas/config.schema.js';

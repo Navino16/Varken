@@ -134,18 +134,18 @@ describe('Logger', () => {
   describe('createLogger export', () => {
     it('should export createLogger function', async () => {
       // Import the real module to verify it exports properly
-      const loggerModule = await import('../../src/core/Logger');
+      const loggerModule = await import('../../src/core/Logger.js');
       expect(loggerModule.createLogger).toBeDefined();
       expect(typeof loggerModule.createLogger).toBe('function');
     });
 
     it('should export default logger', async () => {
-      const loggerModule = await import('../../src/core/Logger');
+      const loggerModule = await import('../../src/core/Logger.js');
       expect(loggerModule.default).toBeDefined();
     });
 
     it('should create child logger with module name', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const childLogger = createLogger('TestModule');
 
       // Verify it's a logger with expected methods
@@ -291,7 +291,7 @@ describe('Logger', () => {
 
   describe('Logger functionality', () => {
     it('should create multiple child loggers with different module names', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
 
       const logger1 = createLogger('Module1');
       const logger2 = createLogger('Module2');
@@ -307,7 +307,7 @@ describe('Logger', () => {
     });
 
     it('should support all log levels', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const testLogger = createLogger('LevelTest');
 
       // These should not throw
@@ -320,7 +320,7 @@ describe('Logger', () => {
     });
 
     it('should handle logging with metadata', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const testLogger = createLogger('MetadataTest');
 
       // Should not throw when logging with additional metadata
@@ -328,7 +328,7 @@ describe('Logger', () => {
     });
 
     it('should handle logging errors', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const testLogger = createLogger('ErrorTest');
 
       const error = new Error('Test error');
@@ -346,14 +346,14 @@ describe('Logger', () => {
     it('should respect LOG_LEVEL environment variable', async () => {
       // We can only verify the module loaded successfully
       // Changing LOG_LEVEL requires module reload which is complex
-      const loggerModule = await import('../../src/core/Logger');
+      const loggerModule = await import('../../src/core/Logger.js');
       expect(loggerModule.default.level).toBeDefined();
     });
   });
 
   describe('withContext', () => {
     it('should return a child logger that inherits parent behavior', async () => {
-      const { createLogger, withContext } = await import('../../src/core/Logger');
+      const { createLogger, withContext } = await import('../../src/core/Logger.js');
       const base = createLogger('Sonarr');
       const tagged = withContext(base, { pluginId: 42 });
 
@@ -364,7 +364,7 @@ describe('Logger', () => {
     });
 
     it('should allow stacking contexts via nested withContext calls', async () => {
-      const { createLogger, withContext } = await import('../../src/core/Logger');
+      const { createLogger, withContext } = await import('../../src/core/Logger.js');
       const base = createLogger('Sonarr');
       const l1 = withContext(base, { pluginId: 1 });
       const l2 = withContext(l1, { scheduler: 'queue' });
@@ -374,7 +374,7 @@ describe('Logger', () => {
 
   describe('logToStderr', () => {
     it('sends every level to stderr and leaves the log files to the daemon', async () => {
-      const { default: logger, logToStderr } = await import('../../src/core/Logger');
+      const { default: logger, logToStderr } = await import('../../src/core/Logger.js');
       logToStderr();
       const transport = logger.transports.find((t) => t instanceof winston.transports.Console) as winston.transports.ConsoleTransportInstance;
       expect(Object.keys(logger.levels).every((level) => (transport.stderrLevels as unknown as Record<string, boolean>)[level])).toBe(true);

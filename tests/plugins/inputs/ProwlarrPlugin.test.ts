@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { ProwlarrPlugin } from '../../../src/plugins/inputs/ProwlarrPlugin';
-import type { ProwlarrConfig } from '../../../src/types/inputs/prowlarr.types';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { useEventStateFolder } from '../../../src/utils/EventStateStore';
-import type { components } from '../../../src/types/generated/prowlarr';
-import { loadFixture } from '../../contracts/registry';
+import { ProwlarrPlugin } from '../../../src/plugins/inputs/ProwlarrPlugin.js';
+import type { ProwlarrConfig } from '../../../src/types/inputs/prowlarr.types.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
+import type { components } from '../../../src/types/generated/prowlarr.js';
+import { loadFixture } from '../../contracts/registry.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

@@ -14,7 +14,7 @@ import {
   EmbyPlugin,
   OverseerrPlugin,
   OmbiPlugin,
-} from '../../../src/plugins/inputs';
+} from '../../../src/plugins/inputs/index.js';
 
 describe('Input Plugins Index', () => {
   describe('getInputPluginRegistry', () => {

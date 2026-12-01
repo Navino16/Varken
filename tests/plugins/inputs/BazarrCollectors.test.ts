@@ -1,16 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { BazarrPlugin } from '../../../src/plugins/inputs/BazarrPlugin';
-import { BazarrConfigSchema } from '../../../src/config/schemas/config.schema';
-import type { BazarrConfig } from '../../../src/types/inputs/bazarr.types';
-import type { components } from '../../../src/types/generated/bazarr';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
-import { useEventStateFolder } from '../../../src/utils/EventStateStore';
+import { BazarrPlugin } from '../../../src/plugins/inputs/BazarrPlugin.js';
+import { BazarrConfigSchema } from '../../../src/config/schemas/config.schema.js';
+import type { BazarrConfig } from '../../../src/types/inputs/bazarr.types.js';
+import type { components } from '../../../src/types/generated/bazarr.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
+import { useEventStateFolder } from '../../../src/utils/EventStateStore.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

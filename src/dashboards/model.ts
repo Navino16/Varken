@@ -1,4 +1,4 @@
-import type { InputsConfig, OutputsConfig } from '../config/schemas/config.schema';
+import type { InputsConfig, OutputsConfig } from '../config/schemas/config.schema.js';
 
 export type OutputKey = keyof OutputsConfig;
 export type InputKey = keyof InputsConfig;

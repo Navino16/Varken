@@ -1,7 +1,7 @@
-import type { JsonResponse } from '../../../src/types/api-contract';
-import type { paths } from '../../../src/types/generated/jellyfin';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { cycle, fixtureOf, liveCount, recentEvents } from './fixtures';
+import type { JsonResponse } from '../../../src/types/api-contract.js';
+import type { paths } from '../../../src/types/generated/jellyfin.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { cycle, fixtureOf, liveCount, recentEvents } from './fixtures.js';
 
 // Jellyfin's schemas stand for Emby's too: the session and activity-log fields rewritten here are common to both.
 type Sessions = JsonResponse<paths, '/Sessions'>;

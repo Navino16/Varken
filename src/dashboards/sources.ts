@@ -1,5 +1,5 @@
-import type { VarkenConfig } from '../config/schemas/config.schema';
-import type { InputKey, PlexPairing, ResolvedSource, SourceSpec } from './model';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
+import type { InputKey, PlexPairing, ResolvedSource, SourceSpec } from './model.js';
 
 export const MEASUREMENTS: Record<InputKey | 'varken', string> = {
   sonarr: 'Sonarr',

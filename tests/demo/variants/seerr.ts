@@ -1,8 +1,8 @@
-import type { JsonResponse } from '../../../src/types/api-contract';
-import type { paths } from '../../../src/types/generated/seerr';
-import type { ContractHttpClient } from '../../fixtures/contract-http';
-import { cumulative } from '../timeline';
-import { HOUR, fixtureOf } from './fixtures';
+import type { JsonResponse } from '../../../src/types/api-contract.js';
+import type { paths } from '../../../src/types/generated/seerr.js';
+import type { ContractHttpClient } from '../../fixtures/contract-http.js';
+import { cumulative } from '../timeline.js';
+import { HOUR, fixtureOf } from './fixtures.js';
 
 type Requests = JsonResponse<paths, '/request'>;
 type Counts = JsonResponse<paths, '/request/count'>;

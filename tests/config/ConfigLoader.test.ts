@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-import { ConfigLoader } from '../../src/config/ConfigLoader';
-import { ConfigurationMissingError } from '../../src/config/errors';
+import { ConfigLoader } from '../../src/config/ConfigLoader.js';
+import { ConfigurationMissingError } from '../../src/config/errors.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -15,7 +15,7 @@ vi.mock('../../src/core/Logger', () => ({
 }));
 
 describe('ConfigLoader', () => {
-  const testConfigFolder = path.join(__dirname, '../.test-config-loader');
+  const testConfigFolder = path.join(import.meta.dirname, '../.test-config-loader');
 
   beforeEach(() => {
     // Create test folder
@@ -159,7 +159,7 @@ inputs:
     });
 
     it('maps every camelCase config key for env overrides', () => {
-      const schemaSource = fs.readFileSync(path.join(__dirname, '../../src/config/schemas/config.schema.ts'), 'utf8');
+      const schemaSource = fs.readFileSync(path.join(import.meta.dirname, '../../src/config/schemas/config.schema.ts'), 'utf8');
       const camelKeys = new Set([...schemaSource.matchAll(/^\s+([a-z]+[A-Z][A-Za-z]*):/gm)].map((m) => m[1]));
       const mappings = (ConfigLoader as unknown as { KEY_MAPPINGS: Record<string, string> }).KEY_MAPPINGS;
 

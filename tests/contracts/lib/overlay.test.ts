@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyOverlay, findRedundantPatches, type OverlayPatch } from './overlay';
+import { applyOverlay, findRedundantPatches, type OverlayPatch } from './overlay.js';
 
 const patch = (p: Omit<OverlayPatch, 'why'> & { why?: string }): OverlayPatch => ({ why: 'test', ...p });
 

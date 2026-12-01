@@ -1,9 +1,9 @@
-import type { VarkenConfig } from '../config/schemas/config.schema';
-import { type BandSpec, type DashboardSpec, type OutputKey, type PanelSpec, type PanelTemplate, type PlexPairing, type ResolvedSource, TABLE_SHAPES, type Variant } from './model';
-import { DETAILED } from './detailed';
-import { OVERVIEW } from './overview';
-import { MEASUREMENTS, resolveSources, type SourceContext } from './sources';
-import { DATASOURCE_UID, getTranslator, usableSources, type GrafanaTarget, type TargetContext, type Translator } from './translators';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
+import { type BandSpec, type DashboardSpec, type OutputKey, type PanelSpec, type PanelTemplate, type PlexPairing, type ResolvedSource, TABLE_SHAPES, type Variant } from './model.js';
+import { DETAILED } from './detailed.js';
+import { OVERVIEW } from './overview.js';
+import { MEASUREMENTS, resolveSources, type SourceContext } from './sources.js';
+import { DATASOURCE_UID, getTranslator, usableSources, type GrafanaTarget, type TargetContext, type Translator } from './translators/index.js';
 
 export const MIN_GRAFANA_VERSION = '11.0.0';
 const GRID_WIDTH = 24;

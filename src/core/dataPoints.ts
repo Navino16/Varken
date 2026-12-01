@@ -1,4 +1,4 @@
-import type { DataPoint } from '../types/plugin.types';
+import type { DataPoint } from '../types/plugin.types.js';
 
 /** Points an output can store: a measurement, at least one field and a valid timestamp; others are warned about and dropped. */
 export function validDataPoints(points: DataPoint[], scheduleName: string, warn: (message: string) => void): DataPoint[] {

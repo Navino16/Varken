@@ -1,4 +1,4 @@
-import type { FieldRef, Query } from '../model';
+import type { FieldRef, Query } from '../model.js';
 
 /** Kind of the value a field yields once aggregated: a count is always a number. */
 export function resultKind(field: FieldRef, query: Query): 'number' | 'string' {

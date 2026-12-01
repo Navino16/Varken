@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { seedDemo } from '../demo/seed';
-import { createOutputs, reachableOutputs } from './setup';
-import { listMeasurements } from './readers';
+import { seedDemo } from '../demo/seed.js';
+import { createOutputs, reachableOutputs } from './setup.js';
+import { listMeasurements } from './readers.js';
 
-vi.mock('../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../fixtures/logger');
+vi.mock('../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../fixtures/logger.js');
   return loggerMock();
 });
 

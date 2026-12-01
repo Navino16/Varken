@@ -24,9 +24,4 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     exclude: ['tests/integration/**', 'node_modules/**', 'dist/**'],
   },
-  resolve: {
-    alias: {
-      '@': './src',
-    },
-  },
 });

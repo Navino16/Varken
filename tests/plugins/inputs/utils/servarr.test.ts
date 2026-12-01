@@ -9,7 +9,7 @@ import {
   statusPoints,
   taskPoints,
   totalsPoint,
-} from '../../../../src/plugins/inputs/utils/servarr';
+} from '../../../../src/plugins/inputs/utils/servarr.js';
 
 const now = new Date('2026-11-25T10:00:00Z');
 const hash = (s: string): string => `h(${s})`;

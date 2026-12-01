@@ -1,8 +1,8 @@
-import type { PointSpec } from '../../../types/plugin.types';
-import { booleanFlags } from './flags';
-import { eventTimestamp } from './events';
-import { isNumber, pickNumbers } from './numbers';
-import { dotnetTime } from './time';
+import type { PointSpec } from '../../../types/plugin.types.js';
+import { booleanFlags } from './flags.js';
+import { eventTimestamp } from './events.js';
+import { isNumber, pickNumbers } from './numbers.js';
+import { dotnetTime } from './time.js';
 
 export interface ServarrQueueLike {
   size?: number;

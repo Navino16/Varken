@@ -1,10 +1,10 @@
 import type { IPoint, ISingleHostConfig } from 'influx';
 import { InfluxDB } from 'influx';
 import * as https from 'node:https';
-import { BaseOutputPlugin } from './BaseOutputPlugin';
-import type { DataPoint, PluginMetadata } from '../../types/plugin.types';
+import { BaseOutputPlugin } from './BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata } from '../../types/plugin.types.js';
 import type { z } from 'zod';
-import type { InfluxDB1ConfigSchema } from '../../config/schemas/config.schema';
+import type { InfluxDB1ConfigSchema } from '../../config/schemas/config.schema.js';
 
 export type InfluxDB1Config = z.infer<typeof InfluxDB1ConfigSchema>;
 

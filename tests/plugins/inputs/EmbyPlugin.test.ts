@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { EmbyPlugin } from '../../../src/plugins/inputs/EmbyPlugin';
-import type { EmbyConfig } from '../../../src/types/inputs/emby.types';
-import type { components } from '../../../src/types/generated/emby';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { EmbyPlugin } from '../../../src/plugins/inputs/EmbyPlugin.js';
+import type { EmbyConfig } from '../../../src/types/inputs/emby.types.js';
+import type { components } from '../../../src/types/generated/emby.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 

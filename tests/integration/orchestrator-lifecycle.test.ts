@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { Orchestrator } from '../../src/core/Orchestrator';
-import { InfluxDB2Plugin } from '../../src/plugins/outputs/InfluxDB2Plugin';
-import { BaseInputPlugin } from '../../src/plugins/inputs/BaseInputPlugin';
-import type { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types';
-import type { VarkenConfig } from '../../src/config/schemas/config.schema';
-import { getInfluxDB2Endpoint, isServiceReachable } from './setup';
+import { Orchestrator } from '../../src/core/Orchestrator.js';
+import { InfluxDB2Plugin } from '../../src/plugins/outputs/InfluxDB2Plugin.js';
+import { BaseInputPlugin } from '../../src/plugins/inputs/BaseInputPlugin.js';
+import type { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
+import type { VarkenConfig } from '../../src/config/schemas/config.schema.js';
+import { getInfluxDB2Endpoint, isServiceReachable } from './setup.js';
 
 /**
  * End-to-end lifecycle: Orchestrator initializes a real InfluxDB 2.x output,

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Metrics } from '../../src/core/Metrics';
+import { Metrics } from '../../src/core/Metrics.js';
 
 describe('Metrics', () => {
   let metrics: Metrics;

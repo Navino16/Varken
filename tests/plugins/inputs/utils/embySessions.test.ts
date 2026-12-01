@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { qualityOf, sessionEnrichment, streamSummary } from '../../../../src/plugins/inputs/utils/embySessions';
+import { qualityOf, sessionEnrichment, streamSummary } from '../../../../src/plugins/inputs/utils/embySessions.js';
 
 const item = {
   Height: 2160,
