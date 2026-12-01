@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { BaseOutputPlugin, BaseOutputConfig } from '../../../src/plugins/outputs/BaseOutputPlugin.js';
-import { DataPoint, PluginMetadata } from '../../../src/types/plugin.types.js';
+import { BaseOutputPlugin, type BaseOutputConfig } from '../../../src/plugins/outputs/BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata } from '../../../src/types/plugin.types.js';
 
 // Mock the logger
 vi.mock('../../../src/core/Logger.js', () => ({

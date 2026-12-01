@@ -3,13 +3,17 @@ import { demoInputs, demoInputsAtStep, demoPairing } from './config.js';
 
 function intervals(value: unknown, found: number[] = []): number[] {
   if (Array.isArray(value)) {
-    value.forEach((item) => intervals(item, found));
+    value.forEach((item) => {
+      intervals(item, found);
+    });
   } else if (value !== null && typeof value === 'object') {
     const record = value as Record<string, unknown>;
     if (typeof record.intervalSeconds === 'number') {
       found.push(record.intervalSeconds);
     }
-    Object.values(record).forEach((item) => intervals(item, found));
+    Object.values(record).forEach((item) => {
+      intervals(item, found);
+    });
   }
   return found;
 }

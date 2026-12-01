@@ -29,7 +29,9 @@ export function demoInputs(): InputsConfig {
 
 function setIntervals(value: unknown, stepSeconds: number): void {
   if (Array.isArray(value)) {
-    value.forEach((item) => setIntervals(item, stepSeconds));
+    value.forEach((item) => {
+      setIntervals(item, stepSeconds);
+    });
     return;
   }
   if (value === null || typeof value !== 'object') {
@@ -39,7 +41,9 @@ function setIntervals(value: unknown, stepSeconds: number): void {
   if (typeof record.intervalSeconds === 'number') {
     record.intervalSeconds = stepSeconds;
   }
-  Object.values(record).forEach((item) => setIntervals(item, stepSeconds));
+  Object.values(record).forEach((item) => {
+    setIntervals(item, stepSeconds);
+  });
 }
 
 /** The demo inputs collecting once per seeded step, so the dashboards' "last collection" windows find the seeded points. */

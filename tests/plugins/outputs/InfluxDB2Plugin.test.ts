@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { InfluxDB2Plugin } from '../../../src/plugins/outputs/InfluxDB2Plugin.js';
-import { DataPoint } from '../../../src/types/plugin.types.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 import { HealthAPI } from '@influxdata/influxdb-client-apis';
 
 // Mock the logger

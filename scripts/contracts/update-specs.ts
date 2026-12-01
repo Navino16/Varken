@@ -42,15 +42,16 @@ async function fetchText(url: string): Promise<string> {
 
 const deps: RefreshDeps = {
   fetchText,
-  fetchJson: async (url) => JSON.parse(await fetchText(url)),
+  fetchJson: async (url: string): Promise<unknown> => JSON.parse(await fetchText(url)),
   docker: {
-    run: async (image, port) => (await run('docker', ['run', '-d', '--rm', '-p', `127.0.0.1:${port}:${port}`, image])).stdout.trim(),
-    stop: async (id) => {
+    run: async (image: string, port: number): Promise<string> =>
+      (await run('docker', ['run', '-d', '--rm', '-p', `127.0.0.1:${port}:${port}`, image])).stdout.trim(),
+    stop: async (id: string): Promise<void> => {
       await run('docker', ['stop', id]);
     },
   },
-  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  today: () => new Date().toISOString().slice(0, 10),
+  sleep: (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms)),
+  today: (): string => new Date().toISOString().slice(0, 10),
   timeoutMs: 300_000,
 };
 
@@ -81,7 +82,7 @@ function fileIo(service: ServiceId, entry: ManifestEntry, pinned: PinnedFiles): 
   const generated = readIfExists(generatedFile);
   const overlayFile = path.join(overlaysDir, `${service}.json`);
   return {
-    write: (files) => {
+    write: (files: { spec?: string; snapshot?: string }): void => {
       if (files.spec !== undefined) {
         fs.writeFileSync(specFile, files.spec);
       }
@@ -139,6 +140,7 @@ async function main(): Promise<void> {
 
   fs.writeFileSync(path.join(specsDir, 'manifest.json'), canonicalJson(manifest));
   const report = renderReport(rows);
+  // biome-ignore lint/suspicious/noConsole: the report is the script's output
   console.log(report);
   if (reportFile) {
     fs.writeFileSync(reportFile, report);

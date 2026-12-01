@@ -219,6 +219,7 @@ describe('validateAgainstContract', () => {
           type: 'object',
           patternProperties: { '^x-': objectWithId },
           if: { properties: { kind: { const: 'movie' } }, required: ['kind'] },
+          // biome-ignore lint/suspicious/noThenProperty: JSON Schema conditional keyword
           then: { properties: { kind: { type: 'string' }, tmdbId: { type: 'integer' } } },
           else: { properties: { kind: { type: 'string' } } },
         }),

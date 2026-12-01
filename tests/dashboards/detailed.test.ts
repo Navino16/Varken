@@ -270,14 +270,20 @@ function documentedTypes(): Map<Plugin, Set<string>> {
     }
     const heading = /^### type = (.+)$/.exec(line);
     for (const plugin of heading ? plugins : []) {
-      heading?.[1].split(' / ').forEach((type) => types.set(plugin, new Set([...(types.get(plugin) ?? []), type.trim()])));
+      heading?.[1].split(' / ').forEach((type) => {
+        types.set(plugin, new Set([...(types.get(plugin) ?? []), type.trim()]));
+      });
     }
   }
   for (const [plugin, extra] of Object.entries(PROSE_TYPES) as [Plugin, string[]][]) {
-    extra.forEach((type) => types.get(plugin)?.add(type));
+    extra.forEach((type) => {
+      types.get(plugin)?.add(type);
+    });
   }
   for (const [plugin, skipped] of Object.entries(NOT_WRITTEN) as [Plugin, Record<string, string>][]) {
-    Object.keys(skipped).forEach((type) => types.get(plugin)?.delete(type));
+    Object.keys(skipped).forEach((type) => {
+      types.get(plugin)?.delete(type);
+    });
   }
   return types;
 }

@@ -144,7 +144,7 @@ describe('TautulliPlugin collectors', () => {
       await plugin.collect();
       vi.setSystemTime(new Date('2026-11-26T00:10:00Z'));
       const shift = (name: string): void => {
-        const body = loadFixture('tautulli/' + name.replace(/_/g, '-')) as { response: { data: { categories: string[] } } };
+        const body = loadFixture(`tautulli/${name.replace(/_/g, '-')}`) as { response: { data: { categories: string[] } } };
         body.response.data.categories = days(26);
         client.override(cmd(name), body as never);
       };

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { BaseInputPlugin, BaseInputConfig, PaginatedResponse } from '../../../src/plugins/inputs/BaseInputPlugin.js';
-import { DataPoint, PluginMetadata, PointSpec, ScheduleConfig } from '../../../src/types/plugin.types.js';
+import { BaseInputPlugin, type BaseInputConfig, type PaginatedResponse } from '../../../src/plugins/inputs/BaseInputPlugin.js';
+import type { DataPoint, PluginMetadata, PointSpec, ScheduleConfig } from '../../../src/types/plugin.types.js';
 import type { GlobalConfig } from '../../../src/config/schemas/config.schema.js';
 import type { ApiClient } from '../../../src/types/api-contract.js';
 import { getEventStateStore, useEventStateFolder } from '../../../src/utils/EventStateStore.js';
@@ -87,7 +87,7 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
   }
 
   public testValidateResponseData(response: unknown): void {
-    return this.validateResponseData(response as import('axios').AxiosResponse);
+    this.validateResponseData(response as import('axios').AxiosResponse);
   }
 
   public testOptionalFetch<T>(operation: string, statuses: readonly number[], fn: () => Promise<T>): Promise<T | undefined> {

@@ -145,7 +145,9 @@ describe('Overview', () => {
 
   const spec = (key: string): (typeof OVERVIEW.bands)[number]['panels'][number] => {
     const found = OVERVIEW.bands.flatMap((band) => band.panels).find((p) => p.key === key);
-    if (!found) throw new Error(`no panel ${key}`);
+    if (!found) {
+      throw new Error(`no panel ${key}`);
+    }
     return found;
   };
 

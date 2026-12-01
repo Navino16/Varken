@@ -81,7 +81,9 @@ function strictify(schema: unknown, compositionMember: boolean): void {
 
   for (const key of ['properties', 'patternProperties'] as const) {
     if (isSchema(schema[key])) {
-      Object.values(schema[key]).forEach((child) => strictify(child, false));
+      Object.values(schema[key]).forEach((child) => {
+        strictify(child, false);
+      });
     }
   }
   if (isMap) {
@@ -91,7 +93,9 @@ function strictify(schema: unknown, compositionMember: boolean): void {
     strictify(schema[key], false);
   }
   if (Array.isArray(schema.prefixItems)) {
-    schema.prefixItems.forEach((child) => strictify(child, false));
+    schema.prefixItems.forEach((child) => {
+      strictify(child, false);
+    });
   }
   for (const key of COMPOSITION_KEYS) {
     const members = schema[key];
@@ -116,7 +120,9 @@ function strictify(schema: unknown, compositionMember: boolean): void {
 
 function rewriteRefs(value: unknown, base: string): void {
   if (Array.isArray(value)) {
-    value.forEach((item) => rewriteRefs(item, base));
+    value.forEach((item) => {
+      rewriteRefs(item, base);
+    });
     return;
   }
   if (!isSchema(value)) {
@@ -125,7 +131,9 @@ function rewriteRefs(value: unknown, base: string): void {
   if (typeof value.$ref === 'string' && value.$ref.startsWith('#/')) {
     value.$ref = `${base}${value.$ref}`;
   }
-  Object.values(value).forEach((child) => rewriteRefs(child, base));
+  Object.values(value).forEach((child) => {
+    rewriteRefs(child, base);
+  });
 }
 
 function contractId(contract: Contract): string {
@@ -320,7 +328,7 @@ export function validateRequestParams(
     }
   }
   for (const parameter of location === 'query' ? declared.values() : []) {
-    const value = (params ?? {})[parameter.name];
+    const value = params?.[parameter.name];
     if (parameter.required && value === undefined && !(parameter.name in embedded)) {
       errors.push(`missing required query parameter "${parameter.name}" for ${where}`);
     }

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { InfluxDB1Plugin } from '../../../src/plugins/outputs/InfluxDB1Plugin.js';
-import { DataPoint } from '../../../src/types/plugin.types.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
 // Mock the logger
 vi.mock('../../../src/core/Logger.js', () => ({

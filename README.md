@@ -716,7 +716,8 @@ cd Varken
 npm install
 npm run dev        # Dev server with auto-reload
 npm test -- --run  # Run tests
-npm run lint       # Lint code
+npm run lint       # Lint and check formatting (Biome)
+npm run format     # Format code (Biome)
 npm run build      # Build for production
 ```
 
@@ -796,7 +797,7 @@ The `Contracts refresh` workflow also runs on every pull request to `develop` or
 - Fork the repository and create a feature branch
 - Write tests for new functionality
 - Ensure all tests pass: `npm test -- --run`
-- Ensure code passes linting: `npm run lint`
+- Ensure code passes linting and formatting: `npm run lint` (`npm run lint:fix` fixes both)
 - Update documentation if needed
 - Submit a pull request to the `develop` branch
 

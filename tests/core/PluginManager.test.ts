@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { PluginManager } from '../../src/core/PluginManager.js';
-import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin.js';
-import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin.js';
-import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
-import { VarkenConfig } from '../../src/config/schemas/config.schema.js';
+import { BaseInputPlugin, type BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin.js';
+import { BaseOutputPlugin, type BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
+import type { VarkenConfig } from '../../src/config/schemas/config.schema.js';
 import { SelfMetrics } from '../../src/core/SelfMetrics.js';
 
 const loggerMock = vi.hoisted(() => ({ info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() }));

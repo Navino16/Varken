@@ -51,7 +51,9 @@ const generate = (): ReturnType<typeof generateDashboard> =>
 
 const byTitle = (title: string): GrafanaPanel => {
   const found = generate().panels.find((p) => p.title === title);
-  if (!found) throw new Error(`no panel ${title}`);
+  if (!found) {
+    throw new Error(`no panel ${title}`);
+  }
   return found;
 };
 

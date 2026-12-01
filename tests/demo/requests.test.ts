@@ -28,6 +28,8 @@ describe('demo request totals', () => {
     vi.useFakeTimers();
     const before = await totalsAt(Date.parse('2026-11-20T12:00:00Z'));
     const after = await totalsAt(Date.parse('2026-11-20T12:00:00Z') + 3 * DAY);
-    after.forEach((total, index) => expect(total).toBeGreaterThan(before[index]));
+    after.forEach((total, index) => {
+      expect(total).toBeGreaterThan(before[index]);
+    });
   });
 });
