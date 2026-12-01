@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [develop]
-    tags: ['*']
+    tags: ["*"]
     paths-ignore:
-      - '**.md'
-      - '.github/**'
-      - 'tests/**'
-      - 'scripts/**'
+      - "**.md"
+      - ".github/**"
+      - "tests/**"
+      - "scripts/**"
 
 concurrency:
   group: build-${{ github.ref }}
@@ -19,14 +19,14 @@ permissions: {}
 
 jobs:
   ci:
-    uses: Navino16/.github/.github/workflows/ci.yml@1.2.0
+    uses: Navino16/.github/.github/workflows/ci.yml@1.3.1
     permissions:
       contents: read
     secrets: inherit
 
   build:
     needs: [ci]
-    uses: Navino16/.github/.github/workflows/build.yml@1.2.0
+    uses: Navino16/.github/.github/workflows/build.yml@1.3.1
     permissions:
       contents: write
       packages: write
