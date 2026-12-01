@@ -108,7 +108,7 @@ function explainAxiosError(
     if (detail && /<html|<!doctype/i.test(detail)) {
       return {
         message: baseMessage,
-        hint: `${serviceLabel} returned HTML instead of JSON. ` + 'Check the URL includes the correct API path (e.g. /api/v3) and that auth is configured.',
+        hint: `${serviceLabel} returned HTML instead of JSON. Check the URL includes the correct API path (e.g. /api/v3) and that auth is configured.`,
         detail: null,
       };
     }
@@ -124,7 +124,7 @@ function explainAxiosError(
     if (code === 'ECONNREFUSED') {
       return {
         message: `Connection refused by ${serviceLabel} at ${url}`,
-        hint: `Verify that ${serviceLabel} is running and reachable on this URL, ` + 'and that no firewall is blocking the connection.',
+        hint: `Verify that ${serviceLabel} is running and reachable on this URL, and that no firewall is blocking the connection.`,
         detail: code,
       };
     }
