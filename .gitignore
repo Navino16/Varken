@@ -44,3 +44,6 @@ ANALYSIS.md
 # Superpowers workflow scratch (specs, plans, ledgers)
 docs/superpowers/
 .superpowers/
+
+# Playwright MCP browser session output
+/.playwright-mcp/
