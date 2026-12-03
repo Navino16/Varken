@@ -8,19 +8,19 @@ export {
   isNetworkError,
   extractResponseData,
   withTimeout,
-} from './http';
+} from './http.js';
 
 // Environment validation
-export { validateEnvironment } from './env';
-export type { EnvValidationResult, EnvValidationOptions } from './env';
+export { validateEnvironment } from './env.js';
+export type { EnvValidationResult, EnvValidationOptions } from './env.js';
 
 // Error explanations
-export { explainError, formatHelpfulError } from './errors';
-export type { ErrorContext, ExplainedError } from './errors';
+export { explainError, formatHelpfulError } from './errors.js';
+export type { ErrorContext, ExplainedError } from './errors.js';
 
 // Request cache with TTL + deduplication
-export { RequestCache } from './RequestCache';
-export type { RequestCacheOptions } from './RequestCache';
+export { RequestCache } from './RequestCache.js';
+export type { RequestCacheOptions } from './RequestCache.js';
 
 // Re-export types
-export type { HttpClientConfig, RetryConfig } from '../types/http.types';
+export type { HttpClientConfig, RetryConfig } from '../types/http.types.js';

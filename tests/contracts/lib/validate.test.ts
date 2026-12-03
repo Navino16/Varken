@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import type { Contract, OpenApiDocument } from './spec';
-import { findOperation, validateAgainstContract, validateRequestParams, validateResponse } from './validate';
+import type { Contract, OpenApiDocument } from './spec.js';
+import { findOperation, validateAgainstContract, validateRequestParams, validateResponse } from './validate.js';
 
 function contract(
   paths: OpenApiDocument['paths'],
   schemas: Record<string, unknown> = {},
-  { pathPrefix = '', openapi = '3.0.4' }: { pathPrefix?: string; openapi?: string } = {}
+  { pathPrefix = '', openapi = '3.0.4' }: { pathPrefix?: string; openapi?: string } = {},
 ): Contract {
   return {
     service: 'radarr',
@@ -87,9 +87,7 @@ describe('query-discriminated spec paths', () => {
 
   it('does not report the discriminator as an unknown query parameter', () => {
     expect(validateRequestParams(c, 'get', '/api/v2?cmd=beta', { apikey: 'k' })).toEqual([]);
-    expect(validateRequestParams(c, 'get', '/api/v2?cmd=beta', {})).toEqual([
-      'missing required query parameter "apikey" for GET /api/v2?cmd=beta',
-    ]);
+    expect(validateRequestParams(c, 'get', '/api/v2?cmd=beta', {})).toEqual(['missing required query parameter "apikey" for GET /api/v2?cmd=beta']);
   });
 });
 
@@ -105,9 +103,7 @@ describe('validateAgainstContract', () => {
       '/text': { get: { responses: { 200: { content: { 'text/plain': { schema: { type: 'string' } } } } } } },
     });
 
-    expect(validateAgainstContract(c, 'get', '/text', 'x')).toContain(
-      'no application/json 200 response schema for GET /text'
-    );
+    expect(validateAgainstContract(c, 'get', '/text', 'x')).toContain('no application/json 200 response schema for GET /text');
   });
 
   it('rejects undeclared properties', () => {
@@ -135,7 +131,7 @@ describe('validateAgainstContract', () => {
   it('accepts allOf compositions and rejects extra properties on them', () => {
     const c = contract(
       { '/a': jsonGet({ allOf: [{ $ref: '#/components/schemas/Base' }, { properties: { title: { type: 'string' } } }] }) },
-      { Base: objectWithId }
+      { Base: objectWithId },
     );
 
     expect(validateAgainstContract(c, 'get', '/a', { id: 1, title: 't' })).toEqual([]);
@@ -161,7 +157,7 @@ describe('validateAgainstContract', () => {
         '/b': jsonGet({ allOf: [{ $ref: '#/components/schemas/Item' }], nullable: true }),
         '/c': jsonGet({ $ref: '#/components/schemas/Item' }),
       },
-      { Item: objectWithId }
+      { Item: objectWithId },
     );
 
     expect(validateAgainstContract(c, 'get', '/a', [{ id: 1, extra: 2 }]).join()).toContain('extra');
@@ -177,7 +173,7 @@ describe('validateAgainstContract', () => {
           properties: { x: { allOf: [{ $ref: '#/components/schemas/Item' }], nullable: true } },
         }),
       },
-      { Item: objectWithId }
+      { Item: objectWithId },
     );
 
     expect(validateAgainstContract(c, 'get', '/a', { x: null })).toEqual([]);
@@ -201,7 +197,7 @@ describe('validateAgainstContract', () => {
           oneOf: [{ $ref: '#/components/schemas/B' }, { properties: { c: { type: 'integer' } }, required: ['c'] }],
         }),
       },
-      { B: { type: 'object', properties: { b: { type: 'integer' } }, required: ['b'] } }
+      { B: { type: 'object', properties: { b: { type: 'integer' } }, required: ['b'] } },
     );
 
     expect(validateAgainstContract(c, 'get', '/a', { kind: 'x', b: 1 })).toEqual([]);
@@ -223,12 +219,13 @@ describe('validateAgainstContract', () => {
           type: 'object',
           patternProperties: { '^x-': objectWithId },
           if: { properties: { kind: { const: 'movie' } }, required: ['kind'] },
+          // biome-ignore lint/suspicious/noThenProperty: JSON Schema conditional keyword
           then: { properties: { kind: { type: 'string' }, tmdbId: { type: 'integer' } } },
           else: { properties: { kind: { type: 'string' } } },
         }),
       },
       {},
-      { openapi: '3.1.0' }
+      { openapi: '3.1.0' },
     );
 
     expect(validateAgainstContract(c, 'get', '/a', { kind: 'movie', tmdbId: 1, 'x-a': { id: 1 } })).toEqual([]);
@@ -252,10 +249,7 @@ describe('validateAgainstContract', () => {
   });
 
   it('resolves component refs', () => {
-    const c = contract(
-      { '/a': jsonGet({ type: 'array', items: { $ref: '#/components/schemas/Item' } }) },
-      { Item: objectWithId }
-    );
+    const c = contract({ '/a': jsonGet({ type: 'array', items: { $ref: '#/components/schemas/Item' } }) }, { Item: objectWithId });
 
     expect(validateAgainstContract(c, 'get', '/a', [{ id: 1 }])).toEqual([]);
     expect(validateAgainstContract(c, 'get', '/a', [{ id: 'x' }])).not.toEqual([]);
@@ -282,11 +276,7 @@ describe('validateAgainstContract', () => {
   });
 
   it('uses OpenAPI 3.1 schemas as JSON Schema', () => {
-    const c = contract(
-      { '/a': jsonGet({ type: 'object', properties: { v: { type: ['string', 'null'] } } }) },
-      {},
-      { openapi: '3.1.0' }
-    );
+    const c = contract({ '/a': jsonGet({ type: 'object', properties: { v: { type: ['string', 'null'] } } }) }, {}, { openapi: '3.1.0' });
 
     expect(validateAgainstContract(c, 'get', '/a', { v: null })).toEqual([]);
     expect(validateAgainstContract(c, 'get', '/a', { v: null, w: 1 })[0]).toContain('w');
@@ -311,9 +301,7 @@ describe('format overrides', () => {
     c.formats = [{ name: 'uuid', pattern: '^[0-9a-f]{32}$', why: 'N-format GUIDs' }];
 
     expect(validateAgainstContract(c, 'get', '/a', '4f2c8e1a9b3d4c7e8f0a1b2c3d4e5f60')).toEqual([]);
-    expect(validateAgainstContract(c, 'get', '/a', '4f2c8e1a-9b3d-4c7e-8f0a-1b2c3d4e5f60')).toEqual([
-      '/ must match format "uuid"',
-    ]);
+    expect(validateAgainstContract(c, 'get', '/a', '4f2c8e1a-9b3d-4c7e-8f0a-1b2c3d4e5f60')).toEqual(['/ must match format "uuid"']);
   });
 });
 
@@ -333,7 +321,7 @@ describe('validateRequestParams', () => {
         },
       },
     },
-    {}
+    {},
   );
   c.spec.components = { ...c.spec.components, parameters: { Lang: { name: 'lang', in: 'query', schema: { type: 'string' } } } } as never;
 
@@ -346,9 +334,7 @@ describe('validateRequestParams', () => {
   });
 
   it('rejects unknown query parameters', () => {
-    expect(validateRequestParams(c, 'get', '/a', { kind: 'movie', pages: 2 })).toEqual([
-      'unknown query parameter "pages" for GET /a',
-    ]);
+    expect(validateRequestParams(c, 'get', '/a', { kind: 'movie', pages: 2 })).toEqual(['unknown query parameter "pages" for GET /a']);
   });
 
   it('rejects query parameter values of the wrong type', () => {
@@ -360,9 +346,7 @@ describe('validateRequestParams', () => {
   });
 
   it('checks parameters embedded in the path', () => {
-    expect(validateRequestParams(c, 'get', '/a?kind=movie&bogus=1', undefined)).toEqual([
-      'unknown query parameter "bogus" for GET /a',
-    ]);
+    expect(validateRequestParams(c, 'get', '/a?kind=movie&bogus=1', undefined)).toEqual(['unknown query parameter "bogus" for GET /a']);
   });
 
   it('reports a missing operation', () => {
@@ -374,14 +358,10 @@ describe('validateRequestParams', () => {
   });
 
   it('rejects undeclared header parameters', () => {
-    expect(validateRequestParams(c, 'get', '/a', { 'X-Other': '1' }, 'header')).toEqual([
-      'unknown header parameter "X-Other" for GET /a',
-    ]);
+    expect(validateRequestParams(c, 'get', '/a', { 'X-Other': '1' }, 'header')).toEqual(['unknown header parameter "X-Other" for GET /a']);
   });
 
   it('rejects header values of the wrong type', () => {
-    expect(validateRequestParams(c, 'get', '/a', { 'X-Trace': 3 }, 'header')).toEqual([
-      'header parameter "X-Trace" must be string',
-    ]);
+    expect(validateRequestParams(c, 'get', '/a', { 'X-Trace': 3 }, 'header')).toEqual(['header parameter "X-Trace" must be string']);
   });
 });

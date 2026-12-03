@@ -23,6 +23,12 @@
 #   # Maximum number of records to fetch from paginated endpoints
 #   # This is a safety limit to prevent OOM on very large datasets
 #   maxPaginationRecords: 10000
+#
+#   # Varken's own health (collectors, circuit breakers, writes) written to the
+#   # outputs as measurement "Varken", one snapshot every intervalSeconds
+#   selfMetrics:
+#     enabled: true
+#     intervalSeconds: 60  # minimum 10
 
 # =============================================================================
 # OUTPUT PLUGINS - Where to send collected data
@@ -48,7 +54,7 @@ outputs:
   #   ssl: false
   #   verifySsl: false
 
-  # VictoriaMetrics
+  # VictoriaMetrics (start it with -maxLabelsPerTimeseries=64: Tautulli sessions carry 45 tags)
   # victoriametrics:
   #   url: "localhost"
   #   port: 8428
@@ -93,6 +99,21 @@ inputs:
   #       futureDays: 7
   #       missingDays: 30
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     totals:
+  #       enabled: true
+  #       intervalSeconds: 900
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     library:
+  #       enabled: true
+  #       intervalDays: 1
 
   # Radarr - Movie management
   # radarr:
@@ -106,6 +127,21 @@ inputs:
   #     missing:
   #       enabled: true
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     totals:
+  #       enabled: true
+  #       intervalSeconds: 900
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     library:
+  #       enabled: true
+  #       intervalDays: 1
 
   # Readarr - eBook management
   # readarr:
@@ -119,6 +155,21 @@ inputs:
   #     missing:
   #       enabled: true
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     totals:
+  #       enabled: true
+  #       intervalSeconds: 900
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     library:
+  #       enabled: true
+  #       intervalDays: 1
 
   # Lidarr - Music management
   # lidarr:
@@ -132,6 +183,21 @@ inputs:
   #     missing:
   #       enabled: true
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     totals:
+  #       enabled: true
+  #       intervalSeconds: 900
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     library:
+  #       enabled: true
+  #       intervalDays: 1
 
   # Prowlarr - Indexer management
   # prowlarr:
@@ -142,6 +208,18 @@ inputs:
   #     indexerStats:
   #       enabled: true
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     inventory:
+  #       enabled: true
+  #       intervalSeconds: 3600
 
   # Bazarr - Subtitle management
   # bazarr:
@@ -155,6 +233,18 @@ inputs:
   #     history:
   #       enabled: true
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     stats:
+  #       enabled: true
+  #       intervalSeconds: 3600
+  #     library:
+  #       enabled: true
+  #       intervalDays: 1
 
   # ---------------------------------------------------------------------------
   # Media Servers
@@ -172,6 +262,7 @@ inputs:
   #     libraries:
   #       enabled: true
   #       intervalDays: 1
+  #     # Library counts, home stats, play graphs and recently added items
   #     stats:
   #       enabled: true
   #       intervalSeconds: 300
@@ -181,6 +272,21 @@ inputs:
   #       localCoordinates:
   #         latitude: 48.8566
   #         longitude: 2.3522
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     # One point per play
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     # Users table and per-user watch time
+  #     users:
+  #       enabled: true
+  #       intervalSeconds: 3600
+  #     # Per-library watch time and media info (file sizes, resolutions, codecs)
+  #     libraryMedia:
+  #       enabled: true
+  #       intervalDays: 1
 
   # Plex - Direct Plex monitoring
   # plex:
@@ -194,6 +300,21 @@ inputs:
   #     libraries:
   #       enabled: true
   #       intervalSeconds: 3600
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     inventory:
+  #       enabled: true
+  #       intervalSeconds: 3600
+  #     liveTv:
+  #       enabled: false
+  #       intervalSeconds: 300
 
   # Jellyfin
   # jellyfin:
@@ -207,6 +328,21 @@ inputs:
   #     libraries:
   #       enabled: true
   #       intervalSeconds: 3600
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     inventory:
+  #       enabled: true
+  #       intervalSeconds: 3600
+  #     liveTv:
+  #       enabled: false
+  #       intervalSeconds: 300
 
   # Emby
   # emby:
@@ -220,6 +356,21 @@ inputs:
   #     libraries:
   #       enabled: true
   #       intervalSeconds: 3600
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     history:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     inventory:
+  #       enabled: true
+  #       intervalSeconds: 3600
+  #     liveTv:
+  #       enabled: false
+  #       intervalSeconds: 300
 
   # ---------------------------------------------------------------------------
   # Request Management
@@ -237,6 +388,15 @@ inputs:
   #     issueCounts:
   #       enabled: true
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     totals:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     users:
+  #       enabled: true
+  #       intervalSeconds: 3600
 
   # Overseerr
   # overseerr:
@@ -251,6 +411,18 @@ inputs:
   #       enabled: true
   #       count: 10
   #       intervalSeconds: 300
+  #     serverInfo:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     status:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     totals:
+  #       enabled: true
+  #       intervalSeconds: 300
+  #     users:
+  #       enabled: true
+  #       intervalSeconds: 3600
 
 # =============================================================================
 # CIRCUIT BREAKER - Error recovery configuration (optional)
@@ -277,3 +449,23 @@ inputs:
 #
 #   # Number of successful executions needed to fully recover from half-open state
 #   recoverySuccesses: 3
+
+# =============================================================================
+# GRAFANA - Automatic dashboard push (optional)
+# =============================================================================
+# Varken generates its dashboards from this file and pushes them to Grafana on
+# start and on each config reload, only when they changed. Pushed dashboards
+# belong to Varken: use "Save as" in Grafana to customise a copy.
+# `varken dashboard` prints the same dashboards for a manual import.
+
+# grafana:
+#   url: "http://grafana:3000"
+#   # Service account token (role Editor or Admin); env override VARKEN_GRAFANA_TOKEN
+#   token: "glsa_..."
+#   # Folder of the dashboards, created if missing; omit for General
+#   folder: "Varken"
+#   verifySsl: false
+#   dashboards:
+#     - output: influxdb2        # key under outputs:
+#       datasource: influx-v2    # uid of the Grafana datasource reading that output
+#       kinds: [overview, detailed]

@@ -1,6 +1,6 @@
 // Compile-time contract checks: every @ts-expect-error below must stay an error (npm run typecheck).
-import type { ApiClient } from '../../src/types/api-contract';
-import type { paths as RadarrPaths } from '../../src/types/generated/radarr';
+import type { ApiClient } from '../../src/types/api-contract.js';
+import type { paths as RadarrPaths } from '../../src/types/generated/radarr.js';
 
 interface ToyPaths {
   '/items/{id}': {
@@ -39,7 +39,10 @@ interface ToyPaths {
   '/write-only': {
     parameters: { query?: never; header?: never; path?: never; cookie?: never };
     get?: never;
-    post: { parameters: { query?: never; header?: never; path?: never; cookie?: never }; responses: { 200: { headers: Record<string, unknown>; content?: never } } };
+    post: {
+      parameters: { query?: never; header?: never; path?: never; cookie?: never };
+      responses: { 200: { headers: Record<string, unknown>; content?: never } };
+    };
   };
 }
 

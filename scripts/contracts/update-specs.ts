@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { findRedundantPatches, type Overlay } from '../../tests/contracts/lib/overlay';
+import { findRedundantPatches, type Overlay } from '../../tests/contracts/lib/overlay.js';
 import {
   contractHash,
   loadContract,
@@ -11,8 +11,8 @@ import {
   resetContractCache,
   type ManifestEntry,
   type ServiceId,
-} from '../../tests/contracts/lib/spec';
-import { generateTypes } from './generate-types';
+} from '../../tests/contracts/lib/spec.js';
+import { generateTypes } from './generate-types.js';
 import {
   finalizeRefresh,
   parseArgs,
@@ -22,18 +22,17 @@ import {
   type PinnedFiles,
   type RefreshDeps,
   type ReportRow,
-} from './refresh/refresh';
-import { canonicalJson } from './refresh/sources';
+} from './refresh/refresh.js';
+import { canonicalJson } from './refresh/sources.js';
 
 const run = promisify(execFile);
-const specsDir = path.resolve(__dirname, '../../tests/contracts/specs');
-const overlaysDir = path.resolve(__dirname, '../../tests/contracts/overlays');
-const generatedDir = path.resolve(__dirname, '../../src/types/generated');
+const specsDir = path.resolve(import.meta.dirname, '../../tests/contracts/specs');
+const overlaysDir = path.resolve(import.meta.dirname, '../../tests/contracts/overlays');
+const generatedDir = path.resolve(import.meta.dirname, '../../src/types/generated');
 
 async function fetchText(url: string): Promise<string> {
   const token = process.env.GITHUB_TOKEN;
-  const headers: Record<string, string> =
-    token && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${token}` } : {};
+  const headers: Record<string, string> = token && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${token}` } : {};
   const response = await fetch(url, { headers });
   if (!response.ok) {
     throw new Error(`GET ${url} answered ${response.status}`);
@@ -43,15 +42,16 @@ async function fetchText(url: string): Promise<string> {
 
 const deps: RefreshDeps = {
   fetchText,
-  fetchJson: async (url) => JSON.parse(await fetchText(url)),
+  fetchJson: async (url: string): Promise<unknown> => JSON.parse(await fetchText(url)),
   docker: {
-    run: async (image, port) => (await run('docker', ['run', '-d', '--rm', '-p', `127.0.0.1:${port}:${port}`, image])).stdout.trim(),
-    stop: async (id) => {
+    run: async (image: string, port: number): Promise<string> =>
+      (await run('docker', ['run', '-d', '--rm', '-p', `127.0.0.1:${port}:${port}`, image])).stdout.trim(),
+    stop: async (id: string): Promise<void> => {
       await run('docker', ['stop', id]);
     },
   },
-  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  today: () => new Date().toISOString().slice(0, 10),
+  sleep: (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms)),
+  today: (): string => new Date().toISOString().slice(0, 10),
   timeoutMs: 300_000,
 };
 
@@ -82,7 +82,7 @@ function fileIo(service: ServiceId, entry: ManifestEntry, pinned: PinnedFiles): 
   const generated = readIfExists(generatedFile);
   const overlayFile = path.join(overlaysDir, `${service}.json`);
   return {
-    write: (files) => {
+    write: (files: { spec?: string; snapshot?: string }): void => {
       if (files.spec !== undefined) {
         fs.writeFileSync(specFile, files.spec);
       }
@@ -101,9 +101,7 @@ function fileIo(service: ServiceId, entry: ManifestEntry, pinned: PinnedFiles): 
       loadContract(service);
     },
     redundant: () =>
-      fs.existsSync(overlayFile)
-        ? findRedundantPatches(loadPinnedSpec(entry), JSON.parse(fs.readFileSync(overlayFile, 'utf8')) as Overlay)
-        : [],
+      fs.existsSync(overlayFile) ? findRedundantPatches(loadPinnedSpec(entry), JSON.parse(fs.readFileSync(overlayFile, 'utf8')) as Overlay) : [],
     regenerate: () => {
       if (generated?.split('\n')[1] !== `// contract-hash: ${contractHash(service)}`) {
         generateTypes(service);
@@ -142,6 +140,7 @@ async function main(): Promise<void> {
 
   fs.writeFileSync(path.join(specsDir, 'manifest.json'), canonicalJson(manifest));
   const report = renderReport(rows);
+  // biome-ignore lint/suspicious/noConsole: the report is the script's output
   console.log(report);
   if (reportFile) {
     fs.writeFileSync(reportFile, report);

@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { OmbiPlugin } from '../../../src/plugins/inputs/OmbiPlugin';
-import type { OmbiConfig } from '../../../src/types/inputs/ombi.types';
-import type { components } from '../../../src/types/generated/ombi';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { OmbiPlugin } from '../../../src/plugins/inputs/OmbiPlugin.js';
+import type { OmbiConfig } from '../../../src/types/inputs/ombi.types.js';
+import type { components } from '../../../src/types/generated/ombi.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 
@@ -40,6 +40,9 @@ describe('OmbiPlugin', () => {
     verifySsl: false,
     requestCounts: { enabled: true, intervalSeconds: 300 },
     issueCounts: { enabled: true, intervalSeconds: 300 },
+    serverInfo: { enabled: false, intervalSeconds: 300 },
+    totals: { enabled: false, intervalSeconds: 300 },
+    users: { enabled: false, intervalSeconds: 3600 },
   };
 
   beforeEach(async () => {
@@ -111,7 +114,7 @@ describe('OmbiPlugin', () => {
     it('should collect request counts', async () => {
       const point = (await plugin.collect()).find((p) => p.tags.type === 'Request_Counts');
 
-      expect(point?.fields).toEqual({ pending: 2, approved: 1, available: 1 });
+      expect(point?.fields).toEqual({ pending: 2, approved: 1, available: 1, denied: 1 });
     });
 
     it('should collect issue counts', async () => {
@@ -126,6 +129,7 @@ describe('OmbiPlugin', () => {
       expect(dune?.tags).toMatchObject({
         server: 1,
         request_type: 1,
+        media_type: 'movie',
         status: 2,
         requested_user: 'Alice',
         requested_date: '2026-11-19T09:12:45.301Z',
@@ -138,6 +142,7 @@ describe('OmbiPlugin', () => {
 
       expect(shogun?.tags).toMatchObject({
         request_type: 0,
+        media_type: 'show',
         status: 3,
         requested_user: 'bob_dupont',
         requested_date: '2026-11-17T20:21:09.554Z',
@@ -147,7 +152,7 @@ describe('OmbiPlugin', () => {
     it('should create Request_Total summary', async () => {
       const total = (await plugin.collect()).find((p) => p.tags.type === 'Request_Total');
 
-      expect(total?.fields).toEqual({ total: 5, movies: 3, tv_shows: 2 });
+      expect(total?.fields).toEqual({ total: 5, movies: 3, tv_shows: 2, tv_requests: 3, music: 1 });
     });
 
     it('should handle denied requests', async () => {
@@ -181,11 +186,12 @@ describe('OmbiPlugin', () => {
     it('should handle empty request lists', async () => {
       client.override('/api/v1/Request/movie', []);
       client.override('/api/v1/Request/tv', []);
+      client.override('/api/v1/request/music', []);
 
       const points = await plugin.collect();
 
       expect(points.filter((p) => p.tags.type === 'Requests')).toEqual([]);
-      expect(points.find((p) => p.tags.type === 'Request_Total')?.fields).toEqual({ total: 0, movies: 0, tv_shows: 0 });
+      expect(points.find((p) => p.tags.type === 'Request_Total')?.fields).toEqual({ total: 0, movies: 0, tv_shows: 0, tv_requests: 0, music: 0 });
     });
 
     it('should propagate API errors for circuit breaker', async () => {
@@ -217,9 +223,7 @@ describe('OmbiPlugin', () => {
 
     it('should use Unknown when userId not in userMap and no alias', async () => {
       const [oppenheimer] = movies();
-      client.override('/api/v1/Request/movie', [
-        { ...oppenheimer, requestedUserId: '0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b', requestedByAlias: null },
-      ]);
+      client.override('/api/v1/Request/movie', [{ ...oppenheimer, requestedUserId: '0e1f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a5b', requestedByAlias: null }]);
 
       expect(requestPoint(await plugin.collect(), 'Oppenheimer')?.tags.requested_user).toBe('Unknown');
     });
@@ -233,7 +237,10 @@ describe('OmbiPlugin', () => {
 
     it('should skip Identity users without id or name', async () => {
       const users = loadFixture<components['schemas']['Ombi.Core.Models.UI.UserViewModel'][]>('ombi/identity-users');
-      client.override('/api/v1/Identity/Users', users.map((u) => ({ ...u, alias: null, userName: null })));
+      client.override(
+        '/api/v1/Identity/Users',
+        users.map((u) => ({ ...u, alias: null, userName: null })),
+      );
 
       expect(requestPoint(await plugin.collect(), 'Oppenheimer')?.tags.requested_user).toBe('Unknown');
     });
@@ -252,14 +259,38 @@ describe('OmbiPlugin', () => {
 
   describe('hash generation', () => {
     it('should generate consistent hashes for same input', async () => {
-      const hashes = async (): Promise<unknown[]> =>
-        (await plugin.collect()).filter((p) => p.tags.type === 'Requests').map((p) => p.fields.hash);
+      const hashes = async (): Promise<unknown[]> => (await plugin.collect()).filter((p) => p.tags.type === 'Requests').map((p) => p.fields.hash);
 
       const first = await hashes();
 
-      expect(first).toHaveLength(5);
-      expect(new Set(first).size).toBe(5);
+      expect(first).toHaveLength(7);
+      expect(new Set(first).size).toBe(7);
       expect(await hashes()).toEqual(first);
+    });
+  });
+  describe('server info', () => {
+    beforeEach(async () => {
+      await plugin.initialize({
+        ...testConfig,
+        requestCounts: { enabled: false, intervalSeconds: 300 },
+        issueCounts: { enabled: false, intervalSeconds: 300 },
+        serverInfo: { enabled: true, intervalSeconds: 300 },
+      });
+    });
+
+    it('collects server info', async () => {
+      const points = await plugin.collect();
+
+      expect(points).toHaveLength(1);
+      expect(points[0]).toMatchObject({
+        measurement: 'Ombi',
+        tags: { type: 'ServerInfo', server: 1, version: '4.53.10', branch: 'master' },
+        fields: { update_available: 1 },
+      });
+    });
+
+    it('schedules serverInfo when enabled', () => {
+      expect(plugin.getSchedules().map((s) => s.name)).toEqual(['Ombi_1_serverInfo']);
     });
   });
 });

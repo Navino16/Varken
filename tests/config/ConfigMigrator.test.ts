@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as path from 'path';
-import { ConfigMigrator } from '../../src/config/ConfigMigrator';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { ConfigMigrator } from '../../src/config/ConfigMigrator.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('../../src/core/Logger', () => ({
 }));
 
 describe('ConfigMigrator', () => {
-  const testConfigFolder = path.join(__dirname, '../.test-config');
+  const testConfigFolder = path.join(import.meta.dirname, '../.test-config');
 
   beforeEach(() => {
     // Create test folder
@@ -24,7 +24,9 @@ describe('ConfigMigrator', () => {
     // Clear environment variables
     Object.keys(process.env)
       .filter((key) => key.startsWith('VRKN_'))
-      .forEach((key) => delete process.env[key]);
+      .forEach((key) => {
+        delete process.env[key];
+      });
   });
 
   afterEach(() => {

@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import fs from 'fs';
-import path from 'path';
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import winston from 'winston';
 
 // Test the sensitive data filtering logic directly (matching the patterns in Logger.ts)
@@ -76,9 +76,7 @@ describe('Logger', () => {
     it('should filter multiple sensitive values', () => {
       const message = 'Config: apikey=abc123, token=xyz789, password=secret';
       const filtered = filterMessage(message);
-      expect(filtered).toBe(
-        'Config: apikey=***REDACTED***, token=***REDACTED***, password=***REDACTED***'
-      );
+      expect(filtered).toBe('Config: apikey=***REDACTED***, token=***REDACTED***, password=***REDACTED***');
     });
 
     it('should not filter non-sensitive data', () => {
@@ -134,18 +132,18 @@ describe('Logger', () => {
   describe('createLogger export', () => {
     it('should export createLogger function', async () => {
       // Import the real module to verify it exports properly
-      const loggerModule = await import('../../src/core/Logger');
+      const loggerModule = await import('../../src/core/Logger.js');
       expect(loggerModule.createLogger).toBeDefined();
       expect(typeof loggerModule.createLogger).toBe('function');
     });
 
     it('should export default logger', async () => {
-      const loggerModule = await import('../../src/core/Logger');
+      const loggerModule = await import('../../src/core/Logger.js');
       expect(loggerModule.default).toBeDefined();
     });
 
     it('should create child logger with module name', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const childLogger = createLogger('TestModule');
 
       // Verify it's a logger with expected methods
@@ -216,9 +214,7 @@ describe('Logger', () => {
     });
 
     it('should handle non-string messages in filter', () => {
-      const SENSITIVE_PATTERNS = [
-        /apikey[=:]\s*["']?[\w-]+["']?/gi,
-      ];
+      const SENSITIVE_PATTERNS = [/apikey[=:]\s*["']?[\w-]+["']?/gi];
 
       const filterSensitiveData = winston.format((info) => {
         if (typeof info.message === 'string') {
@@ -291,7 +287,7 @@ describe('Logger', () => {
 
   describe('Logger functionality', () => {
     it('should create multiple child loggers with different module names', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
 
       const logger1 = createLogger('Module1');
       const logger2 = createLogger('Module2');
@@ -307,7 +303,7 @@ describe('Logger', () => {
     });
 
     it('should support all log levels', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const testLogger = createLogger('LevelTest');
 
       // These should not throw
@@ -320,7 +316,7 @@ describe('Logger', () => {
     });
 
     it('should handle logging with metadata', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const testLogger = createLogger('MetadataTest');
 
       // Should not throw when logging with additional metadata
@@ -328,7 +324,7 @@ describe('Logger', () => {
     });
 
     it('should handle logging errors', async () => {
-      const { createLogger } = await import('../../src/core/Logger');
+      const { createLogger } = await import('../../src/core/Logger.js');
       const testLogger = createLogger('ErrorTest');
 
       const error = new Error('Test error');
@@ -346,14 +342,14 @@ describe('Logger', () => {
     it('should respect LOG_LEVEL environment variable', async () => {
       // We can only verify the module loaded successfully
       // Changing LOG_LEVEL requires module reload which is complex
-      const loggerModule = await import('../../src/core/Logger');
+      const loggerModule = await import('../../src/core/Logger.js');
       expect(loggerModule.default.level).toBeDefined();
     });
   });
 
   describe('withContext', () => {
     it('should return a child logger that inherits parent behavior', async () => {
-      const { createLogger, withContext } = await import('../../src/core/Logger');
+      const { createLogger, withContext } = await import('../../src/core/Logger.js');
       const base = createLogger('Sonarr');
       const tagged = withContext(base, { pluginId: 42 });
 
@@ -364,11 +360,21 @@ describe('Logger', () => {
     });
 
     it('should allow stacking contexts via nested withContext calls', async () => {
-      const { createLogger, withContext } = await import('../../src/core/Logger');
+      const { createLogger, withContext } = await import('../../src/core/Logger.js');
       const base = createLogger('Sonarr');
       const l1 = withContext(base, { pluginId: 1 });
       const l2 = withContext(l1, { scheduler: 'queue' });
       expect(() => l2.debug('stacked context')).not.toThrow();
+    });
+  });
+
+  describe('logToStderr', () => {
+    it('sends every level to stderr and leaves the log files to the daemon', async () => {
+      const { default: logger, logToStderr } = await import('../../src/core/Logger.js');
+      logToStderr();
+      const transport = logger.transports.find((t) => t instanceof winston.transports.Console) as winston.transports.ConsoleTransportInstance;
+      expect(Object.keys(logger.levels).every((level) => (transport.stderrLevels as unknown as Record<string, boolean>)[level])).toBe(true);
+      expect(logger.transports.some((t) => t instanceof winston.transports.File)).toBe(false);
     });
   });
 });

@@ -34,6 +34,22 @@ export interface TautulliConfig {
     licenseKey?: string;
     localCoordinates?: LocalCoordinates;
   };
+  serverInfo: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  history: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  users: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  libraryMedia: {
+    enabled: boolean;
+    intervalDays: number;
+  };
 }
 
 // GeoIP information (used internally by Varken)
@@ -41,6 +57,7 @@ export interface GeoIPInfo {
   city: string;
   region: string;
   country: string;
-  latitude: number;
-  longitude: number;
+  code: string;
+  latitude: number | null;
+  longitude: number | null;
 }

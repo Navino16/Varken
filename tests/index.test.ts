@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { main, VERSION, DEFAULT_HEALTH_PORT, MainDependencies, isDryRun } from '../src/index';
+import { main, VERSION, DEFAULT_HEALTH_PORT, type MainDependencies, isDryRun } from '../src/index.js';
+import { getEventStateStore, useEventStateFolder } from '../src/utils/EventStateStore.js';
+import { GrafanaPusher } from '../src/dashboards/GrafanaPusher.js';
 
 describe('index.ts (Entry Point)', () => {
   const originalEnv = { ...process.env };
@@ -19,6 +21,7 @@ describe('index.ts (Entry Point)', () => {
   };
   let MockConfigLoader: new (folder: string) => typeof mockConfigLoaderInstance;
   let MockOrchestrator: new (...args: unknown[]) => typeof mockOrchestratorInstance;
+  let orchestratorArgs: unknown[][];
   let mockDeps: MainDependencies;
 
   const validConfig = {
@@ -76,7 +79,11 @@ describe('index.ts (Entry Point)', () => {
       load = mockConfigLoaderInstance.load;
     } as unknown as typeof MockConfigLoader;
 
+    orchestratorArgs = [];
     MockOrchestrator = class {
+      constructor(...args: unknown[]) {
+        orchestratorArgs.push(args);
+      }
       registerPlugins = mockOrchestratorInstance.registerPlugins;
       start = mockOrchestratorInstance.start;
       dryRun = mockOrchestratorInstance.dryRun;
@@ -107,6 +114,20 @@ describe('index.ts (Entry Point)', () => {
 
     it('should export DEFAULT_HEALTH_PORT', () => {
       expect(DEFAULT_HEALTH_PORT).toBe(9090);
+    });
+  });
+
+  describe('Grafana push', () => {
+    it('gives the orchestrator a pusher keeping its state in DATA_FOLDER', async () => {
+      process.env.DATA_FOLDER = '/custom/data';
+      await main(mockDeps);
+
+      const pusher = orchestratorArgs[0][3];
+      expect(pusher).toBeInstanceOf(GrafanaPusher);
+      expect((pusher as unknown as { options: { stateFolder: string | null; version: string } }).options).toMatchObject({
+        stateFolder: '/custom/data',
+        version: VERSION,
+      });
     });
   });
 
@@ -159,9 +180,7 @@ describe('index.ts (Entry Point)', () => {
       await main(mockDeps);
 
       // Health endpoint log should NOT be present
-      const healthCalls = mockLogger.info.mock.calls.filter(
-        (call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint')
-      );
+      const healthCalls = mockLogger.info.mock.calls.filter((call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint'));
       expect(healthCalls).toHaveLength(0);
     });
 
@@ -338,14 +357,30 @@ describe('index.ts (Entry Point)', () => {
       expect(mockOrchestratorInstance.start).not.toHaveBeenCalled();
     });
 
+    it('keeps event state in memory in dry-run', async () => {
+      process.env.DRY_RUN = 'true';
+      useEventStateFolder('/somewhere');
+
+      await main(mockDeps);
+
+      expect(getEventStateStore().folder).toBeNull();
+    });
+
+    it('persists event state in DATA_FOLDER outside dry-run', async () => {
+      process.env.DATA_FOLDER = '/custom/data';
+
+      await main(mockDeps);
+
+      expect(getEventStateStore().folder).toBe('/custom/data');
+      useEventStateFolder(null);
+    });
+
     it('should log dry-run mode on startup', async () => {
       process.env.DRY_RUN = 'true';
 
       await main(mockDeps);
 
-      expect(mockLogger.info).toHaveBeenCalledWith(
-        expect.stringContaining('Mode: dry-run')
-      );
+      expect(mockLogger.info).toHaveBeenCalledWith(expect.stringContaining('Mode: dry-run'));
     });
 
     it('should skip health endpoint announcement in dry-run mode', async () => {
@@ -353,9 +388,7 @@ describe('index.ts (Entry Point)', () => {
 
       await main(mockDeps);
 
-      const healthCalls = mockLogger.info.mock.calls.filter(
-        (call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint')
-      );
+      const healthCalls = mockLogger.info.mock.calls.filter((call: unknown[]) => typeof call[0] === 'string' && call[0].includes('Health endpoint'));
       expect(healthCalls).toHaveLength(0);
     });
   });
@@ -379,9 +412,7 @@ describe('index.ts (Entry Point)', () => {
       });
 
       await expect(main(mockDeps)).rejects.toThrow('Environment validation failed');
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        'HEALTH_PORT="nope" is not a valid TCP port'
-      );
+      expect(mockLogger.error).toHaveBeenCalledWith('HEALTH_PORT="nope" is not a valid TCP port');
     });
   });
 });

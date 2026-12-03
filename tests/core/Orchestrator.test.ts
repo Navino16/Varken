@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { Orchestrator } from '../../src/core/Orchestrator';
-import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin';
-import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin';
-import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types';
-import { VarkenConfig } from '../../src/config/schemas/config.schema';
+import { Orchestrator } from '../../src/core/Orchestrator.js';
+import { BaseInputPlugin, type BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin.js';
+import { BaseOutputPlugin, type BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
+import type { VarkenConfig } from '../../src/config/schemas/config.schema.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -241,11 +241,7 @@ describe('Orchestrator', () => {
       await orchestrator.start();
 
       // Call stop multiple times simultaneously
-      const stopPromises = [
-        orchestrator.stop(),
-        orchestrator.stop(),
-        orchestrator.stop(),
-      ];
+      const stopPromises = [orchestrator.stop(), orchestrator.stop(), orchestrator.stop()];
 
       await Promise.all(stopPromises);
 
@@ -333,6 +329,52 @@ describe('Orchestrator', () => {
       // Not started yet
       await expect(orchestrator.reload(minimalConfig)).resolves.toBeUndefined();
       expect(orchestrator.isActive()).toBe(false);
+    });
+  });
+
+  describe('dashboard publisher', () => {
+    let publisher: { sync: ReturnType<typeof vi.fn> };
+    let withPublisher: Orchestrator;
+
+    const newConfig: VarkenConfig = { ...minimalConfig, global: { ...minimalConfig.global, httpTimeoutMs: 1000 } };
+
+    beforeEach(() => {
+      vi.useRealTimers();
+      publisher = { sync: vi.fn(() => new Promise<void>(() => undefined)) };
+      withPublisher = new Orchestrator(minimalConfig, undefined, false, publisher);
+      withPublisher.registerPlugins({
+        inputPlugins: new Map([['sonarr', MockInputPlugin]]),
+        outputPlugins: new Map([['influxdb1', MockOutputPlugin]]),
+      });
+    });
+
+    afterEach(async () => {
+      await withPublisher.stop();
+    });
+
+    it('publishes after start without waiting for the push', async () => {
+      await expect(withPublisher.start()).resolves.toBeUndefined();
+      expect(publisher.sync).toHaveBeenCalledTimes(1);
+      expect(publisher.sync).toHaveBeenCalledWith(minimalConfig);
+    });
+
+    it('publishes the new config after a reload', async () => {
+      await withPublisher.start();
+      await withPublisher.reload(newConfig);
+      expect(publisher.sync).toHaveBeenLastCalledWith(newConfig);
+      expect(publisher.sync).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not publish when the reload fails', async () => {
+      await withPublisher.start();
+      vi.spyOn(withPublisher.getPluginManager(), 'reload').mockRejectedValueOnce(new Error('bad config'));
+      await expect(withPublisher.reload(newConfig)).rejects.toThrow('bad config');
+      expect(publisher.sync).toHaveBeenCalledTimes(1);
+    });
+
+    it('never publishes on a dry run', async () => {
+      await withPublisher.dryRun();
+      expect(publisher.sync).not.toHaveBeenCalled();
     });
   });
 

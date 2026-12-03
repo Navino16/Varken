@@ -9,7 +9,5 @@ export function matchPathTemplate(template: string, path: string): boolean {
   if (templateSegments.length !== pathSegments.length) {
     return false;
   }
-  return templateSegments.every((segment, i) =>
-    /^\{[^}]+\}$/.test(segment) ? pathSegments[i].length > 0 : segment === pathSegments[i]
-  );
+  return templateSegments.every((segment, i) => (/^\{[^}]+\}$/.test(segment) ? pathSegments[i].length > 0 : segment === pathSegments[i]));
 }

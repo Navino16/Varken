@@ -1,18 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { PluginManager } from '../../src/core/PluginManager';
-import { BaseInputPlugin, BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin';
-import { BaseOutputPlugin, BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin';
-import { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types';
-import { VarkenConfig } from '../../src/config/schemas/config.schema';
+import { PluginManager } from '../../src/core/PluginManager.js';
+import { BaseInputPlugin, type BaseInputConfig } from '../../src/plugins/inputs/BaseInputPlugin.js';
+import { BaseOutputPlugin, type BaseOutputConfig } from '../../src/plugins/outputs/BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata, ScheduleConfig } from '../../src/types/plugin.types.js';
+import type { VarkenConfig } from '../../src/config/schemas/config.schema.js';
+import { SelfMetrics } from '../../src/core/SelfMetrics.js';
 
-// Mock the logger
-vi.mock('../../src/core/Logger', () => ({
-  createLogger: () => ({
-    info: vi.fn(),
-    debug: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-  }),
+const loggerMock = vi.hoisted(() => ({ info: vi.fn(), debug: vi.fn(), warn: vi.fn(), error: vi.fn() }));
+
+vi.mock('../../src/core/Logger.js', () => ({
+  createLogger: () => loggerMock,
   withContext: (logger: unknown) => logger,
 }));
 
@@ -33,9 +30,7 @@ class MockInputPlugin extends BaseInputPlugin<BaseInputConfig> {
   }
 
   getSchedules(): ScheduleConfig[] {
-    return [
-      this.createSchedule('mock', 1, true, this.collect),
-    ];
+    return [this.createSchedule('mock', 1, true, this.collect)];
   }
 
   // Override to avoid HTTP requests in tests
@@ -146,18 +141,14 @@ describe('PluginManager', () => {
       pluginManager.registerInputPlugin('sonarr', MockInputPlugin);
       // No output plugin registered
 
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No output plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No output plugins were initialized');
     });
 
     it('should throw if no input plugins initialized', async () => {
       pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
       // No input plugin registered
 
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No input plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No input plugins were initialized');
     });
 
     it('should warn but continue for unknown plugin types', async () => {
@@ -168,14 +159,16 @@ describe('PluginManager', () => {
         ...minimalConfig,
         inputs: {
           ...minimalConfig.inputs,
-          radarr: [{
-            id: 1,
-            url: 'http://localhost:7878',
-            apiKey: 'key',
-            verifySsl: false,
-            queue: { enabled: true, intervalSeconds: 30 },
-            missing: { enabled: false, intervalSeconds: 300 },
-          }],
+          radarr: [
+            {
+              id: 1,
+              url: 'http://localhost:7878',
+              apiKey: 'key',
+              verifySsl: false,
+              queue: { enabled: true, intervalSeconds: 30 },
+              missing: { enabled: false, intervalSeconds: 300 },
+            },
+          ],
         },
       };
 
@@ -306,9 +299,7 @@ describe('PluginManager', () => {
       pluginManager.registerInputPlugin('sonarr', MockInputPlugin);
       pluginManager.registerOutputPlugin('influxdb1', FailingOutputPlugin);
 
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No output plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No output plugins were initialized');
     });
 
     it('should continue startup if some output plugins fail but at least one succeeds', async () => {
@@ -339,9 +330,7 @@ describe('PluginManager', () => {
       pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
       pluginManager.registerOutputPlugin('influxdb2', FailingOutputPlugin);
 
-      await expect(
-        pluginManager.initializeFromConfig(configWithTwoOutputs)
-      ).resolves.toBeUndefined();
+      await expect(pluginManager.initializeFromConfig(configWithTwoOutputs)).resolves.toBeUndefined();
 
       expect(pluginManager.getStats().activeOutputPlugins).toBe(1);
     });
@@ -357,9 +346,7 @@ describe('PluginManager', () => {
       pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
 
       // Should throw because no input plugins were initialized
-      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow(
-        'No input plugins were initialized'
-      );
+      await expect(pluginManager.initializeFromConfig(minimalConfig)).rejects.toThrow('No input plugins were initialized');
     });
 
     it('should handle write errors gracefully', async () => {
@@ -741,9 +728,7 @@ describe('PluginManager', () => {
     it('should not start disabled schedules', async () => {
       class DisabledSchedulePlugin extends MockInputPlugin {
         getSchedules(): ScheduleConfig[] {
-          return [
-            this.createSchedule('disabled', 1, false, this.collect),
-          ];
+          return [this.createSchedule('disabled', 1, false, this.collect)];
         }
       }
 
@@ -1355,9 +1340,7 @@ describe('PluginManager', () => {
       class LongIntervalPlugin extends MockInputPlugin {
         getSchedules(): ScheduleConfig[] {
           // 30 days in seconds = 2,592,000s → 2,592,000,000ms > 2^31-1
-          return [
-            this.createSchedule('libraries', 2_592_000, true, this.collect),
-          ];
+          return [this.createSchedule('libraries', 2_592_000, true, this.collect)];
         }
       }
 
@@ -1368,9 +1351,7 @@ describe('PluginManager', () => {
 
       // Find the setTimeout call with MAX_TIMEOUT_MS (chained timeout)
       const MAX_TIMEOUT_MS = 2_147_483_647;
-      const chainedCall = setTimeoutSpy.mock.calls.find(
-        (call) => call[1] === MAX_TIMEOUT_MS
-      );
+      const chainedCall = setTimeoutSpy.mock.calls.find((call) => call[1] === MAX_TIMEOUT_MS);
       expect(chainedCall).toBeDefined();
 
       setTimeoutSpy.mockRestore();
@@ -1385,9 +1366,7 @@ describe('PluginManager', () => {
       await pluginManager.startSchedulers();
 
       const MAX_TIMEOUT_MS = 2_147_483_647;
-      const chainedCall = setTimeoutSpy.mock.calls.find(
-        (call) => call[1] === MAX_TIMEOUT_MS
-      );
+      const chainedCall = setTimeoutSpy.mock.calls.find((call) => call[1] === MAX_TIMEOUT_MS);
       expect(chainedCall).toBeUndefined();
 
       setTimeoutSpy.mockRestore();
@@ -1449,9 +1428,7 @@ describe('PluginManager', () => {
       await pluginManager.initializeFromConfig(minimalConfig);
       pluginManager.setDryRun(true);
 
-      const output = Array.from(
-        (pluginManager as unknown as { outputPlugins: Map<string, MockOutputPlugin> }).outputPlugins.values()
-      )[0];
+      const output = Array.from((pluginManager as unknown as { outputPlugins: Map<string, MockOutputPlugin> }).outputPlugins.values())[0];
 
       const validPoint: DataPoint = {
         measurement: 'test',
@@ -1459,9 +1436,7 @@ describe('PluginManager', () => {
         fields: { v: 1 },
         timestamp: new Date(),
       };
-      await (
-        pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }
-      ).writeToOutputs([validPoint]);
+      await (pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }).writeToOutputs([validPoint]);
 
       expect(output.writtenPoints).toHaveLength(0);
     });
@@ -1543,7 +1518,7 @@ describe('PluginManager', () => {
     });
 
     it('should record write success in the attached Metrics instance', async () => {
-      const { Metrics } = await import('../../src/core/Metrics');
+      const { Metrics } = await import('../../src/core/Metrics.js');
       const metrics = new Metrics();
 
       pluginManager.registerInputPlugin('sonarr', MockInputPlugin);
@@ -1557,18 +1532,14 @@ describe('PluginManager', () => {
         fields: { v: 1 },
         timestamp: new Date(),
       };
-      await (
-        pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }
-      ).writeToOutputs([validPoint]);
+      await (pluginManager as unknown as { writeToOutputs: (p: DataPoint[]) => Promise<void> }).writeToOutputs([validPoint]);
 
       const output = await metrics.getMetrics();
-      expect(output).toMatch(
-        /varken_data_points_written_total\{[^}]*output="influxdb1"[^}]*status="success"[^}]*\} 1/
-      );
+      expect(output).toMatch(/varken_data_points_written_total\{[^}]*output="influxdb1"[^}]*status="success"[^}]*\} 1/);
     });
 
     it('should record active plugin gauges after initializeFromConfig', async () => {
-      const { Metrics } = await import('../../src/core/Metrics');
+      const { Metrics } = await import('../../src/core/Metrics.js');
       const metrics = new Metrics();
 
       pluginManager.setMetrics(metrics);
@@ -1579,6 +1550,149 @@ describe('PluginManager', () => {
       const output = await metrics.getMetrics();
       expect(output).toMatch(/varken_active_plugins\{[^}]*kind="input"[^}]*\} 1/);
       expect(output).toMatch(/varken_active_plugins\{[^}]*kind="output"[^}]*\} 1/);
+    });
+  });
+
+  describe('self-metrics', () => {
+    const selfConfig: VarkenConfig = {
+      ...minimalConfig,
+      global: { ...minimalConfig.global, selfMetrics: { enabled: true, intervalSeconds: 60 } },
+    };
+    const twoOutputs: VarkenConfig = {
+      ...selfConfig,
+      outputs: { ...selfConfig.outputs, influxdb2: { url: 'localhost', port: 8086, token: 't', org: 'o', bucket: 'b', ssl: false, verifySsl: false } },
+    };
+
+    class PointInput extends MockInputPlugin {
+      async collect(): Promise<DataPoint[]> {
+        this.collectCalled++;
+        return [{ measurement: 'Mock', tags: { type: 'Test' }, fields: { value: 1 }, timestamp: new Date() }];
+      }
+    }
+
+    class BrokenOutput extends MockOutputPlugin {
+      async write(): Promise<void> {
+        throw new Error('down');
+      }
+    }
+
+    const output = (type = 'influxdb1'): MockOutputPlugin =>
+      (pluginManager as unknown as { outputPlugins: Map<string, MockOutputPlugin> }).outputPlugins.get(type) as MockOutputPlugin;
+    const varken = (points: DataPoint[], type?: string): DataPoint[] =>
+      points.filter((p) => p.measurement === 'Varken' && (type === undefined || p.tags.type === type));
+
+    const start = async (config: VarkenConfig, outputs: Record<string, typeof MockOutputPlugin> = { influxdb1: MockOutputPlugin }): Promise<void> => {
+      pluginManager.registerInputPlugin('sonarr', PointInput);
+      for (const [type, plugin] of Object.entries(outputs)) {
+        pluginManager.registerOutputPlugin(type, plugin);
+      }
+      await pluginManager.initializeFromConfig(config);
+      await pluginManager.startSchedulers();
+    };
+
+    it('writes a Varken snapshot to outputs every interval', async () => {
+      await start(selfConfig);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      const points = varken(output().writtenPoints);
+      expect(points.map((p) => p.tags.type)).toEqual(['Collector', 'Output', 'Status']);
+      expect(points[0].tags).toEqual({ type: 'Collector', plugin: 'MockInput', server: 1, collector: 'mock' });
+    });
+
+    it('does not count its own write', async () => {
+      await start(selfConfig);
+      await vi.advanceTimersByTimeAsync(60_000);
+      const firstSnapshotAt = output().writtenPoints.length;
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      const window = output().writtenPoints.slice(firstSnapshotAt);
+      const [outputPoint] = varken(window, 'Output');
+      const collected = window.filter((p) => p.measurement === 'Mock').length;
+      expect(outputPoint.fields.points).toBe(collected);
+    });
+
+    it("routes a failing output's errors to the other outputs", async () => {
+      await start(twoOutputs, { influxdb1: MockOutputPlugin, influxdb2: BrokenOutput });
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      const broken = varken(output('influxdb1').writtenPoints, 'Output').find((p) => p.tags.output === 'influxdb2');
+      expect(broken?.fields.write_errors).toBeGreaterThan(0);
+    });
+
+    it('keeps one timer across reload', async () => {
+      await start(selfConfig);
+      await vi.advanceTimersByTimeAsync(30_000);
+      await pluginManager.reload(selfConfig);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(varken(output().writtenPoints, 'Status')).toHaveLength(1);
+    });
+
+    it('omits the success age of a collector that never succeeded', async () => {
+      class FailingInput extends MockInputPlugin {
+        async collect(): Promise<DataPoint[]> {
+          throw new Error('down');
+        }
+      }
+      pluginManager.registerInputPlugin('sonarr', FailingInput);
+      pluginManager.registerOutputPlugin('influxdb1', MockOutputPlugin);
+      await pluginManager.initializeFromConfig(selfConfig);
+      await pluginManager.startSchedulers();
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      const [collector] = varken(output().writtenPoints, 'Collector');
+      expect(collector.fields.errors).toBeGreaterThan(0);
+      expect(collector.fields).not.toHaveProperty('last_success_age_seconds');
+    });
+
+    it('waits for an in-flight snapshot write before stopping', async () => {
+      class SlowOutput extends MockOutputPlugin {
+        async write(points: DataPoint[]): Promise<void> {
+          if (points.some((p) => p.measurement === 'Varken')) {
+            await new Promise((resolve) => setTimeout(resolve, 5_000));
+          }
+          await super.write(points);
+        }
+      }
+      await start(selfConfig, { influxdb1: SlowOutput });
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      let stopped = false;
+      const stopping = pluginManager.stopSchedulers().then(() => {
+        stopped = true;
+      });
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(stopped).toBe(false);
+      await vi.advanceTimersByTimeAsync(5_000);
+      await stopping;
+      expect(varken(output().writtenPoints, 'Status')).toHaveLength(1);
+    });
+
+    it('logs a failed snapshot and keeps the next one', async () => {
+      const snapshot = vi.spyOn(SelfMetrics.prototype, 'snapshot').mockImplementationOnce(() => {
+        throw new Error('boom');
+      });
+      await start(selfConfig);
+      await vi.advanceTimersByTimeAsync(120_000);
+
+      expect(loggerMock.error).toHaveBeenCalledWith('Self-metrics write failed: boom');
+      expect(varken(output().writtenPoints, 'Status')).toHaveLength(1);
+      snapshot.mockRestore();
+    });
+
+    it('logs instead of writing in dry-run', async () => {
+      pluginManager.setDryRun(true);
+      await start(selfConfig);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(varken(output().writtenPoints)).toEqual([]);
+    });
+
+    it('stays off when selfMetrics is absent', async () => {
+      await start(minimalConfig);
+      await vi.advanceTimersByTimeAsync(120_000);
+
+      expect(varken(output().writtenPoints)).toEqual([]);
     });
   });
 });

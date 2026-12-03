@@ -1,8 +1,8 @@
 import { Pool, type PoolConfig } from 'pg';
 import type { z } from 'zod';
-import { createLogger } from '../../core/Logger';
-import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types';
-import type { TimescaleDBConfigSchema } from '../../config/schemas/config.schema';
+import { createLogger } from '../../core/Logger.js';
+import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types.js';
+import type { TimescaleDBConfigSchema } from '../../config/schemas/config.schema.js';
 
 export type TimescaleDBConfig = z.infer<typeof TimescaleDBConfigSchema>;
 
@@ -53,9 +53,7 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
     this.pool = new Pool(poolConfig);
     await this.ensureSchema();
 
-    this.logger.info(
-      `Connected to TimescaleDB at ${config.host}:${config.port}/${config.database}`
-    );
+    this.logger.info(`Connected to TimescaleDB at ${config.host}:${config.port}/${config.database}`);
   }
 
   async write(points: DataPoint[]): Promise<void> {
@@ -71,12 +69,7 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
       const p = points[i];
       const base = i * 4;
       placeholders.push(`($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4})`);
-      values.push(
-        p.timestamp,
-        p.measurement,
-        JSON.stringify(p.tags ?? {}),
-        JSON.stringify(p.fields ?? {})
-      );
+      values.push(p.timestamp, p.measurement, JSON.stringify(p.tags ?? {}), JSON.stringify(p.fields ?? {}));
     }
 
     const sql = `INSERT INTO ${TABLE_NAME} (time, measurement, tags, fields) VALUES ${placeholders.join(', ')}`;
@@ -117,6 +110,8 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
   private async ensureSchema(): Promise<void> {
     const client = await this.pool.connect();
     try {
+      // Concurrent CREATE ... IF NOT EXISTS on an empty database can fail on a catalog unique violation.
+      await client.query(`SELECT pg_advisory_lock(hashtext('${TABLE_NAME}'))`);
       await client.query(`
         CREATE TABLE IF NOT EXISTS ${TABLE_NAME} (
           time TIMESTAMPTZ NOT NULL,
@@ -127,20 +122,15 @@ export class TimescaleDBPlugin implements OutputPlugin<TimescaleDBConfig> {
       `);
 
       try {
-        await client.query(
-          `SELECT create_hypertable('${TABLE_NAME}', 'time', if_not_exists => TRUE)`
-        );
+        await client.query(`SELECT create_hypertable('${TABLE_NAME}', 'time', if_not_exists => TRUE)`);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        this.logger.warn(
-          `create_hypertable failed — is the TimescaleDB extension installed? Falling back to a plain table. (${message})`
-        );
+        this.logger.warn(`create_hypertable failed — is the TimescaleDB extension installed? Falling back to a plain table. (${message})`);
       }
 
-      await client.query(
-        `CREATE INDEX IF NOT EXISTS idx_${TABLE_NAME}_measurement ON ${TABLE_NAME} (measurement, time DESC)`
-      );
+      await client.query(`CREATE INDEX IF NOT EXISTS idx_${TABLE_NAME}_measurement ON ${TABLE_NAME} (measurement, time DESC)`);
     } finally {
+      await client.query(`SELECT pg_advisory_unlock(hashtext('${TABLE_NAME}'))`).catch(() => undefined);
       client.release();
     }
   }

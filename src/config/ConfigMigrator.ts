@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as yaml from 'yaml';
-import { createLogger } from '../core/Logger';
+import { createLogger } from '../core/Logger.js';
 
 const logger = createLogger('ConfigMigrator');
 
@@ -138,7 +138,9 @@ export class ConfigMigrator {
     const envVars = Object.entries(process.env).filter(([key]) => key.startsWith('VRKN_'));
 
     for (const [key, value] of envVars) {
-      if (!value) {continue;}
+      if (!value) {
+        continue;
+      }
 
       // Parse VRKN_SECTION_KEY or VRKN_SECTION_ID_KEY format
       const parts = key.substring(5).toLowerCase().split('_');
@@ -158,7 +160,9 @@ export class ConfigMigrator {
           configKey = parts.slice(1).join('_');
         }
 
-        if (!configKey) {continue;}
+        if (!configKey) {
+          continue;
+        }
 
         if (!config[section]) {
           config[section] = {};
@@ -202,46 +206,34 @@ export class ConfigMigrator {
 
     // Sonarr
     if (globalConfig.sonarrServerIds.length > 0) {
-      inputs.sonarr = globalConfig.sonarrServerIds
-        .map((id) => this.convertSonarrConfig(ini[`sonarr-${id}`], id))
-        .filter(Boolean);
+      inputs.sonarr = globalConfig.sonarrServerIds.map((id) => this.convertSonarrConfig(ini[`sonarr-${id}`], id)).filter(Boolean);
     }
 
     // Radarr
     if (globalConfig.radarrServerIds.length > 0) {
-      inputs.radarr = globalConfig.radarrServerIds
-        .map((id) => this.convertRadarrConfig(ini[`radarr-${id}`], id))
-        .filter(Boolean);
+      inputs.radarr = globalConfig.radarrServerIds.map((id) => this.convertRadarrConfig(ini[`radarr-${id}`], id)).filter(Boolean);
     }
 
     // Lidarr
     if (globalConfig.lidarrServerIds.length > 0) {
-      inputs.lidarr = globalConfig.lidarrServerIds
-        .map((id) => this.convertLidarrConfig(ini[`lidarr-${id}`], id))
-        .filter(Boolean);
+      inputs.lidarr = globalConfig.lidarrServerIds.map((id) => this.convertLidarrConfig(ini[`lidarr-${id}`], id)).filter(Boolean);
     }
 
     // Tautulli
     if (globalConfig.tautulliServerIds.length > 0) {
       inputs.tautulli = globalConfig.tautulliServerIds
-        .map((id) =>
-          this.convertTautulliConfig(ini[`tautulli-${id}`], id, globalConfig.maxmindLicenseKey)
-        )
+        .map((id) => this.convertTautulliConfig(ini[`tautulli-${id}`], id, globalConfig.maxmindLicenseKey))
         .filter(Boolean);
     }
 
     // Ombi
     if (globalConfig.ombiServerIds.length > 0) {
-      inputs.ombi = globalConfig.ombiServerIds
-        .map((id) => this.convertOmbiConfig(ini[`ombi-${id}`], id))
-        .filter(Boolean);
+      inputs.ombi = globalConfig.ombiServerIds.map((id) => this.convertOmbiConfig(ini[`ombi-${id}`], id)).filter(Boolean);
     }
 
     // Overseerr
     if (globalConfig.overseerrServerIds.length > 0) {
-      inputs.overseerr = globalConfig.overseerrServerIds
-        .map((id) => this.convertOverseerrConfig(ini[`overseerr-${id}`], id))
-        .filter(Boolean);
+      inputs.overseerr = globalConfig.overseerrServerIds.map((id) => this.convertOverseerrConfig(ini[`overseerr-${id}`], id)).filter(Boolean);
     }
 
     return config;
@@ -279,7 +271,9 @@ export class ConfigMigrator {
    * Parse boolean from INI value
    */
   private parseBool(value: string | undefined): boolean {
-    if (!value) {return false;}
+    if (!value) {
+      return false;
+    }
     return value.toLowerCase() === 'true' || value === '1';
   }
 
@@ -287,7 +281,9 @@ export class ConfigMigrator {
    * Parse number from INI value
    */
   private parseIntWithDefault(value: string | undefined, defaultValue: number): number {
-    if (!value) {return defaultValue;}
+    if (!value) {
+      return defaultValue;
+    }
     const parsed = parseInt(value, 10);
     return Number.isNaN(parsed) ? defaultValue : parsed;
   }
@@ -336,10 +332,7 @@ export class ConfigMigrator {
   /**
    * Convert Sonarr config
    */
-  private convertSonarrConfig(
-    section: ParsedIniSection | undefined,
-    id: number
-  ): Record<string, unknown> | null {
+  private convertSonarrConfig(section: ParsedIniSection | undefined, id: number): Record<string, unknown> | null {
     if (!section) {
       logger.warn(`Sonarr server ${id} referenced in global but section not found`);
       return null;
@@ -355,9 +348,7 @@ export class ConfigMigrator {
         intervalSeconds: this.parseIntWithDefault(section.queue_run_seconds, 300),
       },
       calendar: {
-        enabled:
-          this.parseIntWithDefault(section.missing_days, 0) > 0 ||
-          this.parseIntWithDefault(section.future_days, 0) > 0,
+        enabled: this.parseIntWithDefault(section.missing_days, 0) > 0 || this.parseIntWithDefault(section.future_days, 0) > 0,
         futureDays: this.parseIntWithDefault(section.future_days, 7),
         missingDays: this.parseIntWithDefault(section.missing_days, 30),
         intervalSeconds: this.parseIntWithDefault(section.missing_days_run_seconds, 300),
@@ -368,10 +359,7 @@ export class ConfigMigrator {
   /**
    * Convert Radarr config
    */
-  private convertRadarrConfig(
-    section: ParsedIniSection | undefined,
-    id: number
-  ): Record<string, unknown> | null {
+  private convertRadarrConfig(section: ParsedIniSection | undefined, id: number): Record<string, unknown> | null {
     if (!section) {
       logger.warn(`Radarr server ${id} referenced in global but section not found`);
       return null;
@@ -396,10 +384,7 @@ export class ConfigMigrator {
   /**
    * Convert Lidarr config
    */
-  private convertLidarrConfig(
-    section: ParsedIniSection | undefined,
-    id: number
-  ): Record<string, unknown> | null {
+  private convertLidarrConfig(section: ParsedIniSection | undefined, id: number): Record<string, unknown> | null {
     if (!section) {
       logger.warn(`Lidarr server ${id} referenced in global but section not found`);
       return null;
@@ -415,9 +400,7 @@ export class ConfigMigrator {
         intervalSeconds: this.parseIntWithDefault(section.queue_run_seconds, 300),
       },
       missing: {
-        enabled:
-          this.parseIntWithDefault(section.missing_days, 0) > 0 ||
-          this.parseIntWithDefault(section.future_days, 0) > 0,
+        enabled: this.parseIntWithDefault(section.missing_days, 0) > 0 || this.parseIntWithDefault(section.future_days, 0) > 0,
         intervalSeconds: this.parseIntWithDefault(section.missing_days_run_seconds, 300),
       },
     };
@@ -426,11 +409,7 @@ export class ConfigMigrator {
   /**
    * Convert Tautulli config
    */
-  private convertTautulliConfig(
-    section: ParsedIniSection | undefined,
-    id: number,
-    maxmindLicenseKey?: string
-  ): Record<string, unknown> | null {
+  private convertTautulliConfig(section: ParsedIniSection | undefined, id: number, maxmindLicenseKey?: string): Record<string, unknown> | null {
     if (!section) {
       logger.warn(`Tautulli server ${id} referenced in global but section not found`);
       return null;
@@ -469,10 +448,7 @@ export class ConfigMigrator {
   /**
    * Convert Ombi config
    */
-  private convertOmbiConfig(
-    section: ParsedIniSection | undefined,
-    id: number
-  ): Record<string, unknown> | null {
+  private convertOmbiConfig(section: ParsedIniSection | undefined, id: number): Record<string, unknown> | null {
     if (!section) {
       logger.warn(`Ombi server ${id} referenced in global but section not found`);
       return null;
@@ -484,9 +460,7 @@ export class ConfigMigrator {
       apiKey: section.apikey || '',
       verifySsl: this.parseBool(section.verify_ssl),
       requestCounts: {
-        enabled:
-          this.parseBool(section.get_request_type_counts) ||
-          this.parseBool(section.get_request_total_counts),
+        enabled: this.parseBool(section.get_request_type_counts) || this.parseBool(section.get_request_total_counts),
         intervalSeconds: this.parseIntWithDefault(section.request_type_run_seconds, 300),
       },
       issueCounts: {
@@ -499,10 +473,7 @@ export class ConfigMigrator {
   /**
    * Convert Overseerr config
    */
-  private convertOverseerrConfig(
-    section: ParsedIniSection | undefined,
-    id: number
-  ): Record<string, unknown> | null {
+  private convertOverseerrConfig(section: ParsedIniSection | undefined, id: number): Record<string, unknown> | null {
     if (!section) {
       logger.warn(`Overseerr server ${id} referenced in global but section not found`);
       return null;

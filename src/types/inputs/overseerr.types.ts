@@ -17,4 +17,20 @@ export interface OverseerrConfig {
     count: number;
     intervalSeconds: number;
   };
+  serverInfo: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  status: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  totals: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  users: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
 }

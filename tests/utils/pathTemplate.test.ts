@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { expandPathTemplate } from '../../src/utils/pathTemplate';
+import { expandPathTemplate } from '../../src/utils/pathTemplate.js';
 
 describe('expandPathTemplate', () => {
   it('returns paths without placeholders unchanged', () => {
@@ -11,8 +11,6 @@ describe('expandPathTemplate', () => {
   });
 
   it('throws when a placeholder has no value', () => {
-    expect(() => expandPathTemplate('/api/v1/movie/{movieId}', {})).toThrow(
-      'Missing path parameter "movieId" for /api/v1/movie/{movieId}'
-    );
+    expect(() => expandPathTemplate('/api/v1/movie/{movieId}', {})).toThrow('Missing path parameter "movieId" for /api/v1/movie/{movieId}');
   });
 });

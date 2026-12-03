@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { contractHash, loadContract, resetContractCache, upgradeSwagger2 } from './spec';
+import { contractHash, loadContract, resetContractCache, upgradeSwagger2 } from './spec.js';
 
-const contractsDir = path.resolve(__dirname, '..');
+const contractsDir = path.resolve(import.meta.dirname, '..');
 const overlayPath = path.join(contractsDir, 'overlays', 'radarr.json');
 const manifestPath = path.join(contractsDir, 'specs', 'manifest.json');
 

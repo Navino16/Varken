@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { TimescaleDBPlugin } from '../../../src/plugins/outputs/TimescaleDBPlugin';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { TimescaleDBPlugin } from '../../../src/plugins/outputs/TimescaleDBPlugin.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 
@@ -65,17 +65,41 @@ describe('TimescaleDBPlugin', () => {
     });
 
     it('continues past a missing TimescaleDB extension with a warning', async () => {
-      mockClientQuery.mockImplementationOnce(() => Promise.resolve({ rows: [] })); // CREATE TABLE
-      mockClientQuery.mockImplementationOnce(() => Promise.reject(new Error('extension not installed'))); // create_hypertable
-      mockClientQuery.mockImplementationOnce(() => Promise.resolve({ rows: [] })); // CREATE INDEX
+      mockClientQuery.mockImplementation((sql: string) =>
+        sql.includes('create_hypertable') ? Promise.reject(new Error('extension not installed')) : Promise.resolve({ rows: [] }),
+      );
 
       await expect(plugin.initialize(testConfig)).resolves.toBeUndefined();
+      expect(mockClientQuery.mock.calls.some(([sql]) => (sql as string).includes('CREATE INDEX IF NOT EXISTS'))).toBe(true);
     });
 
-    it('releases the connection after schema setup even on error', async () => {
-      mockClientQuery.mockRejectedValueOnce(new Error('create table failed'));
+    it('serialises schema setup across instances with an advisory lock', async () => {
+      await plugin.initialize(testConfig);
+
+      const queries = mockClientQuery.mock.calls.map((c) => c[0] as string);
+      expect(queries[0]).toContain('pg_advisory_lock(');
+      expect(queries.at(-1)).toContain('pg_advisory_unlock(');
+      expect(queries.findIndex((q) => q.includes('CREATE TABLE'))).toBeGreaterThan(0);
+    });
+
+    it('unlocks and releases the connection when schema setup fails', async () => {
+      mockClientQuery.mockImplementation((sql: string) =>
+        sql.includes('CREATE TABLE') ? Promise.reject(new Error('create table failed')) : Promise.resolve({ rows: [] }),
+      );
 
       await expect(plugin.initialize(testConfig)).rejects.toThrow('create table failed');
+      expect(mockClientQuery.mock.calls.at(-1)?.[0]).toContain('pg_advisory_unlock(');
+      expect(mockRelease).toHaveBeenCalled();
+    });
+  });
+
+  describe('initialize lock', () => {
+    it('releases the connection when the lock cannot be taken', async () => {
+      mockClientQuery.mockImplementation((sql: string) =>
+        sql.includes('pg_advisory_lock(') ? Promise.reject(new Error('lock failed')) : Promise.resolve({ rows: [] }),
+      );
+
+      await expect(plugin.initialize(testConfig)).rejects.toThrow('lock failed');
       expect(mockRelease).toHaveBeenCalled();
     });
   });
@@ -106,9 +130,7 @@ describe('TimescaleDBPlugin', () => {
     });
 
     it('serializes tags/fields as JSON', async () => {
-      await plugin.write([
-        { measurement: 'm', tags: { host: 'a' }, fields: { v: 1 }, timestamp: new Date() },
-      ]);
+      await plugin.write([{ measurement: 'm', tags: { host: 'a' }, fields: { v: 1 }, timestamp: new Date() }]);
 
       const [, values] = mockQuery.mock.calls[0];
       expect(values[2]).toBe('{"host":"a"}');
@@ -123,11 +145,7 @@ describe('TimescaleDBPlugin', () => {
     it('propagates write errors for the circuit breaker', async () => {
       mockQuery.mockRejectedValueOnce(new Error('db unreachable'));
 
-      await expect(
-        plugin.write([
-          { measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() },
-        ])
-      ).rejects.toThrow('db unreachable');
+      await expect(plugin.write([{ measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() }])).rejects.toThrow('db unreachable');
     });
   });
 

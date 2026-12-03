@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { InfluxDB } from '@influxdata/influxdb-client';
-import { InfluxDB2Plugin } from '../../src/plugins/outputs/InfluxDB2Plugin';
-import type { DataPoint } from '../../src/types/plugin.types';
-import { getInfluxDB2Endpoint, isServiceReachable } from './setup';
+import { InfluxDB2Plugin } from '../../src/plugins/outputs/InfluxDB2Plugin.js';
+import type { DataPoint } from '../../src/types/plugin.types.js';
+import { getInfluxDB2Endpoint, isServiceReachable } from './setup.js';
 
 const endpoint = getInfluxDB2Endpoint();
 const available = await isServiceReachable(endpoint.url, endpoint.port);
@@ -10,7 +10,7 @@ const available = await isServiceReachable(endpoint.url, endpoint.port);
 if (!available) {
   console.warn(
     `[integration] InfluxDB 2.x not reachable at ${endpoint.url}:${endpoint.port} — ` +
-      'run `docker compose -f docker-compose.test.yaml --profile influxdb2 up -d` to enable.'
+      'run `docker compose -f docker-compose.test.yaml --profile influxdb2 up -d` to enable.',
   );
 }
 

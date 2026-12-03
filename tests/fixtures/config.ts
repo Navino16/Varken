@@ -1,4 +1,4 @@
-import type { VarkenConfig, GlobalConfig } from '../../src/config/schemas/config.schema';
+import type { VarkenConfig, GlobalConfig } from '../../src/config/schemas/config.schema.js';
 
 export function createMockGlobalConfig(overrides: Partial<GlobalConfig> = {}): GlobalConfig {
   return {

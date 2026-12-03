@@ -1,5 +1,5 @@
-import { createLogger } from '../../core/Logger';
-import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types';
+import { createLogger } from '../../core/Logger.js';
+import type { OutputPlugin, PluginMetadata, DataPoint } from '../../types/plugin.types.js';
 
 /**
  * Base configuration interface for output plugins
@@ -15,9 +15,7 @@ export interface BaseOutputConfig {
  * Abstract base class for all output plugins.
  * Provides common functionality like logging and data formatting.
  */
-export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOutputConfig>
-  implements OutputPlugin<TConfig>
-{
+export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOutputConfig> implements OutputPlugin<TConfig> {
   protected config!: TConfig;
   protected logger = createLogger(this.constructor.name);
 
@@ -88,7 +86,7 @@ export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOu
       .filter(([, value]) => value !== undefined && value !== null)
       .map(([key, value]) => {
         const escapedKey = this.escapeLineProtocol(key, 'field');
-        const formattedValue = this.formatFieldValue(value);
+        const formattedValue = this.formatFieldValue(value, point.floatFields?.includes(key) ?? false);
         return `${escapedKey}=${formattedValue}`;
       })
       .join(',');
@@ -104,10 +102,7 @@ export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOu
   /**
    * Escape special characters in Line Protocol
    */
-  private escapeLineProtocol(
-    value: string,
-    type: 'measurement' | 'tag' | 'field'
-  ): string {
+  private escapeLineProtocol(value: string, type: 'measurement' | 'tag' | 'field'): string {
     let escaped = value;
 
     // Backslashes first (before other escapes add more backslashes)
@@ -132,14 +127,14 @@ export abstract class BaseOutputPlugin<TConfig extends BaseOutputConfig = BaseOu
   /**
    * Format a field value according to Line Protocol rules
    */
-  private formatFieldValue(value: string | number | boolean): string {
+  private formatFieldValue(value: string | number | boolean, isFloat: boolean): string {
     if (typeof value === 'boolean') {
       return value ? 't' : 'f';
     }
 
     if (typeof value === 'number') {
       // Integers need 'i' suffix, floats don't
-      if (Number.isInteger(value)) {
+      if (Number.isInteger(value) && !isFloat) {
         return `${value}i`;
       }
       return String(value);

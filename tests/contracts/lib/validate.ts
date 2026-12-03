@@ -1,8 +1,8 @@
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import { openapiSchemaToJsonSchema } from '@openapi-contrib/openapi-schema-to-json-schema';
-import { matchPathTemplate, stripQuery } from './paths';
-import { loadContract, type Contract, type ServiceId } from './spec';
+import { matchPathTemplate, stripQuery } from './paths.js';
+import { loadContract, type Contract, type ServiceId } from './spec.js';
 
 type Schema = Record<string, unknown>;
 
@@ -74,15 +74,16 @@ function strictify(schema: unknown, compositionMember: boolean): void {
   if (typeof schema.additionalProperties === 'boolean') {
     delete schema.additionalProperties;
   }
-  const composes =
-    COMPOSITION_KEYS.some((key) => Array.isArray(schema[key])) || 'if' in schema || isSchema(schema.dependentSchemas);
+  const composes = COMPOSITION_KEYS.some((key) => Array.isArray(schema[key])) || 'if' in schema || isSchema(schema.dependentSchemas);
   if ((schema.properties || composes || closed || isObjectType(schema)) && !compositionMember && !isMap) {
     schema.unevaluatedProperties = false;
   }
 
   for (const key of ['properties', 'patternProperties'] as const) {
     if (isSchema(schema[key])) {
-      Object.values(schema[key]).forEach((child) => strictify(child, false));
+      Object.values(schema[key]).forEach((child) => {
+        strictify(child, false);
+      });
     }
   }
   if (isMap) {
@@ -92,7 +93,9 @@ function strictify(schema: unknown, compositionMember: boolean): void {
     strictify(schema[key], false);
   }
   if (Array.isArray(schema.prefixItems)) {
-    schema.prefixItems.forEach((child) => strictify(child, false));
+    schema.prefixItems.forEach((child) => {
+      strictify(child, false);
+    });
   }
   for (const key of COMPOSITION_KEYS) {
     const members = schema[key];
@@ -117,7 +120,9 @@ function strictify(schema: unknown, compositionMember: boolean): void {
 
 function rewriteRefs(value: unknown, base: string): void {
   if (Array.isArray(value)) {
-    value.forEach((item) => rewriteRefs(item, base));
+    value.forEach((item) => {
+      rewriteRefs(item, base);
+    });
     return;
   }
   if (!isSchema(value)) {
@@ -126,7 +131,9 @@ function rewriteRefs(value: unknown, base: string): void {
   if (typeof value.$ref === 'string' && value.$ref.startsWith('#/')) {
     value.$ref = `${base}${value.$ref}`;
   }
-  Object.values(value).forEach((child) => rewriteRefs(child, base));
+  Object.values(value).forEach((child) => {
+    rewriteRefs(child, base);
+  });
 }
 
 function contractId(contract: Contract): string {
@@ -158,7 +165,7 @@ function getCompiled(contract: Contract): CompiledContract {
         const converted = toJsonSchema(contract, schema);
         strictify(converted, open);
         return [name, converted];
-      })
+      }),
     );
   ajv.addSchema({ $id: contractId(contract), components: { schemas: variant(false), openSchemas: variant(true) } });
 
@@ -186,7 +193,14 @@ export function findOperation(contract: Contract, method: 'get', calledPath: str
   };
 
   // Command-style APIs (Tautulli) key their operations by a fixed query string: `/api/v2?cmd=get_activity`.
-  return (fullPath === path ? undefined : pick(fullPath)) ?? pick(path) ?? Object.keys(paths).filter((p) => matchPathTemplate(p, path)).map(pick).find(Boolean);
+  return (
+    (fullPath === path ? undefined : pick(fullPath)) ??
+    pick(path) ??
+    Object.keys(paths)
+      .filter((p) => matchPathTemplate(p, path))
+      .map(pick)
+      .find(Boolean)
+  );
 }
 
 function isJsonMediaType(mediaType: string): boolean {
@@ -214,12 +228,7 @@ function formatError(error: ErrorObject): string {
   return `${where} ${error.message}${extra}`;
 }
 
-export function validateAgainstContract(
-  contract: Contract,
-  method: 'get',
-  calledPath: string,
-  body: unknown
-): string[] {
+export function validateAgainstContract(contract: Contract, method: 'get', calledPath: string, body: unknown): string[] {
   const match = findOperation(contract, method, calledPath);
   if (!match) {
     return [`no ${method.toUpperCase()} operation for ${stripQuery(calledPath)}`];
@@ -277,7 +286,7 @@ export function validateRequestParams(
   method: 'get',
   calledPath: string,
   params: Record<string, unknown> | undefined,
-  location: 'query' | 'header' = 'query'
+  location: 'query' | 'header' = 'query',
 ): string[] {
   const match = findOperation(contract, method, calledPath);
   if (!match) {
@@ -319,7 +328,7 @@ export function validateRequestParams(
     }
   }
   for (const parameter of location === 'query' ? declared.values() : []) {
-    const value = (params ?? {})[parameter.name];
+    const value = params?.[parameter.name];
     if (parameter.required && value === undefined && !(parameter.name in embedded)) {
       errors.push(`missing required query parameter "${parameter.name}" for ${where}`);
     }
@@ -332,7 +341,7 @@ export function assertRequestMatchesContract(
   method: 'get',
   calledPath: string,
   params: Record<string, unknown> | undefined,
-  headers?: Record<string, unknown>
+  headers?: Record<string, unknown>,
 ): void {
   const contract = loadContract(service);
   const errors = [

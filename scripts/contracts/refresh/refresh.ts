@@ -1,5 +1,5 @@
-import type { OverlayPatch } from '../../../tests/contracts/lib/overlay';
-import type { ManifestEntry, RefreshSource } from '../../../tests/contracts/lib/spec';
+import type { OverlayPatch } from '../../../tests/contracts/lib/overlay.js';
+import type { ManifestEntry, RefreshSource } from '../../../tests/contracts/lib/spec.js';
 import {
   canonicalJson,
   captureRuntimeSpec,
@@ -9,7 +9,7 @@ import {
   type DockerRunner,
   type FetchJson,
   type FetchText,
-} from './sources';
+} from './sources.js';
 
 export type RefreshStatus = 'unchanged' | 'updated' | 'review' | 'failed';
 
@@ -74,9 +74,7 @@ async function refreshSource(source: RefreshSource, entry: ManifestEntry, pinned
       const paths = Object.keys((JSON.parse(pinned.spec) as { paths: Record<string, unknown> }).paths);
       const commands = paths.map((p) => new URLSearchParams(p.slice(p.indexOf('?') + 1)).get('cmd') ?? p);
       const snapshot = canonicalJson(extractDocstrings(await deps.fetchText(source.url.replace('{tag}', tag)), commands));
-      return snapshot === pinned.snapshot
-        ? { status: 'unchanged', version: entry.version }
-        : { status: 'review', version: tag, snapshot };
+      return snapshot === pinned.snapshot ? { status: 'unchanged', version: entry.version } : { status: 'review', version: tag, snapshot };
     }
   }
 }
@@ -156,15 +154,15 @@ export function renderReport(rows: ReportRow[]): string {
     'Manual review',
     rows
       .filter((r) => r.status === 'review')
-      .map((r) => `- ${r.service}: documented commands changed upstream, update the hand-written contract before merging`)
+      .map((r) => `- ${r.service}: documented commands changed upstream, update the hand-written contract before merging`),
   );
   section(
     'Redundant overlay patches',
-    rows.flatMap((r) => (r.redundant ?? []).map((p) => `- ${r.service}: \`${p.op} ${p.path}\` (${p.why})`))
+    rows.flatMap((r) => (r.redundant ?? []).map((p) => `- ${r.service}: \`${p.op} ${p.path}\` (${p.why})`)),
   );
   section(
     'Failures',
-    rows.filter((r) => r.status === 'failed').map((r) => `- ${r.service}: ${r.error}`)
+    rows.filter((r) => r.status === 'failed').map((r) => `- ${r.service}: ${r.error}`),
   );
   return `${lines.join('\n')}\n`;
 }

@@ -1,11 +1,16 @@
-import { createLogger } from './Logger';
-import type { InputPluginFactory, OutputPluginFactory } from './PluginManager';
-import { PluginManager } from './PluginManager';
-import { HealthServer, type HealthServerConfig } from './HealthServer';
-import { Metrics } from './Metrics';
-import type { VarkenConfig } from '../config/schemas/config.schema';
+import { createLogger } from './Logger.js';
+import type { InputPluginFactory, OutputPluginFactory } from './PluginManager.js';
+import { PluginManager } from './PluginManager.js';
+import { HealthServer, type HealthServerConfig } from './HealthServer.js';
+import { Metrics } from './Metrics.js';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
 
 const logger = createLogger('Orchestrator');
+
+/** Publishes the generated dashboards for a config; must never reject. */
+export interface DashboardPublisher {
+  sync(config: VarkenConfig): Promise<void>;
+}
 
 /**
  * Plugin registration entry
@@ -30,7 +35,12 @@ export class Orchestrator {
   // biome-ignore lint/suspicious/noExplicitAny: process.on listeners have heterogeneous signatures
   private signalHandlers: Array<{ event: string; handler: (...args: any[]) => void }> = [];
 
-  constructor(config: VarkenConfig, healthConfig?: HealthServerConfig, metricsEnabled = true) {
+  constructor(
+    config: VarkenConfig,
+    healthConfig?: HealthServerConfig,
+    metricsEnabled = true,
+    private readonly dashboards?: DashboardPublisher,
+  ) {
     this.config = config;
     this.healthConfig = healthConfig;
     this.pluginManager = new PluginManager();
@@ -96,9 +106,8 @@ export class Orchestrator {
 
       this.isRunning = true;
       const stats = this.pluginManager.getStats();
-      logger.info(
-        `Varken started successfully with ${stats.activeInputPlugins} input(s) and ${stats.activeOutputPlugins} output(s)`
-      );
+      logger.info(`Varken started successfully with ${stats.activeInputPlugins} input(s) and ${stats.activeOutputPlugins} output(s)`);
+      void this.dashboards?.sync(this.config);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       logger.error(`Failed to start Varken: ${message}`);
@@ -122,6 +131,7 @@ export class Orchestrator {
     this.config = newConfig;
     await this.pluginManager.reload(newConfig);
     logger.info('Varken configuration reloaded');
+    void this.dashboards?.sync(newConfig);
   }
 
   /**
@@ -155,11 +165,9 @@ export class Orchestrator {
         logger.info(`[DRY-RUN] ${scheduleName}: ${points.length} point(s) collected`);
       }
 
-      const outputNames = Array.from(
-        (await this.pluginManager.getOutputPluginStatuses()).map((s) => s.type)
-      );
+      const outputNames = Array.from((await this.pluginManager.getOutputPluginStatuses()).map((s) => s.type));
       logger.info(
-        `[DRY-RUN] Summary: ${totalPoints} point(s) across ${collected.size} schedule(s) would be written to ${outputNames.length} output(s): ${outputNames.join(', ') || 'none'}`
+        `[DRY-RUN] Summary: ${totalPoints} point(s) across ${collected.size} schedule(s) would be written to ${outputNames.length} output(s): ${outputNames.join(', ') || 'none'}`,
       );
       logger.info('Dry-run complete — configuration is valid');
     } finally {

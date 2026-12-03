@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createLogger } from './Logger';
+import { createLogger } from './Logger.js';
 
 const logger = createLogger('ConfigWatcher');
 

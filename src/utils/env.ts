@@ -21,9 +21,7 @@ const VALID_BOOLEAN_STRINGS = ['true', 'false'];
  * Errors indicate configuration that will prevent Varken from running.
  * Warnings indicate recoverable issues or deprecated usage.
  */
-export function validateEnvironment(
-  options: EnvValidationOptions = {}
-): EnvValidationResult {
+export function validateEnvironment(options: EnvValidationOptions = {}): EnvValidationResult {
   const env = options.env ?? process.env;
   const fsMod = options.fsModule ?? fs;
   const errors: string[] = [];
@@ -70,9 +68,7 @@ function validateLogLevel(value: string | undefined, errors: string[]): void {
     return;
   }
   if (!VALID_LOG_LEVELS.includes(value.toLowerCase())) {
-    errors.push(
-      `LOG_LEVEL="${value}" is not a valid log level (expected one of: ${VALID_LOG_LEVELS.join(', ')})`
-    );
+    errors.push(`LOG_LEVEL="${value}" is not a valid log level (expected one of: ${VALID_LOG_LEVELS.join(', ')})`);
   }
 }
 
@@ -81,9 +77,7 @@ function validateLogFormat(value: string | undefined, errors: string[]): void {
     return;
   }
   if (!VALID_LOG_FORMATS.includes(value.toLowerCase())) {
-    errors.push(
-      `LOG_FORMAT="${value}" is not a valid log format (expected one of: ${VALID_LOG_FORMATS.join(', ')})`
-    );
+    errors.push(`LOG_FORMAT="${value}" is not a valid log format (expected one of: ${VALID_LOG_FORMATS.join(', ')})`);
   }
 }
 
@@ -92,7 +86,7 @@ function validateDirectory(
   name: string,
   mode: 'read' | 'write',
   fsMod: NonNullable<EnvValidationOptions['fsModule']>,
-  errors: string[]
+  errors: string[],
 ): void {
   const resolved = path.resolve(dirPath);
 
@@ -106,16 +100,12 @@ function validateDirectory(
     }
   }
 
-  const accessMode = mode === 'write'
-    ? fsMod.constants.R_OK | fsMod.constants.W_OK
-    : fsMod.constants.R_OK;
+  const accessMode = mode === 'write' ? fsMod.constants.R_OK | fsMod.constants.W_OK : fsMod.constants.R_OK;
 
   try {
     fsMod.accessSync(resolved, accessMode);
   } catch {
-    errors.push(
-      `${name}="${dirPath}" is not ${mode === 'write' ? 'writable' : 'readable'} by the current user`
-    );
+    errors.push(`${name}="${dirPath}" is not ${mode === 'write' ? 'writable' : 'readable'} by the current user`);
   }
 }
 
@@ -124,7 +114,7 @@ function detectLegacyVars(env: NodeJS.ProcessEnv, warnings: string[]): void {
   if (legacyKeys.length > 0) {
     warnings.push(
       `Found ${legacyKeys.length} legacy VRKN_* environment variable(s): ${legacyKeys.join(', ')}. ` +
-        'These will be migrated on first startup but should be removed afterwards — use VARKEN_* overrides instead.'
+        'These will be migrated on first startup but should be removed afterwards — use VARKEN_* overrides instead.',
     );
   }
 }

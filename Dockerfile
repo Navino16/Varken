@@ -65,8 +65,10 @@ COPY --from=builder /app/dist ./dist
 # Copy example config
 COPY config/varken.example.yaml /app/config/
 
-# Create volumes directories
-RUN mkdir -p /config /data /logs
+# Create volumes directories and the `varken` command (e.g. `docker exec varken varken dashboard`)
+RUN mkdir -p /config /data /logs \
+    && printf '#!/bin/sh\nexec node /app/dist/index.js "$@"\n' > /usr/local/bin/varken \
+    && chmod +x /usr/local/bin/varken
 
 # Use existing node user (uid 1000, gid 1000) for security
 RUN chown -R node:node /app /config /data /logs

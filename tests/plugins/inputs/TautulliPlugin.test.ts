@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import axios from 'axios';
-import { TautulliPlugin } from '../../../src/plugins/inputs/TautulliPlugin';
-import type { TautulliConfig } from '../../../src/types/inputs/tautulli.types';
-import type { components } from '../../../src/types/generated/tautulli';
-import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http';
-import { loadFixture } from '../../contracts/registry';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { TautulliPlugin } from '../../../src/plugins/inputs/TautulliPlugin.js';
+import type { TautulliConfig } from '../../../src/types/inputs/tautulli.types.js';
+import type { components } from '../../../src/types/generated/tautulli.js';
+import { createContractHttpClient, type ContractHttpClient } from '../../fixtures/contract-http.js';
+import { loadFixture } from '../../contracts/registry.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 
@@ -57,6 +57,10 @@ describe('TautulliPlugin', () => {
     libraries: { enabled: true, intervalDays: 1 },
     stats: { enabled: true, intervalSeconds: 300 },
     geoip: { enabled: true },
+    serverInfo: { enabled: false, intervalSeconds: 300 },
+    history: { enabled: false, intervalSeconds: 300 },
+    users: { enabled: false, intervalSeconds: 3600 },
+    libraryMedia: { enabled: false, intervalDays: 1 },
   };
 
   const withSessions = (...list: Session[]): void => {
@@ -81,9 +85,7 @@ describe('TautulliPlugin', () => {
 
   describe('contract', () => {
     it('rejects an error envelope on a 200 response', () => {
-      expect(() =>
-        client.override(GEOIP, { response: { result: 'error', message: 'Failed to lookup GeoIP info', data: {} } })
-      ).toThrow(/result/);
+      expect(() => client.override(GEOIP, { response: { result: 'error', message: 'Failed to lookup GeoIP info', data: {} } })).toThrow(/result/);
     });
 
     it('rejects a session without a field Tautulli always sends', () => {
@@ -107,9 +109,7 @@ describe('TautulliPlugin', () => {
     });
 
     it('should log deprecation warning for licenseKey', async () => {
-      await expect(
-        plugin.initialize({ ...testConfig, geoip: { enabled: true, licenseKey: 'old-maxmind-key' } })
-      ).resolves.toBeUndefined();
+      await expect(plugin.initialize({ ...testConfig, geoip: { enabled: true, licenseKey: 'old-maxmind-key' } })).resolves.toBeUndefined();
     });
 
     it('should log deprecation warning for fallbackIp', async () => {
@@ -193,14 +193,15 @@ describe('TautulliPlugin', () => {
         player_state: 0,
         transcode_decision: 'Transcode',
         transcode_hw_decoding: 1,
-        media_type: 'Movie',
+        media_type: 'movie',
         audio_codec: 'TRUEHD',
         stream_audio_codec: 'AAC',
         quality: '1080p',
         quality_profile: '8 Mbps 1080p',
-        progress_percent: '37',
         secure: 1,
       });
+      expect(remote?.tags.progress_percent).toBeUndefined();
+      expect(remote?.fields.progress).toBe(37);
 
       const statsPoint = points.find((p) => p.tags.type === 'current_stream_stats');
       expect(statsPoint?.fields).toEqual({
@@ -231,6 +232,12 @@ describe('TautulliPlugin', () => {
       });
     });
 
+    it('writes progress 0 for a non-numeric progress_percent', async () => {
+      const point = await onlySession({ ...sessions().remote, progress_percent: '' });
+
+      expect(point?.fields.progress).toBe(0);
+    });
+
     it('keeps the secure fallback for sessions without a secure attribute', async () => {
       const point = await onlySession(sessions().local);
 
@@ -243,8 +250,8 @@ describe('TautulliPlugin', () => {
       expect(point?.tags.location).toBe('Local');
       expect(point?.tags.full_location).toBe('Local Network');
       expect(point?.tags.region_code).toBe('LAN');
-      expect(point?.tags.latitude).toBeUndefined();
-      expect(point?.tags.longitude).toBeUndefined();
+      expect(point?.fields.lat).toBeUndefined();
+      expect(point?.fields.lon).toBeUndefined();
     });
 
     it('should use localCoordinates for local streams when configured', async () => {
@@ -257,19 +264,48 @@ describe('TautulliPlugin', () => {
 
       expect(point?.tags.location).toBe('Local');
       expect(point?.tags.full_location).toBe('Local Network');
-      expect(point?.tags.latitude).toBe(48.8566);
-      expect(point?.tags.longitude).toBe(2.3522);
+      expect(point?.fields.lat).toBe(48.8566);
+      expect(point?.fields.lon).toBe(2.3522);
     });
 
     it('should call Tautulli GeoIP API for remote streams', async () => {
       const point = await onlySession(sessions().remote);
 
-      expect(point?.tags.latitude).toBe(45.7485);
-      expect(point?.tags.longitude).toBe(4.8467);
+      expect(point?.fields.lat).toBe(45.7485);
+      expect(point?.fields.lon).toBe(4.8467);
+      expect(point?.tags.latitude).toBeUndefined();
+      expect(point?.tags.longitude).toBeUndefined();
       expect(point?.tags.location).toBe('Lyon');
       expect(point?.tags.region_code).toBe('Auvergne-Rhône-Alpes');
       expect(point?.tags.full_location).toBe('Auvergne-Rhône-Alpes - Lyon');
       expect(geoipCalls()).toHaveLength(1);
+    });
+
+    it('declares the coordinates as float fields', async () => {
+      const point = await onlySession(sessions().remote);
+
+      expect(point?.floatFields).toEqual(expect.arrayContaining(['lat', 'lon']));
+    });
+
+    it('drops a lone coordinate', async () => {
+      const body = geoip();
+      body.response.data = { ...body.response.data, longitude: null };
+      client.override(GEOIP, body);
+
+      const point = await onlySession(sessions().remote);
+
+      expect(point?.fields).not.toHaveProperty('lat');
+      expect(point?.fields).not.toHaveProperty('lon');
+    });
+
+    it('keeps a genuine zero coordinate', async () => {
+      const body = geoip();
+      body.response.data = { ...body.response.data, latitude: 0, longitude: 0 };
+      client.override(GEOIP, body);
+
+      const point = await onlySession(sessions().remote);
+
+      expect(point?.fields).toMatchObject({ lat: 0, lon: 0 });
     });
 
     it('should handle GeoIP API failure gracefully', async () => {
@@ -279,8 +315,8 @@ describe('TautulliPlugin', () => {
 
       expect(point?.tags.location).toBe('unknown');
       expect(point?.tags.full_location).toBe('unknown');
-      expect(point?.tags.latitude).toBeUndefined();
-      expect(point?.tags.longitude).toBeUndefined();
+      expect(point?.fields.lat).toBeUndefined();
+      expect(point?.fields.lon).toBeUndefined();
     });
 
     it('should handle GeoIP API returning error result', async () => {
@@ -304,9 +340,9 @@ describe('TautulliPlugin', () => {
         location: 'unknown',
         region_code: 'unknown',
         full_location: 'unknown',
-        latitude: 0,
-        longitude: 0,
       });
+      expect(point?.fields.lat).toBeUndefined();
+      expect(point?.fields.lon).toBeUndefined();
     });
 
     it('should not call GeoIP API for local streams', async () => {
@@ -342,6 +378,18 @@ describe('TautulliPlugin', () => {
       expect(point?.tags.product_version).toBe('1.108.1.4874');
     });
 
+    it('should write live TV sessions with the live media type', async () => {
+      const point = await onlySession({ ...sessions().local, live: 1 });
+
+      expect(point?.tags.media_type).toBe('live');
+    });
+
+    it('should write unknown when the session has no media type', async () => {
+      const point = await onlySession({ ...sessions().local, media_type: '' });
+
+      expect(point?.tags.media_type).toBe('unknown');
+    });
+
     it('should set video_decision to Music for audio-only sessions', async () => {
       const point = await onlySession({ ...sessions().local, video_decision: '', media_type: 'track' });
 
@@ -371,15 +419,17 @@ describe('TautulliPlugin', () => {
       const libraryPoints = points.filter((p) => p.tags.type === 'library_stats');
 
       expect(libraryPoints.length).toBe(3);
-      expect(libraryPoints.find((p) => p.tags.section_name === 'Movies')?.fields).toEqual({ total: 1342, libraries: 'Movies' });
+      expect(libraryPoints.find((p) => p.tags.section_name === 'Movies')?.fields).toEqual({ total: 1342, is_active: 1, libraries: 'Movies' });
       expect(libraryPoints.find((p) => p.tags.section_name === 'TV Shows')?.fields).toEqual({
         total: 214,
+        is_active: 1,
         seasons: 687,
         episodes: 9815,
         libraries: 'TV Shows',
       });
       expect(libraryPoints.find((p) => p.tags.section_name === 'Music')?.fields).toEqual({
         total: 388,
+        is_active: 1,
         artists: 388,
         albums: 1702,
         tracks: 21034,
@@ -397,6 +447,7 @@ describe('TautulliPlugin', () => {
 
       expect(points.find((p) => p.tags.type === 'library_stats')?.fields).toEqual({
         total: 214,
+        is_active: 1,
         seasons: 0,
         episodes: 0,
         libraries: 'TV Shows',
@@ -498,7 +549,93 @@ describe('TautulliPlugin', () => {
 
       const points = await plugin.collect();
 
-      expect(points).toEqual([]);
+      expect(points.filter((p) => ['Session', 'current_stream_stats', 'library_stats'].includes(String(p.tags.type)))).toEqual([]);
+    });
+  });
+
+  describe('session details', () => {
+    beforeEach(async () => {
+      await plugin.initialize(testConfig);
+    });
+
+    it('enriches sessions', async () => {
+      const { local, remote } = sessions();
+
+      const localPoint = await onlySession(local);
+      expect(localPoint?.tags).toMatchObject({
+        network: 'lan',
+        live: 0,
+        audio_decision: 'Direct play',
+        subtitle_decision: 'unknown',
+        container_decision: 'Direct play',
+        video_codec: 'H264',
+        stream_video_codec: 'H264',
+        video_resolution: '1080p',
+        stream_video_resolution: '1080p',
+        video_dynamic_range: 'SDR',
+        stream_video_dynamic_range: 'SDR',
+        year: 2025,
+        genre: 'Drama',
+        library_name: 'TV Shows',
+        section_id: '2',
+        user_id: 284113,
+        device: 'OSX',
+        country: 'unknown',
+        country_code: 'unknown',
+      });
+      expect(localPoint?.fields).toEqual({
+        hash: expect.any(String),
+        progress: expect.any(Number),
+        bandwidth: 25318,
+        stream_bitrate: 10617,
+        source_bitrate: 10617,
+        duration_seconds: 2998,
+        view_offset_seconds: 1259,
+      });
+
+      const remotePoint = await onlySession(remote);
+      expect(remotePoint?.tags).toMatchObject({
+        network: 'wan',
+        audio_decision: 'Transcode',
+        container_decision: 'Transcode',
+        video_codec: 'HEVC',
+        stream_video_codec: 'H264',
+        video_resolution: '4K',
+        stream_video_resolution: '1080p',
+        video_dynamic_range: 'HDR',
+        stream_video_dynamic_range: 'SDR',
+        genre: 'Science Fiction',
+        country: 'France',
+        country_code: 'FR',
+      });
+      expect(remotePoint?.fields).toMatchObject({
+        bandwidth: 9120,
+        stream_bitrate: 8000,
+        source_bitrate: 45000,
+        duration_seconds: 9960,
+        view_offset_seconds: 3685,
+        transcode_speed: 2.4,
+        transcode_progress: 61,
+        transcode_throttled: 0,
+        transcode_hw_full_pipeline: 0,
+      });
+      expect(remotePoint?.floatFields).toEqual(expect.arrayContaining(['transcode_speed', 'transcode_progress']));
+    });
+
+    it('omits numeric fields Tautulli leaves empty', async () => {
+      const point = await onlySession({ ...sessions().remote, bandwidth: '', stream_bitrate: 'n/a', transcode_speed: '', duration: '' });
+
+      expect(point?.fields).not.toHaveProperty('bandwidth');
+      expect(point?.fields).not.toHaveProperty('stream_bitrate');
+      expect(point?.fields).not.toHaveProperty('transcode_speed');
+      expect(point?.fields).not.toHaveProperty('duration_seconds');
+      expect(point?.fields.source_bitrate).toBe(45000);
+    });
+
+    it('reports whether a library is active', async () => {
+      const libraries = (await plugin.collect()).filter((p) => p.tags.type === 'library_stats');
+
+      expect(libraries.map((p) => p.fields.is_active)).toEqual([1, 1, 1]);
     });
   });
 
@@ -506,6 +643,61 @@ describe('TautulliPlugin', () => {
     it('should shutdown without error', async () => {
       await plugin.initialize(testConfig);
       await expect(plugin.shutdown()).resolves.toBeUndefined();
+    });
+  });
+  describe('server info', () => {
+    const UPDATE_CHECK = '/api/v2?cmd=update_check';
+
+    beforeEach(async () => {
+      await plugin.initialize({
+        ...testConfig,
+        activity: { ...testConfig.activity, enabled: false },
+        libraries: { ...testConfig.libraries, enabled: false },
+        stats: { ...testConfig.stats, enabled: false },
+        serverInfo: { enabled: true, intervalSeconds: 300 },
+      });
+    });
+
+    it('collects server info', async () => {
+      const points = await plugin.collect();
+
+      expect(points).toHaveLength(1);
+      expect(points[0]).toMatchObject({
+        measurement: 'Tautulli',
+        tags: { type: 'ServerInfo', server: 1, version: 'v2.19.1', branch: 'master', pms_version: '1.42.2.10156-f737b826c' },
+        fields: { update_available: 1, pms_update_available: 0, pms_plexpass: 1 },
+      });
+    });
+
+    it('omits update_available when Tautulli cannot tell', async () => {
+      // Tautulli answers an unknown version with result error and HTTP 400.
+      client.fail(UPDATE_CHECK, new Error('Request failed with status code 400'));
+
+      const [point] = await plugin.collect();
+
+      expect(point.fields).not.toHaveProperty('update_available');
+      expect(point.fields.pms_plexpass).toBe(1);
+    });
+
+    it('checks for Tautulli updates at most every 6 hours', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-11-25T10:00:00Z'));
+      const updateChecks = (): number => client.get.mock.calls.filter((call) => call[0] === UPDATE_CHECK).length;
+
+      await plugin.collect();
+      vi.setSystemTime(new Date('2026-11-25T15:59:00Z'));
+      const [cached] = await plugin.collect();
+      expect(updateChecks()).toBe(1);
+      expect(cached.fields.update_available).toBe(1);
+
+      vi.setSystemTime(new Date('2026-11-25T16:00:00Z'));
+      await plugin.collect();
+      expect(updateChecks()).toBe(2);
+      vi.useRealTimers();
+    });
+
+    it('schedules serverInfo when enabled', () => {
+      expect(plugin.getSchedules().map((s) => s.name)).toEqual(['Tautulli_1_serverInfo']);
     });
   });
 });

@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ConfigWatcher } from '../../src/core/ConfigWatcher';
+import { ConfigWatcher } from '../../src/core/ConfigWatcher.js';
 
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -65,10 +65,7 @@ describe('ConfigWatcher', () => {
   });
 
   it('catches callback errors and keeps watching', async () => {
-    const onChange = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('reload failed'))
-      .mockResolvedValue(undefined);
+    const onChange = vi.fn().mockRejectedValueOnce(new Error('reload failed')).mockResolvedValue(undefined);
 
     watcher = new ConfigWatcher({
       configFolder: tmpDir,

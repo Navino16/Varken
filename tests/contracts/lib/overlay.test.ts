@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyOverlay, findRedundantPatches, type OverlayPatch } from './overlay';
+import { applyOverlay, findRedundantPatches, type OverlayPatch } from './overlay.js';
 
 const patch = (p: Omit<OverlayPatch, 'why'> & { why?: string }): OverlayPatch => ({ why: 'test', ...p });
 
@@ -25,10 +25,7 @@ describe('applyOverlay', () => {
   it('unescapes ~1 and ~0 in pointers', () => {
     const spec = { paths: { '/api/v3/queue': {} as Record<string, unknown> }, 'a~b': {} };
     const result = applyOverlay(spec, {
-      patches: [
-        patch({ op: 'add', path: '/paths/~1api~1v3~1queue/x', value: 1 }),
-        patch({ op: 'add', path: '/a~0b/y', value: 2 }),
-      ],
+      patches: [patch({ op: 'add', path: '/paths/~1api~1v3~1queue/x', value: 1 }), patch({ op: 'add', path: '/a~0b/y', value: 2 })],
     });
     expect(result.paths['/api/v3/queue']).toEqual({ x: 1 });
     expect(result['a~b']).toEqual({ y: 2 });
@@ -42,22 +39,16 @@ describe('applyOverlay', () => {
   });
 
   it('rejects a patch without a why', () => {
-    expect(() => applyOverlay({ a: 1 }, { patches: [patch({ op: 'replace', path: '/a', value: 2, why: '  ' })] })).toThrow(
-      /why/
-    );
+    expect(() => applyOverlay({ a: 1 }, { patches: [patch({ op: 'replace', path: '/a', value: 2, why: '  ' })] })).toThrow(/why/);
   });
 
   it('rejects replace or remove on a missing pointer', () => {
-    expect(() => applyOverlay({ a: {} }, { patches: [patch({ op: 'replace', path: '/a/b', value: 1 })] })).toThrow(
-      /not found/
-    );
+    expect(() => applyOverlay({ a: {} }, { patches: [patch({ op: 'replace', path: '/a/b', value: 1 })] })).toThrow(/not found/);
     expect(() => applyOverlay({ a: {} }, { patches: [patch({ op: 'remove', path: '/a/b' })] })).toThrow(/not found/);
   });
 
   it('rejects add under a missing parent', () => {
-    expect(() => applyOverlay({ a: {} }, { patches: [patch({ op: 'add', path: '/x/y', value: 1 })] })).toThrow(
-      /not found/
-    );
+    expect(() => applyOverlay({ a: {} }, { patches: [patch({ op: 'add', path: '/x/y', value: 1 })] })).toThrow(/not found/);
   });
 });
 

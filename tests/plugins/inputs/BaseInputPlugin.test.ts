@@ -1,11 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { BaseInputPlugin, BaseInputConfig, PaginatedResponse } from '../../../src/plugins/inputs/BaseInputPlugin';
-import { DataPoint, PluginMetadata, ScheduleConfig } from '../../../src/types/plugin.types';
-import type { GlobalConfig } from '../../../src/config/schemas/config.schema';
-import type { ApiClient } from '../../../src/types/api-contract';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { BaseInputPlugin, type BaseInputConfig, type PaginatedResponse } from '../../../src/plugins/inputs/BaseInputPlugin.js';
+import type { DataPoint, PluginMetadata, PointSpec, ScheduleConfig } from '../../../src/types/plugin.types.js';
+import type { GlobalConfig } from '../../../src/config/schemas/config.schema.js';
+import type { ApiClient } from '../../../src/types/api-contract.js';
+import { getEventStateStore, useEventStateFolder } from '../../../src/utils/EventStateStore.js';
+import type { Bucket } from '../../../src/plugins/inputs/utils/buckets.js';
 
 // Mock the logger
-vi.mock('../../../src/core/Logger', () => ({
+vi.mock('../../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -48,26 +50,23 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
   }
 
   getSchedules(): ScheduleConfig[] {
-    return [
-      this.createSchedule('test_schedule', 30, true, this.collect),
-    ];
+    return [this.createSchedule('test_schedule', 30, true, this.collect)];
   }
 
   // Expose protected methods for testing
-  public testCreateDataPoint(
-    measurement: string,
-    tags: Record<string, string | number>,
-    fields: Record<string, string | number | boolean>
-  ): DataPoint {
+  public testCreateDataPoint(measurement: string, tags: Record<string, string | number>, fields: Record<string, string | number | boolean>): DataPoint {
     return this.createDataPoint(measurement, tags, fields);
   }
 
-  public testCreateSchedule(
-    name: string,
-    intervalSeconds: number,
-    enabled: boolean,
-    collector: () => Promise<DataPoint[]>
-  ): ScheduleConfig {
+  public testCreateServerInfoPoint(tags: Record<string, string | number>, fields: Record<string, number>): DataPoint {
+    return this.createServerInfoPoint(tags, fields);
+  }
+
+  public testCreatePoints(specs: readonly PointSpec[]): DataPoint[] {
+    return this.createPoints(specs);
+  }
+
+  public testCreateSchedule(name: string, intervalSeconds: number, enabled: boolean, collector: () => Promise<DataPoint[]>): ScheduleConfig {
     return this.createSchedule(name, intervalSeconds, enabled, collector);
   }
 
@@ -88,7 +87,11 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
   }
 
   public testValidateResponseData(response: unknown): void {
-    return this.validateResponseData(response as import('axios').AxiosResponse);
+    this.validateResponseData(response as import('axios').AxiosResponse);
+  }
+
+  public testOptionalFetch<T>(operation: string, statuses: readonly number[], fn: () => Promise<T>): Promise<T | undefined> {
+    return this.optionalFetch(operation, statuses, fn);
   }
 
   public testSafeFetch<T>(operation: string, fn: () => Promise<T>): Promise<T> {
@@ -101,6 +104,23 @@ class TestInputPlugin extends BaseInputPlugin<TestConfig> {
 
   public testHttpPost<T>(path: string, data?: unknown): Promise<T> {
     return this.httpPost<T>(path, data);
+  }
+
+  public testEventCursor(collector: string): Promise<Date> {
+    return this.eventCursor(collector);
+  }
+
+  public testTakeSettledBuckets(collector: string, buckets: readonly Bucket[]): Promise<Bucket[]> {
+    return this.takeSettledBuckets(collector, buckets);
+  }
+
+  public testTakeNewEvents(collector: string, events: readonly { id: number; date: string }[]): Promise<{ id: number; date: string }[]> {
+    return this.takeNewEvents(
+      collector,
+      events,
+      (e) => Date.parse(e.date),
+      (e) => String(e.id),
+    );
   }
 }
 
@@ -138,16 +158,20 @@ describe('BaseInputPlugin', () => {
       await plugin.initialize({ ...testConfig, url: 'https://localhost:8989' });
       expect(plugin.getHttpClient().defaults.baseURL).toBe('https://localhost:8989');
     });
+
+    it('serializes object query parameters as top-level keys on the wire', async () => {
+      await plugin.initialize(testConfig);
+
+      expect(plugin.getHttpClient().getUri({ url: '/x', params: { mediaQuery: { type: 4, 'addedAt>>': '-7d' }, sort: ['a', 'b'] } })).toBe(
+        'http://localhost:8989/x?type=4&addedAt%3E%3E=-7d&sort=a&sort=b',
+      );
+    });
   });
 
   describe('createDataPoint', () => {
     it('should create a data point with timestamp', async () => {
       await plugin.initialize(testConfig);
-      const point = plugin.testCreateDataPoint(
-        'test_measurement',
-        { tag1: 'value1' },
-        { field1: 42, field2: true }
-      );
+      const point = plugin.testCreateDataPoint('test_measurement', { tag1: 'value1' }, { field1: 42, field2: true });
 
       expect(point.measurement).toBe('test_measurement');
       expect(point.tags).toEqual({ tag1: 'value1' });
@@ -162,6 +186,123 @@ describe('BaseInputPlugin', () => {
     });
   });
 
+  describe('createServerInfoPoint', () => {
+    it('writes a ServerInfo point under the plugin measurement', async () => {
+      await plugin.initialize(testConfig);
+
+      const point = plugin.testCreateServerInfoPoint({ version: '4.0.20' }, { update_available: 1 });
+
+      expect(point.measurement).toBe('TestInput');
+      expect(point.tags).toEqual({ type: 'ServerInfo', server: 1, version: '4.0.20' });
+      expect(point.fields).toEqual({ reachable: 1, update_available: 1 });
+    });
+  });
+
+  describe('createPoints', () => {
+    it('writes specs under the plugin measurement with the server tag', async () => {
+      await plugin.initialize(testConfig);
+      const at = new Date('2026-11-25T10:00:00Z');
+
+      const [point, timed] = plugin.testCreatePoints([
+        { tags: { type: 'Health' }, fields: { errors: 1 } },
+        { tags: { type: 'History' }, fields: { hash: 'x' }, timestamp: at, floatFields: ['ratio'] },
+      ]);
+
+      expect(point.measurement).toBe('TestInput');
+      expect(point.tags).toEqual({ type: 'Health', server: 1 });
+      expect(point.fields).toEqual({ errors: 1 });
+      expect(point.floatFields).toBeUndefined();
+      expect(timed.timestamp).toBe(at);
+      expect(timed.floatFields).toEqual(['ratio']);
+    });
+  });
+
+  describe('event cursor', () => {
+    const T = '2026-11-25T10:05:00.000Z';
+    const ev = (id: number, date: string): { id: number; date: string } => ({ id, date });
+
+    beforeEach(async () => {
+      useEventStateFolder(null);
+      vi.useFakeTimers({ now: new Date('2026-11-25T10:00:00Z') });
+      await plugin.initialize(testConfig);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('starts the cursor at plugin start when no mark exists', async () => {
+      await expect(plugin.testEventCursor('history')).resolves.toEqual(new Date('2026-11-25T10:00:00Z'));
+    });
+
+    it('keeps only events after the mark', async () => {
+      const fresh = await plugin.testTakeNewEvents('history', [ev(1, '2026-11-25T09:59:59Z'), ev(2, T)]);
+
+      expect(fresh.map((e) => e.id)).toEqual([2]);
+      await expect(plugin.testEventCursor('history')).resolves.toEqual(new Date(T));
+    });
+
+    it('emits events sharing the mark timestamp once', async () => {
+      expect((await plugin.testTakeNewEvents('history', [ev(1, T), ev(2, T)])).map((e) => e.id)).toEqual([1, 2]);
+      expect((await plugin.testTakeNewEvents('history', [ev(2, T), ev(3, T)])).map((e) => e.id)).toEqual([3]);
+      expect(await plugin.testTakeNewEvents('history', [ev(1, T), ev(2, T), ev(3, T)])).toEqual([]);
+    });
+
+    it('skips events with an unparsable time', async () => {
+      expect((await plugin.testTakeNewEvents('history', [ev(1, 'garbage'), ev(2, T)])).map((e) => e.id)).toEqual([2]);
+    });
+
+    it('persists the start mark on the first call even without new events', async () => {
+      await plugin.testTakeNewEvents('history', []);
+
+      await expect(getEventStateStore().get('TestInput_1_history')).resolves.toEqual({
+        time: Date.parse('2026-11-25T10:00:00Z'),
+        ids: [],
+      });
+    });
+
+    it('resumes from the persisted mark after a restart', async () => {
+      await plugin.testTakeNewEvents('history', [ev(1, T)]);
+      vi.setSystemTime(new Date('2026-11-25T11:00:00Z'));
+      const restarted = new TestInputPlugin();
+      await restarted.initialize(testConfig);
+
+      await expect(restarted.testEventCursor('history')).resolves.toEqual(new Date(T));
+      expect((await restarted.testTakeNewEvents('history', [ev(1, T), ev(2, '2026-11-25T10:30:00Z')])).map((e) => e.id)).toEqual([2]);
+    });
+
+    describe('settled buckets', () => {
+      const day = (date: string): Bucket => ({
+        category: date,
+        start: Date.parse(`${date}T00:00:00Z`),
+        end: Date.parse(`${date}T00:00:00Z`) + 86_400_000,
+        fields: { count: 1 },
+      });
+
+      it('returns buckets settled after startup once the day after their end has passed', async () => {
+        const buckets = [day('2026-11-23'), day('2026-11-24'), day('2026-11-25')];
+
+        expect(await plugin.testTakeSettledBuckets('stats', buckets)).toEqual([]);
+        vi.setSystemTime(new Date('2026-11-27T00:00:00Z'));
+        expect((await plugin.testTakeSettledBuckets('stats', buckets)).map((b) => b.category)).toEqual(['2026-11-24', '2026-11-25']);
+      });
+
+      it('never returns a bucket twice', async () => {
+        vi.setSystemTime(new Date('2026-11-27T00:00:00Z'));
+        const buckets = [day('2026-11-25')];
+
+        expect(await plugin.testTakeSettledBuckets('stats', buckets)).toHaveLength(1);
+        expect(await plugin.testTakeSettledBuckets('stats', buckets)).toEqual([]);
+      });
+    });
+
+    it('keeps separate marks per collector', async () => {
+      await plugin.testTakeNewEvents('history', [ev(1, T)]);
+
+      await expect(plugin.testEventCursor('grabs')).resolves.toEqual(new Date('2026-11-25T10:00:00Z'));
+    });
+  });
+
   describe('createSchedule', () => {
     it('should create schedule with prefixed name', async () => {
       await plugin.initialize(testConfig);
@@ -172,6 +313,13 @@ describe('BaseInputPlugin', () => {
       expect(schedule.intervalSeconds).toBe(60);
       expect(schedule.enabled).toBe(true);
       expect(schedule.collector).toBeDefined();
+    });
+
+    it('createSchedule tags the schedule with plugin, server and collector', async () => {
+      await plugin.initialize(testConfig);
+      const schedule = plugin.testCreateSchedule('test', 60, true, async () => []);
+
+      expect(schedule.tags).toEqual({ plugin: 'TestInput', server: 1, collector: 'test' });
     });
   });
 
@@ -365,7 +513,10 @@ describe('BaseInputPlugin', () => {
 
     it('caches calls with different headers separately', async () => {
       await plugin.initialize(testConfig, { cacheTtlSeconds: 60 } as unknown as GlobalConfig);
-      const get = vi.fn().mockResolvedValueOnce({ data: { total: 3 } }).mockResolvedValueOnce({ data: { total: 0 } });
+      const get = vi
+        .fn()
+        .mockResolvedValueOnce({ data: { total: 3 } })
+        .mockResolvedValueOnce({ data: { total: 0 } });
       plugin.getHttpClient().get = get;
       const client = plugin.testApi();
 
@@ -410,7 +561,10 @@ describe('BaseInputPlugin', () => {
         page: 1,
         pageSize: 2,
         totalRecords: 3,
-        records: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }],
+        records: [
+          { id: 1, name: 'a' },
+          { id: 2, name: 'b' },
+        ],
       };
       const page2: PaginatedResponse<TestRecord> = {
         page: 2,
@@ -419,9 +573,7 @@ describe('BaseInputPlugin', () => {
         records: [{ id: 3, name: 'c' }],
       };
 
-      const getSpy = vi.fn()
-        .mockResolvedValueOnce({ data: page1 })
-        .mockResolvedValueOnce({ data: page2 });
+      const getSpy = vi.fn().mockResolvedValueOnce({ data: page1 }).mockResolvedValueOnce({ data: page2 });
       plugin.getHttpClient().get = getSpy;
 
       const results = await plugin.testFetchAllPages<TestRecord>('/api/test');
@@ -494,18 +646,22 @@ describe('BaseInputPlugin', () => {
         page: 1,
         pageSize: 2,
         totalRecords: 100,
-        records: [{ id: 1, name: 'a' }, { id: 2, name: 'b' }],
+        records: [
+          { id: 1, name: 'a' },
+          { id: 2, name: 'b' },
+        ],
       };
       const page2: PaginatedResponse<TestRecord> = {
         page: 2,
         pageSize: 2,
         totalRecords: 100,
-        records: [{ id: 3, name: 'c' }, { id: 4, name: 'd' }],
+        records: [
+          { id: 3, name: 'c' },
+          { id: 4, name: 'd' },
+        ],
       };
 
-      const getSpy = vi.fn()
-        .mockResolvedValueOnce({ data: page1 })
-        .mockResolvedValueOnce({ data: page2 });
+      const getSpy = vi.fn().mockResolvedValueOnce({ data: page1 }).mockResolvedValueOnce({ data: page2 });
       plugin.getHttpClient().get = getSpy;
 
       const results = await plugin.testFetchAllPages<TestRecord>('/api/test');
@@ -542,28 +698,25 @@ describe('BaseInputPlugin', () => {
     });
 
     it('should throw on HTML response with <!doctype', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse('<!DOCTYPE html><html><body>Login</body></html>')))
-        .toThrow('Expected JSON but received HTML from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse('<!DOCTYPE html><html><body>Login</body></html>'))).toThrow(
+        'Expected JSON but received HTML from /api/test',
+      );
     });
 
     it('should throw on HTML response with <html tag', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse('<html><body>Error</body></html>')))
-        .toThrow('Expected JSON but received HTML from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse('<html><body>Error</body></html>'))).toThrow('Expected JSON but received HTML from /api/test');
     });
 
     it('should throw on non-HTML string response', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse('Not Found')))
-        .toThrow('Expected JSON but received string from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse('Not Found'))).toThrow('Expected JSON but received string from /api/test');
     });
 
     it('should throw on null response', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse(null)))
-        .toThrow('Expected JSON data but received nothing from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse(null))).toThrow('Expected JSON data but received nothing from /api/test');
     });
 
     it('should throw on undefined response', () => {
-      expect(() => plugin.testValidateResponseData(makeResponse(undefined)))
-        .toThrow('Expected JSON data but received nothing from /api/test');
+      expect(() => plugin.testValidateResponseData(makeResponse(undefined))).toThrow('Expected JSON data but received nothing from /api/test');
     });
 
     it('should pass through valid object response', () => {
@@ -583,6 +736,25 @@ describe('BaseInputPlugin', () => {
     });
   });
 
+  describe('optionalFetch', () => {
+    const failing = (status: number) => async (): Promise<never> => {
+      throw Object.assign(new Error(`status ${status}`), { response: { status } });
+    };
+
+    it('returns the result when the request succeeds', async () => {
+      await expect(plugin.testOptionalFetch('x', [403], async () => 7)).resolves.toBe(7);
+    });
+
+    it('returns undefined for a tolerated status', async () => {
+      await expect(plugin.testOptionalFetch('x', [401, 403], failing(403))).resolves.toBeUndefined();
+    });
+
+    it('re-throws any other error', async () => {
+      await expect(plugin.testOptionalFetch('x', [403], failing(500))).rejects.toThrow('status 500');
+      await expect(plugin.testOptionalFetch('x', [403], async () => Promise.reject(new Error('down')))).rejects.toThrow('down');
+    });
+  });
+
   describe('safeFetch', () => {
     beforeEach(async () => {
       await plugin.initialize(testConfig);
@@ -597,7 +769,7 @@ describe('BaseInputPlugin', () => {
       await expect(
         plugin.testSafeFetch('fetch stuff', async () => {
           throw new Error('boom');
-        })
+        }),
       ).rejects.toThrow('boom');
     });
 
@@ -605,7 +777,7 @@ describe('BaseInputPlugin', () => {
       await expect(
         plugin.testSafeFetch('fetch stuff', async () => {
           throw 'string error';
-        })
+        }),
       ).rejects.toBe('string error');
     });
   });
@@ -615,7 +787,10 @@ describe('BaseInputPlugin', () => {
       await plugin.initialize(testConfig);
       let resolveGet: (v: { data: unknown }) => void = () => {};
       const getSpy = vi.fn().mockImplementation(
-        () => new Promise((res) => { resolveGet = res; })
+        () =>
+          new Promise((res) => {
+            resolveGet = res;
+          }),
       );
       plugin.getHttpClient().get = getSpy;
 
@@ -677,7 +852,8 @@ describe('BaseInputPlugin', () => {
     it('does not cache a failed GET', async () => {
       const customGlobal = { cacheTtlSeconds: 60 } as unknown as GlobalConfig;
       await plugin.initialize(testConfig, customGlobal);
-      const getSpy = vi.fn()
+      const getSpy = vi
+        .fn()
         .mockRejectedValueOnce(new Error('boom'))
         .mockResolvedValueOnce({ data: { ok: true } });
       plugin.getHttpClient().get = getSpy;

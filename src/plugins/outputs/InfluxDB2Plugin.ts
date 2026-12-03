@@ -1,12 +1,12 @@
-import type { WriteApi} from '@influxdata/influxdb-client';
+import type { WriteApi } from '@influxdata/influxdb-client';
 import { InfluxDB, Point, HttpError } from '@influxdata/influxdb-client';
 import { HealthAPI } from '@influxdata/influxdb-client-apis';
-import { BaseOutputPlugin } from './BaseOutputPlugin';
-import type { DataPoint, PluginMetadata } from '../../types/plugin.types';
-import { withTimeout } from '../../utils/http';
-import { formatHelpfulError } from '../../utils/errors';
+import { BaseOutputPlugin } from './BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata } from '../../types/plugin.types.js';
+import { withTimeout } from '../../utils/http.js';
+import { formatHelpfulError } from '../../utils/errors.js';
 import type { z } from 'zod';
-import type { InfluxDB2ConfigSchema } from '../../config/schemas/config.schema';
+import type { InfluxDB2ConfigSchema } from '../../config/schemas/config.schema.js';
 
 export type InfluxDB2Config = z.infer<typeof InfluxDB2ConfigSchema>;
 
@@ -45,15 +45,13 @@ export class InfluxDB2Plugin extends BaseOutputPlugin<InfluxDB2Config> {
     this.writeApi = this.client.getWriteApi(
       this.config.org,
       this.config.bucket,
-      'ns' // nanosecond precision
+      'ns', // nanosecond precision
     );
 
     // Set default flush settings
     this.writeApi.useDefaultTags({});
 
-    this.logger.info(
-      `Connected to InfluxDB 2.x at ${url} (org: ${this.config.org}, bucket: ${this.config.bucket})`
-    );
+    this.logger.info(`Connected to InfluxDB 2.x at ${url} (org: ${this.config.org}, bucket: ${this.config.bucket})`);
   }
 
   /**
@@ -81,12 +79,10 @@ export class InfluxDB2Plugin extends BaseOutputPlugin<InfluxDB2Config> {
             : error.statusCode === 404
               ? ' | Hint: Check the org and bucket exist and match your config.'
               : '';
-        this.logger.error(
-          `Failed to write to InfluxDB 2.x: HTTP ${error.statusCode} - ${error.message}${hint}`
-        );
+        this.logger.error(`Failed to write to InfluxDB 2.x: HTTP ${error.statusCode} - ${error.message}${hint}`);
       } else {
         this.logger.error(
-          `Failed to write to InfluxDB 2.x: ${formatHelpfulError(error, { service: 'InfluxDB 2.x', url: this.getBaseUrl(), authType: 'token' })}`
+          `Failed to write to InfluxDB 2.x: ${formatHelpfulError(error, { service: 'InfluxDB 2.x', url: this.getBaseUrl(), authType: 'token' })}`,
         );
       }
       throw error;
@@ -109,7 +105,7 @@ export class InfluxDB2Plugin extends BaseOutputPlugin<InfluxDB2Config> {
       if (typeof value === 'boolean') {
         point.booleanField(key, value);
       } else if (typeof value === 'number') {
-        if (Number.isInteger(value)) {
+        if (Number.isInteger(value) && !dataPoint.floatFields?.includes(key)) {
           point.intField(key, value);
         } else {
           point.floatField(key, value);

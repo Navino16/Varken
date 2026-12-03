@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as fs from 'fs';
-import * as path from 'path';
-import { ConfigLoader } from '../../src/config/ConfigLoader';
-import { ConfigurationMissingError } from '../../src/config/errors';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { ConfigLoader } from '../../src/config/ConfigLoader.js';
+import { ConfigurationMissingError } from '../../src/config/errors.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -15,7 +15,7 @@ vi.mock('../../src/core/Logger', () => ({
 }));
 
 describe('ConfigLoader', () => {
-  const testConfigFolder = path.join(__dirname, '../.test-config-loader');
+  const testConfigFolder = path.join(import.meta.dirname, '../.test-config-loader');
 
   beforeEach(() => {
     // Create test folder
@@ -25,7 +25,9 @@ describe('ConfigLoader', () => {
     // Clear environment variables
     Object.keys(process.env)
       .filter((key) => key.startsWith('VARKEN_'))
-      .forEach((key) => delete process.env[key]);
+      .forEach((key) => {
+        delete process.env[key];
+      });
   });
 
   afterEach(() => {
@@ -106,6 +108,68 @@ inputs:
       expect(config.outputs.influxdb1?.port).toBe(9999);
     });
 
+    it('should enable serverInfo through env overrides', () => {
+      const yamlContent = `
+outputs:
+  influxdb1:
+    url: localhost
+    port: 8086
+    username: root
+    password: root
+    database: varken
+    ssl: false
+    verifySsl: false
+
+inputs:
+  sonarr:
+    - id: 1
+      url: http://localhost:8989
+      apiKey: test-key
+`;
+      fs.writeFileSync(path.join(testConfigFolder, 'varken.yaml'), yamlContent);
+      process.env.VARKEN_INPUTS_SONARR_0_SERVERINFO_ENABLED = 'true';
+
+      const config = new ConfigLoader(testConfigFolder).load();
+
+      expect(config.inputs.sonarr?.[0].serverInfo.enabled).toBe(true);
+    });
+
+    it('maps VARKEN_INPUTS_BAZARR_0_LIBRARY_INTERVALDAYS to library.intervalDays', () => {
+      const yamlContent = `
+outputs:
+  influxdb1:
+    url: localhost
+    port: 8086
+    username: root
+    password: root
+    database: varken
+    ssl: false
+    verifySsl: false
+
+inputs:
+  bazarr:
+    - id: 1
+      url: http://localhost:6767
+      apiKey: test-key
+`;
+      fs.writeFileSync(path.join(testConfigFolder, 'varken.yaml'), yamlContent);
+      process.env.VARKEN_INPUTS_BAZARR_0_LIBRARY_INTERVALDAYS = '3';
+
+      const config = new ConfigLoader(testConfigFolder).load();
+
+      expect(config.inputs.bazarr?.[0].library).toEqual({ enabled: false, intervalDays: 3 });
+    });
+
+    it('maps every camelCase config key for env overrides', () => {
+      const schemaSource = fs.readFileSync(path.join(import.meta.dirname, '../../src/config/schemas/config.schema.ts'), 'utf8');
+      const camelKeys = new Set([...schemaSource.matchAll(/^\s+([a-z]+[A-Z][A-Za-z]*):/gm)].map((m) => m[1]));
+      const mappings = (ConfigLoader as unknown as { KEY_MAPPINGS: Record<string, string> }).KEY_MAPPINGS;
+
+      const unmapped = [...camelKeys].filter((key) => mappings[key.toLowerCase()] !== key);
+
+      expect(unmapped).toEqual([]);
+    });
+
     it('should parse boolean env overrides', () => {
       const yamlContent = `
 outputs:
@@ -133,6 +197,48 @@ inputs:
       const config = loader.load();
 
       expect(config.outputs.influxdb1?.ssl).toBe(true);
+    });
+
+    describe('global.selfMetrics', () => {
+      const minimalYaml = `
+outputs:
+  influxdb1:
+    url: localhost
+inputs:
+  sonarr:
+    - id: 1
+      url: http://localhost:8989
+      apiKey: test-key
+`;
+
+      it('defaults to enabled every 60 seconds without a global section', () => {
+        fs.writeFileSync(path.join(testConfigFolder, 'varken.yaml'), minimalYaml);
+
+        expect(new ConfigLoader(testConfigFolder).load().global.selfMetrics).toEqual({ enabled: true, intervalSeconds: 60 });
+      });
+
+      it('can be disabled through env overrides', () => {
+        fs.writeFileSync(path.join(testConfigFolder, 'varken.yaml'), minimalYaml);
+        process.env.VARKEN_GLOBAL_SELFMETRICS_ENABLED = 'false';
+
+        expect(new ConfigLoader(testConfigFolder).load().global.selfMetrics?.enabled).toBe(false);
+      });
+
+      it('rejects an interval under 10 seconds', () => {
+        fs.writeFileSync(path.join(testConfigFolder, 'varken.yaml'), `global:\n  selfMetrics:\n    intervalSeconds: 5\n${minimalYaml}`);
+
+        expect(() => new ConfigLoader(testConfigFolder).load()).toThrow();
+      });
+    });
+
+    it('overrides the Grafana token with VARKEN_GRAFANA_TOKEN', () => {
+      fs.writeFileSync(
+        path.join(testConfigFolder, 'varken.yaml'),
+        `outputs:\n  influxdb1:\n    url: localhost\ninputs:\n  sonarr:\n    - id: 1\n      url: http://localhost:8989\n      apiKey: test-key\ngrafana:\n  url: http://grafana:3000\n  token: from-yaml\n  dashboards:\n    - output: influxdb1\n      datasource: influx\n`,
+      );
+      process.env.VARKEN_GRAFANA_TOKEN = 'glsa_env';
+
+      expect(new ConfigLoader(testConfigFolder).load().grafana?.token).toBe('glsa_env');
     });
 
     it('should throw error for invalid YAML', () => {

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { InfluxDB2Plugin } from '../../../src/plugins/outputs/InfluxDB2Plugin';
-import { DataPoint } from '../../../src/types/plugin.types';
+import { InfluxDB2Plugin } from '../../../src/plugins/outputs/InfluxDB2Plugin.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 import { HealthAPI } from '@influxdata/influxdb-client-apis';
 
 // Mock the logger
-vi.mock('../../../src/core/Logger', () => ({
+vi.mock('../../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -191,6 +191,17 @@ describe('InfluxDB2Plugin', () => {
 
       await plugin.write(points);
       expect(mockWriteApi.writePoint).toHaveBeenCalled();
+    });
+
+    it('writes declared float fields as floats even when whole', async () => {
+      const points: DataPoint[] = [{ measurement: 'test', tags: {}, fields: { lat: 48, count: 3 }, floatFields: ['lat'], timestamp: new Date() }];
+
+      await plugin.write(points);
+
+      const written = mockWriteApi.writePoint.mock.calls[0][0];
+      expect(written.floatField).toHaveBeenCalledWith('lat', 48);
+      expect(written.intField).toHaveBeenCalledWith('count', 3);
+      expect(written.intField).not.toHaveBeenCalledWith('lat', 48);
     });
 
     it('should handle boolean fields', async () => {

@@ -1,11 +1,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as yaml from 'yaml';
-import { createLogger } from '../core/Logger';
-import { ConfigMigrator } from './ConfigMigrator';
-import { ConfigurationMissingError } from './errors';
-import type { VarkenConfig } from './schemas/config.schema';
-import { VarkenConfigSchema } from './schemas/config.schema';
+import { createLogger } from '../core/Logger.js';
+import { ConfigMigrator } from './ConfigMigrator.js';
+import { ConfigurationMissingError } from './errors.js';
+import type { VarkenConfig } from './schemas/config.schema.js';
+import { VarkenConfigSchema } from './schemas/config.schema.js';
 
 const logger = createLogger('ConfigLoader');
 
@@ -52,9 +52,7 @@ export class ConfigLoader {
     const result = VarkenConfigSchema.safeParse(rawConfig);
 
     if (!result.success) {
-      const errors = result.error.issues
-        .map((e) => `  - ${e.path.join('.')}: ${e.message}`)
-        .join('\n');
+      const errors = result.error.issues.map((e) => `  - ${e.path.join('.')}: ${e.message}`).join('\n');
       throw new Error(`Configuration validation failed:\n${errors}`);
     }
 
@@ -81,11 +79,7 @@ export class ConfigLoader {
       logger.info(`Configuration has been migrated to: ${generatedPath}`);
       logger.info('Please review the generated configuration and restart Varken.');
       logger.info('='.repeat(60));
-      throw new ConfigurationMissingError(
-        'Configuration migrated from legacy format',
-        'migrated',
-        generatedPath
-      );
+      throw new ConfigurationMissingError('Configuration migrated from legacy format', 'migrated', generatedPath);
     } else {
       // Create from template
       this.createFromTemplate(yamlPath);
@@ -96,11 +90,7 @@ export class ConfigLoader {
       logger.info(`A template configuration has been created at: ${yamlPath}`);
       logger.info('Please edit this file to configure your inputs and outputs.');
       logger.info('='.repeat(60));
-      throw new ConfigurationMissingError(
-        'Configuration template created',
-        'template_created',
-        yamlPath
-      );
+      throw new ConfigurationMissingError('Configuration template created', 'template_created', yamlPath);
     }
   }
 
@@ -108,7 +98,7 @@ export class ConfigLoader {
    * Create configuration file from template
    */
   private createFromTemplate(yamlPath: string): void {
-    const templatePath = path.join(__dirname, '../../config/varken.example.yaml');
+    const templatePath = path.join(import.meta.dirname, '../../config/varken.example.yaml');
     const fallbackTemplatePath = path.join(this.configFolder, 'varken.example.yaml');
 
     let templateContent: string;
@@ -177,6 +167,23 @@ inputs:
     issuecounts: 'issueCounts',
     latestrequests: 'latestRequests',
     indexerstats: 'indexerStats',
+    serverinfo: 'serverInfo',
+    livetv: 'liveTv',
+    librarymedia: 'libraryMedia',
+    localcoordinates: 'localCoordinates',
+    httptimeoutms: 'httpTimeoutMs',
+    healthchecktimeoutms: 'healthCheckTimeoutMs',
+    collectortimeoutms: 'collectorTimeoutMs',
+    paginationpagesize: 'paginationPageSize',
+    maxpaginationrecords: 'maxPaginationRecords',
+    cachettlseconds: 'cacheTtlSeconds',
+    maxconsecutiveerrors: 'maxConsecutiveErrors',
+    backoffmultiplier: 'backoffMultiplier',
+    maxintervalseconds: 'maxIntervalSeconds',
+    cooldownseconds: 'cooldownSeconds',
+    recoverysuccesses: 'recoverySuccesses',
+    circuitbreaker: 'circuitBreaker',
+    selfmetrics: 'selfMetrics',
   };
 
   /**
@@ -187,7 +194,9 @@ inputs:
     const envVars = Object.entries(process.env).filter(([key]) => key.startsWith('VARKEN_'));
 
     for (const [key, value] of envVars) {
-      if (!value) {continue;}
+      if (!value) {
+        continue;
+      }
 
       // Parse VARKEN_PATH_TO_KEY format
       const pathParts = key
@@ -243,12 +252,18 @@ inputs:
    */
   private parseEnvValue(value: string): unknown {
     // Boolean
-    if (value.toLowerCase() === 'true') {return true;}
-    if (value.toLowerCase() === 'false') {return false;}
+    if (value.toLowerCase() === 'true') {
+      return true;
+    }
+    if (value.toLowerCase() === 'false') {
+      return false;
+    }
 
     // Number
     const num = Number(value);
-    if (!Number.isNaN(num) && value.trim() !== '') {return num;}
+    if (!Number.isNaN(num) && value.trim() !== '') {
+      return num;
+    }
 
     // String (default)
     return value;
@@ -261,9 +276,7 @@ inputs:
     logger.info('Configuration summary:');
 
     // Outputs
-    const outputs = Object.keys(config.outputs).filter(
-      (key) => config.outputs[key as keyof typeof config.outputs] !== undefined
-    );
+    const outputs = Object.keys(config.outputs).filter((key) => config.outputs[key as keyof typeof config.outputs] !== undefined);
     logger.info(`  Outputs: ${outputs.join(', ') || 'none'}`);
 
     // Inputs

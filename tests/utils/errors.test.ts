@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { explainError, formatHelpfulError } from '../../src/utils/errors';
+import { explainError, formatHelpfulError } from '../../src/utils/errors.js';
 
 interface AxiosErrorShape {
   isAxiosError: true;
@@ -24,12 +24,7 @@ function axiosNetworkError(code: string, url = '/api/v3/queue'): AxiosErrorShape
   };
 }
 
-function axiosResponseError(
-  status: number,
-  statusText: string,
-  data?: unknown,
-  url = '/api/v3/queue'
-): AxiosErrorShape {
+function axiosResponseError(status: number, statusText: string, data?: unknown, url = '/api/v3/queue'): AxiosErrorShape {
   return {
     isAxiosError: true,
     message: `HTTP ${status}`,
@@ -166,9 +161,7 @@ describe('explainError', () => {
   describe('formatHelpfulError shorthand', () => {
     it('delegates to explainError().format()', () => {
       const err = axiosNetworkError('ECONNREFUSED');
-      expect(formatHelpfulError(err, { service: 'Sonarr' })).toBe(
-        explainError(err, { service: 'Sonarr' }).format()
-      );
+      expect(formatHelpfulError(err, { service: 'Sonarr' })).toBe(explainError(err, { service: 'Sonarr' }).format());
     });
   });
 });

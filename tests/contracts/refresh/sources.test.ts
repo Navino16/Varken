@@ -1,15 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import {
-  canonicalJson,
-  captureRuntimeSpec,
-  extractDocstrings,
-  extractRedocSpec,
-  latestRelease,
-} from '../../../scripts/contracts/refresh/sources';
+import { canonicalJson, captureRuntimeSpec, extractDocstrings, extractRedocSpec, latestRelease } from '../../../scripts/contracts/refresh/sources.js';
 
-const fixture = (name: string): string => fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');
+const fixture = (name: string): string => fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name), 'utf8');
 
 describe('extractRedocSpec', () => {
   it('returns spec.data of the redoc state, ignoring braces inside strings', () => {
@@ -34,6 +28,12 @@ describe('extractDocstrings', () => {
     expect(docs.get_libraries).toContain('[{"section_id": "2"}]');
   });
 
+  it('reads commands whose signature spans several lines', () => {
+    const docs = extractDocstrings(fixture('webserve.py'), ['get_plays_by_date']);
+
+    expect(docs.get_plays_by_date).toBe(' Get graph data by date. ');
+  });
+
   it('throws for an unknown command', () => {
     expect(() => extractDocstrings(fixture('webserve.py'), ['get_users'])).toThrow('no @addtoapi docstring for get_users');
   });
@@ -53,7 +53,13 @@ describe('captureRuntimeSpec', () => {
     vi.restoreAllMocks();
   });
 
-  const source = { kind: 'runtime', repo: 'linuxserver/docker-bazarr', image: 'lscr.io/linuxserver/bazarr:{tag}', port: 6767, path: '/api/swagger.json' } as const;
+  const source = {
+    kind: 'runtime',
+    repo: 'linuxserver/docker-bazarr',
+    image: 'lscr.io/linuxserver/bazarr:{tag}',
+    port: 6767,
+    path: '/api/swagger.json',
+  } as const;
   const docker = (): { run: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> } => ({
     run: vi.fn(async () => 'container-1'),
     stop: vi.fn(async () => undefined),
@@ -91,7 +97,7 @@ describe('captureRuntimeSpec', () => {
         fetchText: async () => '{"openapi":"3.0.1","paths":{}}',
         sleep: async () => undefined,
         timeoutMs: 1000,
-      })
+      }),
     ).resolves.toBe('{"openapi":"3.0.1","paths":{}}');
   });
 
@@ -110,7 +116,7 @@ describe('captureRuntimeSpec', () => {
           now += ms;
         },
         timeoutMs: 6_000,
-      })
+      }),
     ).rejects.toThrow('lscr.io/linuxserver/bazarr:v1 not ready after 6 s');
     expect(runner.stop).toHaveBeenCalledWith('container-1');
   });

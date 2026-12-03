@@ -1,22 +1,27 @@
 {
   "name": "varken",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Standalone application to aggregate data from the Plex ecosystem into time-series databases",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
+    "dashboard": "tsx src/index.ts dashboard",
     "build": "tsc",
     "typecheck": "tsc -p tsconfig.typetests.json",
     "clean": "rm -rf dist .reports node_modules logs data",
-    "lint": "biome lint src/",
-    "lint:fix": "biome lint --write src/",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
+    "format": "biome format --write",
     "contracts:types": "tsx scripts/contracts/generate-types.ts",
     "contracts:update": "tsx scripts/contracts/update-specs.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:integration": "RUN_INTEGRATION=1 vitest run --config vitest.integration.config.ts",
+    "demo:seed": "vitest run --config vitest.demo.config.ts seed",
+    "demo:dashboards": "vitest run --config vitest.demo.config.ts dashboards",
     "docker-test:start": "docker compose -f docker-compose.test.yaml up -d",
     "docker-test:stop": "docker compose -f docker-compose.test.yaml down",
     "docker-test:check": "./scripts/check-data.sh",
@@ -58,7 +63,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.9",
     "@openapi-contrib/openapi-schema-to-json-schema": "^5.1.1",
     "@scalar/openapi-upgrader": "^0.5.1",
     "@types/node": "^26.6.6",
@@ -72,8 +77,8 @@
     "vitest": "^5.1.1"
   },
   "lint-staged": {
-    "src/**/*.ts": [
-      "biome lint --write --no-errors-on-unmatched"
+    "*.ts": [
+      "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
     ]
   }
 }

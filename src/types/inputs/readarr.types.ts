@@ -16,4 +16,24 @@ export interface ReadarrConfig {
     enabled: boolean;
     intervalSeconds: number;
   };
+  serverInfo: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  status: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  totals: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  history: {
+    enabled: boolean;
+    intervalSeconds: number;
+  };
+  library: {
+    enabled: boolean;
+    intervalDays: number;
+  };
 }

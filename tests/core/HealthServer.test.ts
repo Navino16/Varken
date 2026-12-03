@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import http from 'node:http';
-import { HealthServer, HealthServerConfig } from '../../src/core/HealthServer';
-import { Metrics } from '../../src/core/Metrics';
-import { PluginManager } from '../../src/core/PluginManager';
-import type { SchedulerStatus, PluginStatus } from '../../src/types/health.types';
+import { HealthServer, type HealthServerConfig } from '../../src/core/HealthServer.js';
+import { Metrics } from '../../src/core/Metrics.js';
+import type { PluginManager } from '../../src/core/PluginManager.js';
+import type { SchedulerStatus, PluginStatus } from '../../src/types/health.types.js';
 
 // Mock the logger
-vi.mock('../../src/core/Logger', () => ({
+vi.mock('../../src/core/Logger.js', () => ({
   createLogger: () => ({
     info: vi.fn(),
     debug: vi.fn(),
@@ -37,19 +37,21 @@ function httpGet(port: number, path: string): Promise<{ statusCode: number; body
 /**
  * Create a mock PluginManager
  */
-function createMockPluginManager(overrides: {
-  healthCheck?: Map<string, boolean>;
-  schedulerStatuses?: SchedulerStatus[];
-  inputPluginStatuses?: PluginStatus[];
-  outputPluginStatuses?: PluginStatus[];
-  stats?: {
-    registeredInputTypes: number;
-    registeredOutputTypes: number;
-    activeInputPlugins: number;
-    activeOutputPlugins: number;
-    activeSchedulers: number;
-  };
-} = {}): PluginManager {
+function createMockPluginManager(
+  overrides: {
+    healthCheck?: Map<string, boolean>;
+    schedulerStatuses?: SchedulerStatus[];
+    inputPluginStatuses?: PluginStatus[];
+    outputPluginStatuses?: PluginStatus[];
+    stats?: {
+      registeredInputTypes: number;
+      registeredOutputTypes: number;
+      activeInputPlugins: number;
+      activeOutputPlugins: number;
+      activeSchedulers: number;
+    };
+  } = {},
+): PluginManager {
   const defaultHealthCheck = new Map([['influxdb2', true]]);
   const defaultStats = {
     registeredInputTypes: 1,
@@ -71,12 +73,8 @@ function createMockPluginManager(overrides: {
       recoverySuccesses: 0,
     },
   ];
-  const defaultInputStatuses: PluginStatus[] = [
-    { type: 'sonarr', name: 'Sonarr', version: '1.0.0', healthy: true },
-  ];
-  const defaultOutputStatuses: PluginStatus[] = [
-    { type: 'influxdb2', name: 'InfluxDB2', version: '1.0.0', healthy: true },
-  ];
+  const defaultInputStatuses: PluginStatus[] = [{ type: 'sonarr', name: 'Sonarr', version: '1.0.0', healthy: true }];
+  const defaultOutputStatuses: PluginStatus[] = [{ type: 'influxdb2', name: 'InfluxDB2', version: '1.0.0', healthy: true }];
 
   return {
     healthCheck: vi.fn().mockResolvedValue(overrides.healthCheck ?? defaultHealthCheck),
@@ -154,7 +152,10 @@ describe('HealthServer', () => {
 
     it('should return degraded status when some outputs are unhealthy', async () => {
       const mockPm = createMockPluginManager({
-        healthCheck: new Map([['influxdb2', false], ['influxdb1', true]]),
+        healthCheck: new Map([
+          ['influxdb2', false],
+          ['influxdb1', true],
+        ]),
       });
       healthServer.setPluginManager(mockPm);
       await healthServer.start();
@@ -169,8 +170,26 @@ describe('HealthServer', () => {
     it('should return degraded status when some schedulers have errors', async () => {
       const mockPm = createMockPluginManager({
         schedulerStatuses: [
-          { name: 'sonarr_1_queue', pluginName: 'Sonarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 5, circuitState: 'closed', currentIntervalSeconds: 30, recoverySuccesses: 0 },
-          { name: 'radarr_1_queue', pluginName: 'Radarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 0, circuitState: 'closed', currentIntervalSeconds: 30, recoverySuccesses: 0 },
+          {
+            name: 'sonarr_1_queue',
+            pluginName: 'Sonarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 5,
+            circuitState: 'closed',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+          },
+          {
+            name: 'radarr_1_queue',
+            pluginName: 'Radarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 0,
+            circuitState: 'closed',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+          },
         ],
       });
       healthServer.setPluginManager(mockPm);
@@ -212,7 +231,16 @@ describe('HealthServer', () => {
       const mockPm = createMockPluginManager({
         healthCheck: new Map([['influxdb2', false]]),
         schedulerStatuses: [
-          { name: 'sonarr_1_queue', pluginName: 'Sonarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 5, circuitState: 'closed', currentIntervalSeconds: 30, recoverySuccesses: 0 },
+          {
+            name: 'sonarr_1_queue',
+            pluginName: 'Sonarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 5,
+            circuitState: 'closed',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+          },
         ],
       });
       healthServer.setPluginManager(mockPm);
@@ -255,9 +283,7 @@ describe('HealthServer', () => {
 
     it('should show unhealthy plugins', async () => {
       const mockPm = createMockPluginManager({
-        outputPluginStatuses: [
-          { type: 'influxdb2', name: 'InfluxDB2', version: '1.0.0', healthy: false, error: 'Connection refused' },
-        ],
+        outputPluginStatuses: [{ type: 'influxdb2', name: 'InfluxDB2', version: '1.0.0', healthy: false, error: 'Connection refused' }],
       });
       healthServer.setPluginManager(mockPm);
       await healthServer.start();
@@ -361,7 +387,7 @@ describe('HealthServer', () => {
             let body = '';
             res.on('data', (chunk) => (body += chunk));
             res.on('end', () => resolve({ statusCode: res.statusCode || 500, body }));
-          }
+          },
         );
         req.on('error', reject);
         req.end();
@@ -378,8 +404,28 @@ describe('HealthServer', () => {
     it('should return degraded status when some schedulers have open circuits', async () => {
       const mockPm = createMockPluginManager({
         schedulerStatuses: [
-          { name: 'sonarr_1_queue', pluginName: 'Sonarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 10, circuitState: 'open', currentIntervalSeconds: 30, recoverySuccesses: 0, disabledAt: new Date(), nextAttemptAt: new Date(Date.now() + 300000) },
-          { name: 'radarr_1_queue', pluginName: 'Radarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 0, circuitState: 'closed', currentIntervalSeconds: 30, recoverySuccesses: 0 },
+          {
+            name: 'sonarr_1_queue',
+            pluginName: 'Sonarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 10,
+            circuitState: 'open',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+            disabledAt: new Date(),
+            nextAttemptAt: new Date(Date.now() + 300000),
+          },
+          {
+            name: 'radarr_1_queue',
+            pluginName: 'Radarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 0,
+            circuitState: 'closed',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+          },
         ],
       });
       healthServer.setPluginManager(mockPm);
@@ -395,8 +441,30 @@ describe('HealthServer', () => {
     it('should return unhealthy status when all schedulers have open circuits', async () => {
       const mockPm = createMockPluginManager({
         schedulerStatuses: [
-          { name: 'sonarr_1_queue', pluginName: 'Sonarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 10, circuitState: 'open', currentIntervalSeconds: 30, recoverySuccesses: 0, disabledAt: new Date(), nextAttemptAt: new Date(Date.now() + 300000) },
-          { name: 'radarr_1_queue', pluginName: 'Radarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 10, circuitState: 'open', currentIntervalSeconds: 30, recoverySuccesses: 0, disabledAt: new Date(), nextAttemptAt: new Date(Date.now() + 300000) },
+          {
+            name: 'sonarr_1_queue',
+            pluginName: 'Sonarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 10,
+            circuitState: 'open',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+            disabledAt: new Date(),
+            nextAttemptAt: new Date(Date.now() + 300000),
+          },
+          {
+            name: 'radarr_1_queue',
+            pluginName: 'Radarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 10,
+            circuitState: 'open',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 0,
+            disabledAt: new Date(),
+            nextAttemptAt: new Date(Date.now() + 300000),
+          },
         ],
       });
       healthServer.setPluginManager(mockPm);
@@ -412,7 +480,16 @@ describe('HealthServer', () => {
     it('should return degraded status when scheduler is in half-open state (recovering)', async () => {
       const mockPm = createMockPluginManager({
         schedulerStatuses: [
-          { name: 'sonarr_1_queue', pluginName: 'Sonarr', intervalSeconds: 30, isRunning: false, consecutiveErrors: 0, circuitState: 'half-open', currentIntervalSeconds: 30, recoverySuccesses: 1 },
+          {
+            name: 'sonarr_1_queue',
+            pluginName: 'Sonarr',
+            intervalSeconds: 30,
+            isRunning: false,
+            consecutiveErrors: 0,
+            circuitState: 'half-open',
+            currentIntervalSeconds: 30,
+            recoverySuccesses: 1,
+          },
         ],
       });
       healthServer.setPluginManager(mockPm);

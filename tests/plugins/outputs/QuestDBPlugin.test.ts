@@ -1,19 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { QuestDBPlugin } from '../../../src/plugins/outputs/QuestDBPlugin';
-import type { DataPoint } from '../../../src/types/plugin.types';
+import { QuestDBPlugin } from '../../../src/plugins/outputs/QuestDBPlugin.js';
+import type { DataPoint } from '../../../src/types/plugin.types.js';
 
-vi.mock('../../../src/core/Logger', async () => {
-  const { loggerMock } = await import('../../fixtures/logger');
+vi.mock('../../../src/core/Logger.js', async () => {
+  const { loggerMock } = await import('../../fixtures/logger.js');
   return loggerMock();
 });
 
 const mockPost = vi.fn().mockResolvedValue({ status: 204 });
 const mockGet = vi.fn().mockResolvedValue({ status: 200 });
 
-vi.mock('../../../src/utils/http', async () => {
-  const actual = await vi.importActual<typeof import('../../../src/utils/http')>(
-    '../../../src/utils/http'
-  );
+vi.mock('../../../src/utils/http.js', async () => {
+  const actual = await vi.importActual<typeof import('../../../src/utils/http')>('../../../src/utils/http.js');
   return {
     ...actual,
     createHttpClient: vi.fn(() => ({
@@ -53,9 +51,7 @@ describe('QuestDBPlugin', () => {
     });
 
     it('initializes with SSL enabled', async () => {
-      await expect(
-        plugin.initialize({ ...testConfig, ssl: true, verifySsl: true })
-      ).resolves.toBeUndefined();
+      await expect(plugin.initialize({ ...testConfig, ssl: true, verifySsl: true })).resolves.toBeUndefined();
     });
   });
 
@@ -104,9 +100,7 @@ describe('QuestDBPlugin', () => {
 
     it('propagates write errors for the circuit breaker', async () => {
       mockPost.mockRejectedValueOnce(new Error('connection refused'));
-      const points: DataPoint[] = [
-        { measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() },
-      ];
+      const points: DataPoint[] = [{ measurement: 'm', tags: {}, fields: { v: 1 }, timestamp: new Date() }];
 
       await expect(plugin.write(points)).rejects.toThrow('connection refused');
     });

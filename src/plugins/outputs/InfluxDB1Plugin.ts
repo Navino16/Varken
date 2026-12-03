@@ -1,10 +1,10 @@
 import type { IPoint, ISingleHostConfig } from 'influx';
 import { InfluxDB } from 'influx';
 import * as https from 'node:https';
-import { BaseOutputPlugin } from './BaseOutputPlugin';
-import type { DataPoint, PluginMetadata } from '../../types/plugin.types';
+import { BaseOutputPlugin } from './BaseOutputPlugin.js';
+import type { DataPoint, PluginMetadata } from '../../types/plugin.types.js';
 import type { z } from 'zod';
-import type { InfluxDB1ConfigSchema } from '../../config/schemas/config.schema';
+import type { InfluxDB1ConfigSchema } from '../../config/schemas/config.schema.js';
 
 export type InfluxDB1Config = z.infer<typeof InfluxDB1ConfigSchema>;
 
@@ -42,7 +42,7 @@ export class InfluxDB1Plugin extends BaseOutputPlugin<InfluxDB1Config> {
     if (this.config.ssl && !this.config.verifySsl) {
       this.logger.warn(
         `SSL verification disabled for ${protocol}://${this.config.url}:${this.config.port}. ` +
-          'This exposes connections to MITM attacks. Do not use in production!'
+          'This exposes connections to MITM attacks. Do not use in production!',
       );
       options.options = {
         agent: new https.Agent({
@@ -56,9 +56,7 @@ export class InfluxDB1Plugin extends BaseOutputPlugin<InfluxDB1Config> {
     // Ensure database exists
     await this.ensureDatabase();
 
-    this.logger.info(
-      `Connected to InfluxDB 1.x at ${protocol}://${this.config.url}:${this.config.port}/${this.config.database}`
-    );
+    this.logger.info(`Connected to InfluxDB 1.x at ${protocol}://${this.config.url}:${this.config.port}/${this.config.database}`);
   }
 
   /**

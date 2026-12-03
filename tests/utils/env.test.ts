@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import fs from 'fs';
-import { validateEnvironment, type EnvValidationOptions } from '../../src/utils/env';
+import fs from 'node:fs';
+import { validateEnvironment, type EnvValidationOptions } from '../../src/utils/env.js';
 
 type FsMock = NonNullable<EnvValidationOptions['fsModule']>;
 
@@ -26,16 +26,12 @@ describe('validateEnvironment', () => {
 
     it('rejects a non-numeric port', () => {
       const result = validateEnvironment({ env: { HEALTH_PORT: 'nope' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('HEALTH_PORT="nope"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('HEALTH_PORT="nope"')]));
     });
 
     it('rejects a port out of range', () => {
       const result = validateEnvironment({ env: { HEALTH_PORT: '70000' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('HEALTH_PORT="70000"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('HEALTH_PORT="70000"')]));
     });
 
     it('ignores an empty or missing value', () => {
@@ -52,18 +48,14 @@ describe('validateEnvironment', () => {
 
     it('rejects any other value', () => {
       const result = validateEnvironment({ env: { HEALTH_ENABLED: 'yes' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('HEALTH_ENABLED="yes"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('HEALTH_ENABLED="yes"')]));
     });
   });
 
   describe('DRY_RUN', () => {
     it('rejects invalid boolean values', () => {
       const result = validateEnvironment({ env: { DRY_RUN: '1' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('DRY_RUN="1"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('DRY_RUN="1"')]));
     });
   });
 
@@ -75,18 +67,14 @@ describe('validateEnvironment', () => {
 
     it('rejects unknown formats', () => {
       const result = validateEnvironment({ env: { LOG_FORMAT: 'xml' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('LOG_FORMAT="xml"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('LOG_FORMAT="xml"')]));
     });
   });
 
   describe('METRICS_ENABLED', () => {
     it('rejects invalid boolean values', () => {
       const result = validateEnvironment({ env: { METRICS_ENABLED: 'maybe' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('METRICS_ENABLED="maybe"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('METRICS_ENABLED="maybe"')]));
     });
   });
 
@@ -100,9 +88,7 @@ describe('validateEnvironment', () => {
 
     it('rejects an unknown level', () => {
       const result = validateEnvironment({ env: { LOG_LEVEL: 'chatty' }, fsModule: makeFsMock() });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('LOG_LEVEL="chatty"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('LOG_LEVEL="chatty"')]));
     });
   });
 
@@ -127,9 +113,7 @@ describe('validateEnvironment', () => {
           }),
         }),
       });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('DATA_FOLDER="/root/forbidden"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('DATA_FOLDER="/root/forbidden"')]));
     });
 
     it('reports an error if directory is not writable', () => {
@@ -141,9 +125,7 @@ describe('validateEnvironment', () => {
           }),
         }),
       });
-      expect(result.errors).toEqual(
-        expect.arrayContaining([expect.stringContaining('LOG_FOLDER="/readonly"')])
-      );
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringContaining('LOG_FOLDER="/readonly"')]));
     });
   });
 
@@ -153,9 +135,7 @@ describe('validateEnvironment', () => {
         env: { VRKN_SONARR_1_URL: 'http://localhost:8989' },
         fsModule: makeFsMock(),
       });
-      expect(result.warnings).toEqual(
-        expect.arrayContaining([expect.stringContaining('VRKN_SONARR_1_URL')])
-      );
+      expect(result.warnings).toEqual(expect.arrayContaining([expect.stringContaining('VRKN_SONARR_1_URL')]));
     });
 
     it('does not warn when no VRKN_* variables are present', () => {

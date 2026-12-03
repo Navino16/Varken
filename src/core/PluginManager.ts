@@ -1,19 +1,12 @@
-import { createLogger } from './Logger';
-import type { Metrics } from './Metrics';
-import { withTimeout } from '../utils/http';
-import type {
-  InputPlugin,
-  OutputPlugin,
-  DataPoint,
-  ScheduleConfig,
-} from '../types/plugin.types';
-import type {
-  SchedulerStatus,
-  PluginStatus,
-  CircuitBreakerState,
-  CircuitBreakerConfig,
-} from '../types/health.types';
-import type { VarkenConfig } from '../config/schemas/config.schema';
+import { createLogger } from './Logger.js';
+import type { Metrics } from './Metrics.js';
+import { SelfMetrics } from './SelfMetrics.js';
+import packageJson from '../../package.json' with { type: 'json' };
+import { withTimeout } from '../utils/http.js';
+import type { InputPlugin, OutputPlugin, DataPoint, ScheduleConfig } from '../types/plugin.types.js';
+import type { SchedulerStatus, PluginStatus, CircuitBreakerState, CircuitBreakerConfig } from '../types/health.types.js';
+import type { VarkenConfig } from '../config/schemas/config.schema.js';
+import { validDataPoints } from './dataPoints.js';
 
 const logger = createLogger('PluginManager');
 
@@ -47,6 +40,7 @@ interface ActiveScheduler {
   timer: NodeJS.Timeout | null;
   isRunning: boolean;
   lastRunAt?: Date;
+  lastSuccessAt?: Date;
   lastError?: string;
   consecutiveErrors: number;
   /** Circuit breaker state */
@@ -80,6 +74,9 @@ export class PluginManager {
   private config?: VarkenConfig;
   private dryRun = false;
   private metrics: Metrics | null = null;
+  private selfMetrics = new SelfMetrics(packageJson.version);
+  private selfMetricsTimer: NodeJS.Timeout | null = null;
+  private selfMetricsWrite: Promise<void> = Promise.resolve();
 
   /**
    * Enable or disable dry-run mode.
@@ -113,12 +110,11 @@ export class PluginManager {
           }
 
           try {
-            const points = await withTimeout(
-              schedule.collector(),
-              collectorTimeout,
-              `Collector ${schedule.name} timed out after ${collectorTimeout}ms`
+            const points = await withTimeout(schedule.collector(), collectorTimeout, `Collector ${schedule.name} timed out after ${collectorTimeout}ms`);
+            results.set(
+              schedule.name,
+              validDataPoints(points, schedule.name, (message) => logger.warn(message)),
             );
-            results.set(schedule.name, this.validateDataPoints(points, schedule.name));
           } catch (error) {
             const message = error instanceof Error ? error.message : 'Unknown error';
             logger.error(`Schedule ${schedule.name} failed during dry-run: ${message}`);
@@ -179,11 +175,11 @@ export class PluginManager {
   /**
    * Initialize output plugins from config
    */
-  private async initializeOutputPlugins(
-    outputs: VarkenConfig['outputs']
-  ): Promise<void> {
+  private async initializeOutputPlugins(outputs: VarkenConfig['outputs']): Promise<void> {
     for (const [type, outputConfig] of Object.entries(outputs)) {
-      if (!outputConfig) {continue;}
+      if (!outputConfig) {
+        continue;
+      }
 
       const factory = this.outputFactories.get(type);
       if (!factory) {
@@ -194,18 +190,12 @@ export class PluginManager {
       const plugin = new factory();
       const initTimeout = this.config?.global?.httpTimeoutMs ?? 30000;
       try {
-        await withTimeout(
-          plugin.initialize(outputConfig),
-          initTimeout,
-          `Output plugin ${type} initialization timed out after ${initTimeout}ms`
-        );
+        await withTimeout(plugin.initialize(outputConfig), initTimeout, `Output plugin ${type} initialization timed out after ${initTimeout}ms`);
         this.outputPlugins.set(type, plugin);
         logger.info(`Initialized output plugin: ${type}`);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
-        logger.error(
-          `Failed to initialize output plugin ${type}: ${message} — skipping (other outputs will continue)`
-        );
+        logger.error(`Failed to initialize output plugin ${type}: ${message} — skipping (other outputs will continue)`);
         try {
           await plugin.shutdown();
         } catch {
@@ -221,7 +211,7 @@ export class PluginManager {
     const configuredCount = Object.values(outputs).filter((v) => v !== undefined).length;
     if (this.outputPlugins.size < configuredCount) {
       logger.warn(
-        `Started with ${this.outputPlugins.size}/${configuredCount} output(s) — some failed to initialize but Varken will continue with the available ones`
+        `Started with ${this.outputPlugins.size}/${configuredCount} output(s) — some failed to initialize but Varken will continue with the available ones`,
       );
     }
   }
@@ -229,12 +219,11 @@ export class PluginManager {
   /**
    * Initialize input plugins from config
    */
-  private async initializeInputPlugins(
-    inputs: VarkenConfig['inputs'],
-    globalConfig: VarkenConfig['global']
-  ): Promise<void> {
+  private async initializeInputPlugins(inputs: VarkenConfig['inputs'], globalConfig: VarkenConfig['global']): Promise<void> {
     for (const [type, inputConfigs] of Object.entries(inputs)) {
-      if (!inputConfigs || inputConfigs.length === 0) {continue;}
+      if (!inputConfigs || inputConfigs.length === 0) {
+        continue;
+      }
 
       const factory = this.inputFactories.get(type);
       if (!factory) {
@@ -253,9 +242,7 @@ export class PluginManager {
           logger.info(`Initialized input plugin: ${type} (id: ${inputConfig.id})`);
         } catch (error) {
           const message = error instanceof Error ? error.message : 'Unknown error';
-          logger.error(
-            `Failed to initialize input plugin ${type} (id: ${inputConfig.id}): ${message}`
-          );
+          logger.error(`Failed to initialize input plugin ${type} (id: ${inputConfig.id}): ${message}`);
           try {
             await plugin.shutdown();
           } catch {
@@ -301,7 +288,34 @@ export class PluginManager {
       }
     }
 
+    this.startSelfMetrics();
     logger.info(`Started ${this.schedulers.size} schedulers`);
+  }
+
+  private startSelfMetrics(): void {
+    const settings = this.config?.global?.selfMetrics;
+    if (!settings?.enabled) {
+      return;
+    }
+    this.selfMetricsTimer = setInterval(() => {
+      this.selfMetricsWrite = this.writeSelfMetrics().catch((error) => {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        logger.error(`Self-metrics write failed: ${message}`);
+      });
+    }, settings.intervalSeconds * 1000);
+  }
+
+  private async writeSelfMetrics(): Promise<void> {
+    const schedulers = Array.from(this.schedulers.values()).map((s) => ({
+      name: s.schedule.name,
+      tags: s.schedule.tags,
+      circuitState: s.circuitState,
+      consecutiveErrors: s.consecutiveErrors,
+      intervalSeconds: s.currentIntervalMs / 1000,
+      lastSuccessAt: s.lastSuccessAt,
+    }));
+    const points = this.selfMetrics.snapshot(schedulers, Array.from(this.outputPlugins.keys()), new Date());
+    await this.writeToOutputs(points, false);
   }
 
   /**
@@ -338,9 +352,7 @@ export class PluginManager {
     // Then schedule next run
     activeScheduler.timer = this.scheduleNextRun(schedule, plugin, intervalMs);
 
-    logger.info(
-      `Started scheduler: ${schedule.name} (every ${schedule.intervalSeconds}s)`
-    );
+    logger.info(`Started scheduler: ${schedule.name} (every ${schedule.intervalSeconds}s)`);
   }
 
   /**
@@ -348,22 +360,14 @@ export class PluginManager {
    * Chains timeouts when intervalMs exceeds the 32-bit signed integer limit
    * (Node.js setTimeout max delay is 2^31 - 1 ms ≈ 24.8 days).
    */
-  private scheduleNextRun(
-    schedule: ScheduleConfig,
-    plugin: InputPlugin,
-    intervalMs: number
-  ): NodeJS.Timeout {
+  private scheduleNextRun(schedule: ScheduleConfig, plugin: InputPlugin, intervalMs: number): NodeJS.Timeout {
     const MAX_TIMEOUT_MS = 2_147_483_647;
 
     if (intervalMs > MAX_TIMEOUT_MS) {
       return setTimeout(() => {
         const scheduler = this.schedulers.get(schedule.name);
         if (scheduler && this.isRunning) {
-          scheduler.timer = this.scheduleNextRun(
-            schedule,
-            plugin,
-            intervalMs - MAX_TIMEOUT_MS
-          );
+          scheduler.timer = this.scheduleNextRun(schedule, plugin, intervalMs - MAX_TIMEOUT_MS);
         }
       }, MAX_TIMEOUT_MS);
     }
@@ -373,11 +377,7 @@ export class PluginManager {
         await this.executeSchedule(schedule);
         const scheduler = this.schedulers.get(schedule.name);
         if (scheduler && this.isRunning) {
-          scheduler.timer = this.scheduleNextRun(
-            schedule,
-            plugin,
-            scheduler.currentIntervalMs
-          );
+          scheduler.timer = this.scheduleNextRun(schedule, plugin, scheduler.currentIntervalMs);
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
@@ -389,11 +389,11 @@ export class PluginManager {
   /**
    * Execute a schedule and collect data
    */
-  private async executeSchedule(
-    schedule: ScheduleConfig
-  ): Promise<void> {
+  private async executeSchedule(schedule: ScheduleConfig): Promise<void> {
     const scheduler = this.schedulers.get(schedule.name);
-    if (!scheduler) {return;}
+    if (!scheduler) {
+      return;
+    }
 
     // Skip if already running (prevent overlap)
     if (scheduler.isRunning) {
@@ -405,9 +405,7 @@ export class PluginManager {
     if (scheduler.circuitState === 'open') {
       const now = Date.now();
       if (scheduler.nextAttemptAt && now < scheduler.nextAttemptAt.getTime()) {
-        logger.debug(
-          `Schedule ${schedule.name} circuit is open, waiting until ${scheduler.nextAttemptAt.toISOString()}`
-        );
+        logger.debug(`Schedule ${schedule.name} circuit is open, waiting until ${scheduler.nextAttemptAt.toISOString()}`);
         return;
       }
       // Cooldown period has passed, transition to half-open
@@ -422,28 +420,23 @@ export class PluginManager {
 
       // Collect data from the plugin with configurable timeout
       const collectorTimeout = this.config?.global?.collectorTimeoutMs ?? 60000;
-      const points = await withTimeout(
-        schedule.collector(),
-        collectorTimeout,
-        `Collector ${schedule.name} timed out after ${collectorTimeout}ms`
-      );
+      const points = await withTimeout(schedule.collector(), collectorTimeout, `Collector ${schedule.name} timed out after ${collectorTimeout}ms`);
 
-      const validPoints = this.validateDataPoints(points, schedule.name);
+      const validPoints = validDataPoints(points, schedule.name, (message) => logger.warn(message));
       this.metrics?.recordDataPointsCollected(schedule.name, validPoints.length);
 
       if (validPoints.length > 0) {
         // Write to all output plugins
         await this.writeToOutputs(validPoints);
         const duration = Date.now() - startTime;
-        logger.debug(
-          `Schedule ${schedule.name} collected ${validPoints.length} points in ${duration}ms`
-        );
+        logger.debug(`Schedule ${schedule.name} collected ${validPoints.length} points in ${duration}ms`);
       } else {
         logger.debug(`Schedule ${schedule.name} collected no data`);
       }
 
       // Handle success
       this.metrics?.recordCollection(schedule.name, (Date.now() - startTime) / 1000, true);
+      this.selfMetrics.recordCollection(schedule.name, (Date.now() - startTime) / 1000, validPoints.length, true);
       this.handleScheduleSuccess(scheduler);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -451,6 +444,7 @@ export class PluginManager {
 
       // Handle failure
       this.metrics?.recordCollection(schedule.name, (Date.now() - startTime) / 1000, false);
+      this.selfMetrics.recordCollection(schedule.name, (Date.now() - startTime) / 1000, 0, false);
       this.handleScheduleFailure(scheduler, message);
     } finally {
       scheduler.isRunning = false;
@@ -462,13 +456,12 @@ export class PluginManager {
    */
   private handleScheduleSuccess(scheduler: ActiveScheduler): void {
     scheduler.lastRunAt = new Date();
+    scheduler.lastSuccessAt = scheduler.lastRunAt;
     scheduler.lastError = undefined;
 
     if (scheduler.circuitState === 'half-open') {
       scheduler.recoverySuccesses++;
-      logger.debug(
-        `Schedule ${scheduler.schedule.name} recovery success ${scheduler.recoverySuccesses}/${this.circuitBreakerConfig.recoverySuccesses}`
-      );
+      logger.debug(`Schedule ${scheduler.schedule.name} recovery success ${scheduler.recoverySuccesses}/${this.circuitBreakerConfig.recoverySuccesses}`);
 
       if (scheduler.recoverySuccesses >= this.circuitBreakerConfig.recoverySuccesses) {
         // Fully recovered, close the circuit
@@ -491,9 +484,7 @@ export class PluginManager {
 
     if (scheduler.circuitState === 'half-open') {
       // Recovery failed, go back to open state
-      logger.warn(
-        `Schedule ${scheduler.schedule.name} recovery failed, reopening circuit`
-      );
+      logger.warn(`Schedule ${scheduler.schedule.name} recovery failed, reopening circuit`);
       this.openCircuit(scheduler);
     } else if (scheduler.circuitState === 'closed') {
       // Check if we should open the circuit
@@ -511,16 +502,11 @@ export class PluginManager {
    */
   private applyBackoff(scheduler: ActiveScheduler): void {
     const maxIntervalMs = this.circuitBreakerConfig.maxIntervalSeconds * 1000;
-    const newIntervalMs = Math.min(
-      scheduler.currentIntervalMs * this.circuitBreakerConfig.backoffMultiplier,
-      maxIntervalMs
-    );
+    const newIntervalMs = Math.min(scheduler.currentIntervalMs * this.circuitBreakerConfig.backoffMultiplier, maxIntervalMs);
 
     if (newIntervalMs !== scheduler.currentIntervalMs) {
       scheduler.currentIntervalMs = newIntervalMs;
-      logger.debug(
-        `Schedule ${scheduler.schedule.name} backoff applied, interval now ${newIntervalMs / 1000}s`
-      );
+      logger.debug(`Schedule ${scheduler.schedule.name} backoff applied, interval now ${newIntervalMs / 1000}s`);
     }
   }
 
@@ -530,15 +516,13 @@ export class PluginManager {
   private openCircuit(scheduler: ActiveScheduler): void {
     scheduler.circuitState = 'open';
     scheduler.disabledAt = new Date();
-    scheduler.nextAttemptAt = new Date(
-      Date.now() + this.circuitBreakerConfig.cooldownSeconds * 1000
-    );
+    scheduler.nextAttemptAt = new Date(Date.now() + this.circuitBreakerConfig.cooldownSeconds * 1000);
     scheduler.recoverySuccesses = 0;
     this.metrics?.setCircuitBreakerState(scheduler.schedule.name, 'open');
 
     logger.warn(
       `Schedule ${scheduler.schedule.name} circuit opened after ${scheduler.consecutiveErrors} errors, ` +
-      `next attempt at ${scheduler.nextAttemptAt.toISOString()}`
+        `next attempt at ${scheduler.nextAttemptAt.toISOString()}`,
     );
   }
 
@@ -552,9 +536,7 @@ export class PluginManager {
     scheduler.currentIntervalMs = scheduler.baseIntervalMs;
     this.metrics?.setCircuitBreakerState(scheduler.schedule.name, 'half-open');
 
-    logger.info(
-      `Schedule ${scheduler.schedule.name} circuit transitioning to half-open for recovery testing`
-    );
+    logger.info(`Schedule ${scheduler.schedule.name} circuit transitioning to half-open for recovery testing`);
   }
 
   /**
@@ -570,59 +552,40 @@ export class PluginManager {
     scheduler.recoverySuccesses = 0;
     this.metrics?.setCircuitBreakerState(scheduler.schedule.name, 'closed');
 
-    logger.info(
-      `Schedule ${scheduler.schedule.name} circuit closed, resuming normal operation`
-    );
-  }
-
-  /**
-   * Validate data points and filter out invalid ones
-   */
-  private validateDataPoints(points: DataPoint[], scheduleName: string): DataPoint[] {
-    return points.filter((point) => {
-      if (!point.measurement || typeof point.measurement !== 'string') {
-        logger.warn(`[${scheduleName}] Filtered out data point with empty or invalid measurement`);
-        return false;
-      }
-      if (!point.fields || Object.keys(point.fields).length === 0) {
-        logger.warn(`[${scheduleName}] Filtered out data point "${point.measurement}" with no fields`);
-        return false;
-      }
-      if (!(point.timestamp instanceof Date) || Number.isNaN(point.timestamp.getTime())) {
-        logger.warn(`[${scheduleName}] Filtered out data point "${point.measurement}" with invalid timestamp`);
-        return false;
-      }
-      return true;
-    });
+    logger.info(`Schedule ${scheduler.schedule.name} circuit closed, resuming normal operation`);
   }
 
   /**
    * Write data points to all output plugins
    */
-  private async writeToOutputs(points: DataPoint[]): Promise<void> {
+  private async writeToOutputs(points: DataPoint[], record = true): Promise<void> {
     if (this.dryRun) {
       logger.info(
-        `[DRY-RUN] Would write ${points.length} point(s) to ${this.outputPlugins.size} output(s): ${Array.from(this.outputPlugins.keys()).join(', ')}`
+        `[DRY-RUN] Would write ${points.length} point(s) to ${this.outputPlugins.size} output(s): ${Array.from(this.outputPlugins.keys()).join(', ')}`,
       );
       return;
     }
 
     let failureCount = 0;
-    const writePromises = Array.from(this.outputPlugins.entries()).map(
-      async ([type, plugin]) => {
-        try {
-          await plugin.write(points);
+    const writePromises = Array.from(this.outputPlugins.entries()).map(async ([type, plugin]) => {
+      try {
+        await plugin.write(points);
+        if (record) {
           this.metrics?.recordWrite(type, points.length, true);
-          logger.debug(`Wrote ${points.length} points to ${type}`);
-        } catch (error) {
-          failureCount++;
-          this.metrics?.recordWrite(type, points.length, false);
-          const message = error instanceof Error ? error.message : 'Unknown error';
-          logger.error(`Failed to write to output ${type}: ${message}`);
-          // Don't throw - continue with other outputs
+          this.selfMetrics.recordWrite(type, points.length, true);
         }
+        logger.debug(`Wrote ${points.length} points to ${type}`);
+      } catch (error) {
+        failureCount++;
+        if (record) {
+          this.metrics?.recordWrite(type, points.length, false);
+          this.selfMetrics.recordWrite(type, points.length, false);
+        }
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        logger.error(`Failed to write to output ${type}: ${message}`);
+        // Don't throw - continue with other outputs
       }
-    );
+    });
 
     await Promise.allSettled(writePromises);
     if (failureCount === writePromises.length && writePromises.length > 0) {
@@ -684,6 +647,12 @@ export class PluginManager {
 
     logger.info('Stopping schedulers...');
 
+    if (this.selfMetricsTimer) {
+      clearInterval(this.selfMetricsTimer);
+      this.selfMetricsTimer = null;
+    }
+    await this.selfMetricsWrite;
+
     // Clear all timers
     for (const [name, scheduler] of this.schedulers) {
       if (scheduler.timer) {
@@ -693,14 +662,10 @@ export class PluginManager {
     }
 
     // Wait for any running schedules to complete
-    const runningSchedulers = Array.from(this.schedulers.values()).filter(
-      (s) => s.isRunning
-    );
+    const runningSchedulers = Array.from(this.schedulers.values()).filter((s) => s.isRunning);
 
     if (runningSchedulers.length > 0) {
-      logger.info(
-        `Waiting for ${runningSchedulers.length} running schedules to complete...`
-      );
+      logger.info(`Waiting for ${runningSchedulers.length} running schedules to complete...`);
 
       // Poll until all schedules are done (with timeout)
       const timeout = 30000; // 30 seconds
@@ -729,11 +694,7 @@ export class PluginManager {
 
     for (const [type, plugin] of this.outputPlugins) {
       try {
-        const healthy = await withTimeout(
-          plugin.healthCheck(),
-          healthCheckTimeout,
-          `Health check for output ${type} timed out`
-        );
+        const healthy = await withTimeout(plugin.healthCheck(), healthCheckTimeout, `Health check for output ${type} timed out`);
         results.set(type, healthy);
       } catch {
         results.set(type, false);
@@ -851,11 +812,7 @@ export class PluginManager {
     for (const [type, plugins] of this.inputPlugins) {
       for (const plugin of plugins) {
         try {
-          const healthy = await withTimeout(
-            plugin.healthCheck(),
-            healthCheckTimeout,
-            `Health check for ${plugin.metadata.name} timed out`
-          );
+          const healthy = await withTimeout(plugin.healthCheck(), healthCheckTimeout, `Health check for ${plugin.metadata.name} timed out`);
           statuses.push({
             type,
             name: plugin.metadata.name,
@@ -887,11 +844,7 @@ export class PluginManager {
 
     for (const [type, plugin] of this.outputPlugins) {
       try {
-        const healthy = await withTimeout(
-          plugin.healthCheck(),
-          healthCheckTimeout,
-          `Health check for ${plugin.metadata.name} timed out`
-        );
+        const healthy = await withTimeout(plugin.healthCheck(), healthCheckTimeout, `Health check for ${plugin.metadata.name} timed out`);
         statuses.push({
           type,
           name: plugin.metadata.name,
