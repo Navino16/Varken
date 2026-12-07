@@ -10786,7 +10786,7 @@
     "description": "Explore the Emby Server API",
     "termsOfService": "https://emby.media/terms",
     "title": "Emby Server REST API",
-    "version": "4.10.2.0"
+    "version": "4.10.3.0"
   },
   "openapi": "3.0.1",
   "paths": {
