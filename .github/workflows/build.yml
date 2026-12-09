@@ -19,14 +19,14 @@ permissions: {}
 
 jobs:
   ci:
-    uses: Navino16/.github/.github/workflows/ci.yml@1.7.0
+    uses: Navino16/.github/.github/workflows/ci.yml@1.7.1
     permissions:
       contents: read
     secrets: inherit
 
   build:
     needs: [ci]
-    uses: Navino16/.github/.github/workflows/build.yml@1.7.0
+    uses: Navino16/.github/.github/workflows/build.yml@1.7.1
     permissions:
       contents: write
       packages: write
