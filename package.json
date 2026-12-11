@@ -1,6 +1,6 @@
 {
   "name": "varken",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Standalone application to aggregate data from the Plex ecosystem into time-series databases",
   "type": "module",
   "main": "dist/index.js",
