@@ -25,7 +25,7 @@
       "repo": "MediaBrowser/Emby.Releases"
     },
     "source": "runtime:/emby/openapi.json (emby/embyserver:{tag})",
-    "version": "4.10.2.0"
+    "version": "4.10.3.0"
   },
   "jellyfin": {
     "file": "jellyfin.json",
@@ -72,7 +72,7 @@
       "url": "https://developer.plex.tv/pms/"
     },
     "source": "https://developer.plex.tv/pms/ (__redoc_state)",
-    "version": "2026-11-24"
+    "version": "2026-12-07"
   },
   "prowlarr": {
     "file": "prowlarr.json",
