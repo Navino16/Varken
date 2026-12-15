@@ -110,7 +110,7 @@
   "info": {
     "description": "API docs for Bazarr",
     "title": "Bazarr",
-    "version": "1.6.2"
+    "version": "1.6.3"
   },
   "paths": {
     "/badges": {
@@ -826,6 +826,16 @@
             ],
             "in": "query",
             "name": "missing",
+            "type": "string"
+          },
+          {
+            "description": "Filter by series ended status",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "in": "query",
+            "name": "ended",
             "type": "string"
           },
           {
@@ -1954,6 +1964,16 @@
             "type": "string"
           },
           {
+            "description": "Filter by series ended status",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "in": "query",
+            "name": "ended",
+            "type": "string"
+          },
+          {
             "description": "Filter by audio language name",
             "in": "query",
             "name": "audio_language",
@@ -2226,13 +2246,13 @@
             "description": "Success"
           },
           "400": {
-            "description": "Subtitles ID is required for extraction"
+            "description": "Subtitles ID is required for extraction or unknown media type"
           },
           "401": {
             "description": "Not Authenticated"
           },
           "404": {
-            "description": "Episode/movie not found"
+            "description": "Episode/movie not found or subtitles file not indexed"
           },
           "409": {
             "description": "Unable to take action on subtitles file. Check logs."
@@ -2277,6 +2297,9 @@
           },
           "401": {
             "description": "Not Authenticated"
+          },
+          "404": {
+            "description": "Subtitles file is not indexed by Bazarr"
           }
         },
         "summary": "Retrieve subtitle file contents",
@@ -2445,6 +2468,44 @@
         ]
       }
     },
+    "/system/backups/upload": {
+      "post": {
+        "consumes": [
+          "multipart/form-data"
+        ],
+        "operationId": "post_system_backups_upload",
+        "parameters": [
+          {
+            "description": "Backup archive to upload",
+            "in": "formData",
+            "name": "file",
+            "required": true,
+            "type": "file"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid filename or not a valid backup archive"
+          },
+          "401": {
+            "description": "Not Authenticated"
+          },
+          "409": {
+            "description": "A backup with this name already exists"
+          },
+          "413": {
+            "description": "Backup archive is too large"
+          }
+        },
+        "summary": "Upload a backup archive into the backup directory",
+        "tags": [
+          "System Backups"
+        ]
+      }
+    },
     "/system/health": {
       "get": {
         "operationId": "get_system_health",
@@ -2505,6 +2566,7 @@
               "pending",
               "running",
               "failed",
+              "canceled",
               "completed"
             ],
             "in": "query",
@@ -2533,6 +2595,7 @@
             "enum": [
               "pending",
               "failed",
+              "canceled",
               "completed"
             ],
             "in": "query",
@@ -2568,7 +2631,7 @@
             "type": "integer"
           },
           {
-            "description": "Action to perform from [\"force_start\", \"move_top\", \"move_bottom\"]",
+            "description": "Action to perform from [\"force_start\", \"move_top\", \"move_bottom\", \"cancel\"]",
             "in": "query",
             "name": "action",
             "required": true,
@@ -2583,7 +2646,7 @@
             "description": "Not Authenticated"
           }
         },
-        "summary": "Force start, move to top or move to bottom of the queue a specific job",
+        "summary": "Force start, move to top / bottom of the queue or cancel a specific job",
         "tags": [
           "System Jobs"
         ]
@@ -2628,6 +2691,20 @@
         "summary": "List languages profiles",
         "tags": [
           "System Languages Profiles"
+        ]
+      }
+    },
+    "/system/lapse/test": {
+      "post": {
+        "operationId": "post_system_lapse_test",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Test LAPSE using the submitted, unsaved URL or executable path",
+        "tags": [
+          "systemSettings"
         ]
       }
     },
@@ -2775,6 +2852,20 @@
         "summary": "Run task",
         "tags": [
           "System Tasks"
+        ]
+      }
+    },
+    "/system/translator/test": {
+      "post": {
+        "operationId": "post_system_translator_test",
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        },
+        "summary": "Test an OpenAI-compatible translator using the submitted, unsaved settings",
+        "tags": [
+          "systemSettings"
         ]
       }
     },
