@@ -11,7 +11,7 @@
       "repo": "linuxserver/docker-bazarr"
     },
     "source": "runtime:/api/swagger.json (lscr.io/linuxserver/bazarr:{tag})",
-    "version": "v1.6.2-ls373"
+    "version": "v1.6.3-ls377"
   },
   "emby": {
     "file": "emby.json",
@@ -137,6 +137,6 @@
       "url": "https://raw.githubusercontent.com/Tautulli/Tautulli/{tag}/plexpy/webserve.py"
     },
     "source": "handwritten:plexpy/webserve.py @addtoapi docstrings (https://github.com/Tautulli/Tautulli/blob/{tag}/plexpy/webserve.py)",
-    "version": "v2.19.1"
+    "version": "v2.19.2"
   }
 }
