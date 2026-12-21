@@ -94,7 +94,7 @@
       "repo": "Radarr/Radarr"
     },
     "source": "https://raw.githubusercontent.com/Radarr/Radarr/{tag}/src/Radarr.Api.V3/openapi.json",
-    "version": "v7.0.3.10918"
+    "version": "v7.1.2.11103"
   },
   "readarr": {
     "file": "readarr.json",
