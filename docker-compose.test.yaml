@@ -189,7 +189,7 @@ services:
 
   # Oldest supported Grafana (MIN_GRAFANA_VERSION): GRAFANA_URL=http://localhost:3001
   grafana-min:
-    image: grafana/grafana:11.0.0
+    image: grafana/grafana:11.0.11
     container_name: varken-grafana-min
     ports:
       - "3001:3000"
