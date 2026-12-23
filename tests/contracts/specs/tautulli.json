@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Tautulli API v2 (Varken contract)",
-    "version": "v2.19.1",
+    "version": "v2.19.2",
     "description": "Hand-written from the @addtoapi docstrings of plexpy/webserve.py (the source of the wiki API reference) and checked against Tautulli's source, linked from each corrected schema. Only the commands Varken calls. Every command is a fixed query string on /api/v2."
   },
   "paths": {
@@ -904,7 +904,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "integer"
+              "type": "string"
             }
           },
           {
@@ -1366,7 +1366,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Required unless rating_key is given"
+            "description": "Required unless rating_key is given: the v2.19.2 docstring marks it required, but rating_key alone is still accepted (https://github.com/Tautulli/Tautulli/blob/v2.19.2/plexpy/libraries.py#L502-L510)"
           },
           {
             "name": "rating_key",

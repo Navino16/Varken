@@ -1,6 +1,6 @@
 {
   "name": "varken",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "description": "Standalone application to aggregate data from the Plex ecosystem into time-series databases",
   "type": "module",
   "main": "dist/index.js",
@@ -63,7 +63,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@openapi-contrib/openapi-schema-to-json-schema": "^5.1.1",
     "@scalar/openapi-upgrader": "^0.5.1",
     "@types/node": "^26.6.6",

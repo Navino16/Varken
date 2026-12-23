@@ -1,12 +1,19 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>Navino16/.github#1.7.1"],
+  "extends": ["github>Navino16/.github#1.7.2"],
   "packageRules": [
     {
       "description": "Never cross InfluxDB majors: the test stack pins a v1 and a v2 image on purpose",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["influxdb"],
       "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Never bump the oldest supported Grafana: the grafana-min test image follows MIN_GRAFANA_VERSION",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["grafana/grafana"],
+      "matchCurrentVersion": "/^11\\./",
       "enabled": false
     }
   ]
