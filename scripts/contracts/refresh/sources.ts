@@ -17,6 +17,8 @@ export interface CaptureDeps {
 }
 
 const POLL_INTERVAL_MS = 3000;
+const RUN_ATTEMPTS = 3;
+const RUN_RETRY_DELAY_MS = 5000;
 
 function sortKeys(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -116,11 +118,25 @@ function isSpec(value: unknown): boolean {
   return (typeof document.openapi === 'string' || typeof document.swagger === 'string') && typeof document.paths === 'object';
 }
 
+/** Starts the image, retrying when the registry refuses the pull (rate limit). */
+async function runImage(image: string, port: number, deps: CaptureDeps): Promise<string> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await deps.docker.run(image, port);
+    } catch (error) {
+      if (attempt === RUN_ATTEMPTS || !String(error).includes('error from registry')) {
+        throw error;
+      }
+      await deps.sleep(RUN_RETRY_DELAY_MS);
+    }
+  }
+}
+
 /** Starts the service's image, polls its spec URL until it serves JSON, and always stops the container. */
 export async function captureRuntimeSpec(source: RuntimeSource, tag: string, deps: CaptureDeps): Promise<string> {
   const image = source.image.replace('{tag}', tag);
   const url = `http://localhost:${source.port}${source.path}`;
-  const id = await deps.docker.run(image, source.port);
+  const id = await runImage(image, source.port, deps);
   try {
     const deadline = Date.now() + deps.timeoutMs;
     while (Date.now() < deadline) {
