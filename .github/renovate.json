@@ -8,6 +8,13 @@
       "matchPackageNames": ["influxdb"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Never bump the oldest supported Grafana: the grafana-min test image follows MIN_GRAFANA_VERSION",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["grafana/grafana"],
+      "matchCurrentVersion": "/^11\\./",
+      "enabled": false
     }
   ]
 }
