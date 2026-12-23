@@ -87,6 +87,39 @@ describe('captureRuntimeSpec', () => {
     expect(runner.stop).toHaveBeenCalledWith('container-1');
   });
 
+  const registryError = new Error('Command failed: docker run\ndocker: error from registry: retry-after: 502.347µs, allowed: 44000/minute');
+
+  it('starts the image again after a registry error', async () => {
+    const runner = docker();
+    runner.run.mockRejectedValueOnce(registryError).mockRejectedValueOnce(registryError);
+    const sleep = vi.fn(async () => undefined);
+
+    await expect(
+      captureRuntimeSpec(source, 'v1', { docker: runner, fetchText: async () => '{"openapi":"3.0.1","paths":{}}', sleep, timeoutMs: 1000 }),
+    ).resolves.toBe('{"openapi":"3.0.1","paths":{}}');
+    expect(sleep).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up after three registry errors', async () => {
+    const runner = docker();
+    runner.run.mockRejectedValue(registryError);
+
+    await expect(
+      captureRuntimeSpec(source, 'v1', { docker: runner, fetchText: async () => '', sleep: async () => undefined, timeoutMs: 1000 }),
+    ).rejects.toThrow('error from registry');
+    expect(runner.run).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not retry other docker errors', async () => {
+    const runner = docker();
+    runner.run.mockRejectedValue(new Error('port is already allocated'));
+
+    await expect(
+      captureRuntimeSpec(source, 'v1', { docker: runner, fetchText: async () => '', sleep: async () => undefined, timeoutMs: 1000 }),
+    ).rejects.toThrow('port is already allocated');
+    expect(runner.run).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps a good capture when stopping the container fails', async () => {
     const runner = docker();
     runner.stop.mockRejectedValue(new Error('No such container: container-1'));
