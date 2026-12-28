@@ -106,7 +106,7 @@ services:
       - all
 
   victoriametrics:
-    image: victoriametrics/victoria-metrics:v1.157.0
+    image: victoriametrics/victoria-metrics:v1.159.0
     container_name: varken-victoriametrics
     command:
       - -retentionPeriod=1y
@@ -129,7 +129,7 @@ services:
       - all
 
   questdb:
-    image: questdb/questdb:10.2.0
+    image: questdb/questdb:10.4.0
     container_name: varken-questdb
     environment:
       # Varken tables are wide and sparse: default 16M pages per column fill gigabytes and stall the shared disk.
@@ -173,7 +173,7 @@ services:
       - all
 
   grafana:
-    image: grafana/grafana:13.3.4
+    image: grafana/grafana:13.4.1
     container_name: varken-grafana
     ports:
       - "3000:3000"
